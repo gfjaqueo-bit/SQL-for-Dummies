@@ -1,0 +1,54 @@
+% COMANDO: INSERT | Categoría: DML
+
+\comandoSQL{INSERT}
+\categoriaSQL{DML}
+
+\descripcionTeorica{
+El comando INSERT se utiliza para ingresar nuevos registros en una tabla existente dentro de una base de datos. 
+Permite indicar en qué columnas se insertarán los datos y cuáles serán los valores correspondientes. 
+Es importante respetar el orden de las columnas y el tipo de dato esperado por cada una.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Insertar un nuevo estudiante}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Estudiantes} 
+(\sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}, \sqlColumn{carrera_estudiante})\\
+\sqlKeyword{VALUES} 
+(\sqlNumber{5}, \sqlString{'Ana García'}, \sqlNumber{22}, \sqlString{'Computación'});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo inserta un nuevo registro en la tabla \sqlTable{Estudiantes}. 
+El registro contiene el identificador del estudiante, su nombre, su edad y la carrera que estudia. 
+Cada valor indicado en \sqlKeyword{VALUES} corresponde, en el mismo orden, a las columnas declaradas después del nombre de la tabla.
+}
+
+\ejemplo{Ejemplo 2 - Insertar un curso}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Cursos} 
+(\sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre})\\
+\sqlKeyword{VALUES} 
+(\sqlNumber{101}, \sqlString{'Base de Datos'}, \sqlNumber{2});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrega un nuevo curso en la tabla \sqlTable{Cursos}. 
+La columna \sqlColumn{id_curso} recibe el identificador del curso, \sqlColumn{nombre_curso} almacena el nombre del curso y \sqlColumn{semestre} indica el semestre asociado.
+}
+
+\ejemplo{Ejemplo 3 - Insertar una inscripción}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Inscripciones} 
+(\sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{id_curso})\\
+\sqlKeyword{VALUES} 
+(\sqlNumber{1}, \sqlNumber{5}, \sqlNumber{101});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo inserta un registro en la tabla \sqlTable{Inscripciones}, relacionando un estudiante con un curso. 
+El valor de \sqlColumn{id_estudiante} representa al estudiante inscrito y el valor de \sqlColumn{id_curso} representa el curso al que se asocia.
+}
+
+\lineaDivisoriaComando

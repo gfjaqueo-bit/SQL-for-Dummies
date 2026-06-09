@@ -1,0 +1,36 @@
+% COMANDO: TRUNCATE | Categoría: DDL
+
+\comandoSQL{TRUNCATE}
+\categoriaSQL{DDL}
+
+\descripcionTeorica{
+El comando TRUNCATE se utiliza para eliminar todos los registros de una tabla sin eliminar la estructura de la tabla. 
+A diferencia de DROP, la tabla sigue existiendo después de ejecutar el comando, pero queda vacía. 
+Generalmente es más rápido que DELETE cuando se necesita borrar todos los registros, aunque debe usarse con precaución, 
+ya que en muchos sistemas de bases de datos no se puede deshacer fácilmente.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Eliminar todos los registros de una tabla}{
+\begin{entornoSQL}
+\sqlKeyword{TRUNCATE} \sqlKeyword{TABLE} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina todos los registros almacenados en la tabla \sqlTable{Estudiantes}. 
+Después de ejecutar esta instrucción, la tabla seguirá existiendo con sus mismas columnas y estructura, pero no tendrá datos registrados.
+}
+
+\ejemplo{Ejemplo 2 - Vaciar una tabla de cursos}{
+\begin{entornoSQL}
+\sqlKeyword{TRUNCATE} \sqlKeyword{TABLE} \sqlTable{Cursos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo vacía completamente la tabla \sqlTable{Cursos}. 
+El comando no elimina la tabla ni sus columnas, solamente borra los registros que contiene. 
+Es útil cuando se necesita limpiar una tabla completa para reutilizarla posteriormente.
+}
+
+\lineaDivisoriaComando

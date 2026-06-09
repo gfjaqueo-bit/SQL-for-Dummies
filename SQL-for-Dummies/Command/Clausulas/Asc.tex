@@ -1,0 +1,51 @@
+% COMANDO: ASC | Categoría: Cláusulas
+
+\comandoSQL{ASC}
+\categoriaSQL{Cláusulas}
+
+\descripcionTeorica{
+La cláusula ASC se utiliza junto con ORDER BY para ordenar los resultados de una consulta en forma ascendente. 
+Cuando se trabaja con números, el orden va de menor a mayor. 
+Cuando se trabaja con texto, el orden suele ser alfabético desde la A hasta la Z. 
+Si no se indica ASC o DESC, muchos motores SQL ordenan de forma ascendente por defecto.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Ordenar estudiantes por edad ascendente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{ORDER BY} \sqlColumn{edad_estudiante} \sqlClause{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra los estudiantes ordenados por la columna \sqlColumn{edad_estudiante} desde la menor edad hasta la mayor. 
+La cláusula \sqlClause{ASC} indica que el ordenamiento debe realizarse de forma ascendente.
+}
+
+\ejemplo{Ejemplo 2 - Ordenar cursos por semestre ascendente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlClause{ORDER BY} \sqlColumn{semestre} \sqlClause{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo ordena los cursos según la columna \sqlColumn{semestre}, comenzando desde el semestre más bajo hasta el más alto. 
+Esto permite visualizar los cursos en una secuencia progresiva.
+}
+
+\ejemplo{Ejemplo 3 - Ordenar nombres alfabéticamente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{ORDER BY} \sqlColumn{nombre_estudiante} \sqlClause{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo ordena los estudiantes por la columna \sqlColumn{nombre_estudiante} en orden alfabético ascendente. 
+En textos, \sqlClause{ASC} normalmente organiza los resultados desde la A hasta la Z.
+}
+
+\lineaDivisoriaComando

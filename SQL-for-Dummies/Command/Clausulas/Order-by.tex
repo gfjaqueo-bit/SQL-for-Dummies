@@ -1,0 +1,50 @@
+% COMANDO: ORDER BY | Categoría: Cláusulas
+
+\comandoSQL{ORDER BY}
+\categoriaSQL{Cláusulas}
+
+\descripcionTeorica{
+La cláusula ORDER BY se utiliza para ordenar los resultados de una consulta SQL según una o más columnas. 
+Puede ordenar los datos de forma ascendente usando ASC o de forma descendente usando DESC. 
+Si no se indica un tipo de ordenamiento, normalmente SQL ordena los resultados de manera ascendente por defecto.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Ordenar estudiantes por edad}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{ORDER BY} \sqlColumn{edad_estudiante};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra los estudiantes ordenados por la columna \sqlColumn{edad_estudiante}. 
+Como no se especifica \sqlClause{ASC} ni \sqlClause{DESC}, el ordenamiento se realiza de forma ascendente por defecto.
+}
+
+\ejemplo{Ejemplo 2 - Ordenar cursos de forma ascendente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlClause{ORDER BY} \sqlColumn{semestre} \sqlClause{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo ordena los cursos por la columna \sqlColumn{semestre} de menor a mayor. 
+La cláusula \sqlClause{ASC} indica explícitamente que el ordenamiento será ascendente.
+}
+
+\ejemplo{Ejemplo 3 - Ordenar estudiantes de forma descendente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{ORDER BY} \sqlColumn{edad_estudiante} \sqlClause{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo ordena los estudiantes por edad desde el mayor al menor. 
+La cláusula \sqlClause{DESC} indica que el resultado debe mostrarse en orden descendente.
+}
+
+\lineaDivisoriaComando

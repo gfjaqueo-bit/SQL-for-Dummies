@@ -1,0 +1,49 @@
+% COMANDO: WHERE | Categoría: Cláusulas
+
+\comandoSQL{WHERE}
+\categoriaSQL{Cláusulas}
+
+\descripcionTeorica{
+La cláusula WHERE se utiliza para filtrar los registros de una consulta SQL. 
+Permite mostrar, modificar o eliminar únicamente aquellos registros que cumplen una condición específica. 
+Es una de las cláusulas más importantes, ya que ayuda a evitar operaciones masivas no deseadas sobre todos los registros de una tabla.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Filtrar estudiantes mayores de 20 años}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{edad_estudiante} \sqlClause{>} \sqlNumber{20};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra solamente los estudiantes cuya edad sea mayor que \sqlNumber{20}. 
+La cláusula \sqlKeyword{WHERE} evalúa la condición sobre la columna \sqlColumn{edad_estudiante} y filtra los registros que cumplen ese criterio.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar estudiantes por carrera}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{*}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{carrera_estudiante} \sqlClause{=} \sqlString{'Ingeniería'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo selecciona todos los registros de la tabla \sqlTable{Estudiantes}, pero solo muestra aquellos donde la columna \sqlColumn{carrera_estudiante} tenga el valor \sqlString{'Ingeniería'}.
+}
+
+\ejemplo{Ejemplo 3 - Usar WHERE en una actualización}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Estudiantes}\\
+\sqlKeyword{SET} \sqlColumn{carrera_estudiante} \sqlClause{=} \sqlString{'Medicina'}\\
+\sqlKeyword{WHERE} \sqlColumn{id_estudiante} \sqlClause{=} \sqlNumber{3};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo actualiza la carrera del estudiante cuyo identificador es \sqlNumber{3}. 
+La cláusula \sqlKeyword{WHERE} es fundamental porque evita que el cambio se aplique a todos los estudiantes de la tabla.
+}
+
+\lineaDivisoriaComando

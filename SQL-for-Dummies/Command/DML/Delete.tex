@@ -1,0 +1,47 @@
+% COMANDO: DELETE | Categoría: DML
+
+\comandoSQL{DELETE}
+\categoriaSQL{DML}
+
+\descripcionTeorica{
+El comando DELETE se utiliza para eliminar registros existentes dentro de una tabla. 
+A diferencia de DROP, este comando no elimina la tabla ni su estructura, sino solamente los registros que cumplen una condición. 
+Es importante utilizar la cláusula WHERE para evitar borrar todos los registros de la tabla por accidente.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Eliminar un estudiante por identificador}{
+\begin{entornoSQL}
+\sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{id_estudiante} \sqlClause{=} \sqlNumber{6};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina de la tabla \sqlTable{Estudiantes} el registro cuyo identificador corresponde a \sqlNumber{6}. 
+La cláusula \sqlKeyword{WHERE} permite indicar exactamente qué registro será eliminado.
+}
+
+\ejemplo{Ejemplo 2 - Eliminar un curso específico}{
+\begin{entornoSQL}
+\sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlColumn{id_curso} \sqlClause{=} \sqlNumber{101};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina de la tabla \sqlTable{Cursos} el curso cuyo identificador es \sqlNumber{101}. 
+La tabla sigue existiendo después de ejecutar el comando, pero el registro indicado deja de estar almacenado.
+}
+
+\ejemplo{Ejemplo 3 - Eliminar inscripciones de un estudiante}{
+\begin{entornoSQL}
+\sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{id_estudiante} \sqlClause{=} \sqlNumber{5};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina todas las inscripciones asociadas al estudiante cuyo identificador es \sqlNumber{5}. 
+La condición permite borrar únicamente los registros relacionados con ese estudiante dentro de la tabla \sqlTable{Inscripciones}.
+}
+
+\lineaDivisoriaComando
