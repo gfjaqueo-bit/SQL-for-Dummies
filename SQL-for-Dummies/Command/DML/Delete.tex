@@ -4,44 +4,46 @@
 \categoriaSQL{DML}
 
 \descripcionTeorica{
-El comando DELETE se utiliza para eliminar registros existentes dentro de una tabla. 
-A diferencia de DROP, este comando no elimina la tabla ni su estructura, sino solamente los registros que cumplen una condición. 
-Es importante utilizar la cláusula WHERE para evitar borrar todos los registros de la tabla por accidente.
+El comando DELETE sirve para eliminar registros existentes dentro de una tabla sin tocar su estructura.
+A diferencia de DROP, que borra la tabla completa, DELETE te permite eliminar uno, varios o todos los registros de forma controlada.
+En la práctica laboral se usa cuando necesitas dar de baja a un cliente, eliminar una orden cancelada o borrar datos temporales que ya no se necesitan.
+Lo más importante al usar DELETE es siempre acompañarlo de la cláusula WHERE para indicar exactamente qué registros quieres eliminar.
+Si ejecutas un DELETE sin WHERE, borrarás todos los registros de la tabla de un golpe, y dependiendo del motor, puede que no haya vuelta atrás.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Eliminar un estudiante por identificador}{
+\ejemplo{Ejemplo 1 - Eliminar un registro por su identificador}{
 \begin{entornoSQL}
 \sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
 \sqlKeyword{WHERE} \sqlColumn{id_estudiante} \sqlClause{=} \sqlNumber{6};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo elimina de la tabla \sqlTable{Estudiantes} el registro cuyo identificador corresponde a \sqlNumber{6}. 
-La cláusula \sqlKeyword{WHERE} permite indicar exactamente qué registro será eliminado.
+Este ejemplo elimina de la tabla \sqlTable{Estudiantes} el registro cuyo \sqlColumn{id_estudiante} es \sqlNumber{6}. La cláusula \sqlKeyword{WHERE} le dice al motor exactamente qué fila debe borrar, sin afectar a ningún otro registro. Es como cuando en una empresa dan de baja a un trabajador del sistema: se elimina solo ese registro específico, no toda la tabla.
+¡OJO! Siempre incluye \sqlKeyword{WHERE} en tus DELETE. Un DELETE sin condición borra todos los registros de la tabla, lo que puede ser catastrófico en producción.
 }
 
-\ejemplo{Ejemplo 2 - Eliminar un curso específico}{
+\ejemplo{Ejemplo 2 - Eliminar un curso del sistema}{
 \begin{entornoSQL}
 \sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Cursos}\\
 \sqlKeyword{WHERE} \sqlColumn{id_curso} \sqlClause{=} \sqlNumber{101};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo elimina de la tabla \sqlTable{Cursos} el curso cuyo identificador es \sqlNumber{101}. 
-La tabla sigue existiendo después de ejecutar el comando, pero el registro indicado deja de estar almacenado.
+Acá eliminamos el curso con \sqlColumn{id_curso} igual a \sqlNumber{101} de la tabla \sqlTable{Cursos}. La tabla sigue existiendo con todos sus demás registros intactos; solo desaparece el registro indicado por la condición. Supongamos que trabajas en una institución y cancelaron un curso ese semestre: exactamente así se registraría la baja.
+¡IMPORTANTE! Si la tabla que estás modificando tiene claves foráneas que la referencian desde otras tablas, puede que el motor te impida borrar el registro hasta que elimines primero los registros que dependen de él.
 }
 
-\ejemplo{Ejemplo 3 - Eliminar inscripciones de un estudiante}{
+\ejemplo{Ejemplo 3 - Eliminar todos los registros asociados a un estudiante}{
 \begin{entornoSQL}
 \sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Inscripciones}\\
 \sqlKeyword{WHERE} \sqlColumn{id_estudiante} \sqlClause{=} \sqlNumber{5};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo elimina todas las inscripciones asociadas al estudiante cuyo identificador es \sqlNumber{5}. 
-La condición permite borrar únicamente los registros relacionados con ese estudiante dentro de la tabla \sqlTable{Inscripciones}.
+Este ejemplo elimina todas las inscripciones asociadas al estudiante con \sqlColumn{id_estudiante} igual a \sqlNumber{5}. Un solo DELETE puede borrar múltiples registros si varios de ellos cumplen la condición del WHERE. Es útil, por ejemplo, cuando un empleado sale de la empresa y hay que eliminar todos sus registros de cursos activos o asignaciones.
+¡CUIDADO! Verifica siempre la cantidad de registros que cumple tu condición antes de ejecutar el DELETE definitivo. Haz primero un SELECT con el mismo WHERE para ver exactamente cuántos registros van a ser afectados.
 }
 
 \lineaDivisoriaComando

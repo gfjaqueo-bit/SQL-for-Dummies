@@ -4,13 +4,16 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula VALUES se utiliza junto con el comando INSERT para especificar los valores que serán agregados como un nuevo registro dentro de una tabla. 
-Los valores deben escribirse en el mismo orden que las columnas indicadas en la instrucción INSERT y deben respetar el tipo de dato definido para cada columna.
+La cláusula VALUES se usa dentro del comando INSERT para especificar los datos concretos que se van a agregar como un nuevo registro en la tabla.
+Cada valor que indicas en VALUES corresponde, en el mismo orden, a una de las columnas que declaraste después del nombre de la tabla.
+Debes respetar tanto el orden como el tipo de dato de cada columna: los textos van entre comillas simples, los números sin comillas y las fechas en el formato que espere tu motor de base de datos.
+En cualquier sistema de información laboral, cada vez que un usuario completa un formulario y lo envía, internamente se ejecuta un INSERT con un VALUES que contiene los datos ingresados.
+Es una cláusula simple pero fundamental que debes dominar bien.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Insertar un estudiante con VALUES}{
+\ejemplo{Ejemplo 1 - Insertar un estudiante con todos sus datos}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Estudiantes}\\
 (\sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}, \sqlColumn{carrera_estudiante})\\
@@ -19,11 +22,11 @@ Los valores deben escribirse en el mismo orden que las columnas indicadas en la 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo inserta un nuevo registro en la tabla \sqlTable{Estudiantes}. 
-La cláusula \sqlKeyword{VALUES} contiene los datos que se asignarán a las columnas \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante} y \sqlColumn{carrera_estudiante}.
+Este ejemplo inserta un nuevo registro en la tabla \sqlTable{Estudiantes}. La cláusula \sqlKeyword{VALUES} contiene los datos para cada columna en el orden declarado: \sqlColumn{id_estudiante} recibe \sqlNumber{1}, \sqlColumn{nombre_estudiante} recibe \sqlString{'Juan Pérez'}, y así sucesivamente. Es como llenar un formulario de ingreso en una empresa.
+¡IMPORTANTE! Los valores deben ir en el mismo orden que las columnas declaradas en el INSERT. Si los intercambias, los datos quedarán en las columnas equivocadas, lo que puede generar errores silenciosos difíciles de detectar.
 }
 
-\ejemplo{Ejemplo 2 - Insertar un curso con VALUES}{
+\ejemplo{Ejemplo 2 - Insertar un curso nuevo con sus valores}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Cursos}\\
 (\sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre})\\
@@ -32,11 +35,11 @@ La cláusula \sqlKeyword{VALUES} contiene los datos que se asignarán a las colu
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo agrega un nuevo curso a la tabla \sqlTable{Cursos}. 
-El primer valor corresponde a \sqlColumn{id_curso}, el segundo a \sqlColumn{nombre_curso} y el tercero a \sqlColumn{semestre}.
+Acá insertamos un curso en la tabla \sqlTable{Cursos} con sus tres valores correspondientes. El primer valor va a \sqlColumn{id_curso}, el segundo a \sqlColumn{nombre_curso} y el tercero a \sqlColumn{semestre}, respetando el orden de las columnas declaradas. Por ejemplo, si trabajas en una empresa de capacitación y agregan un curso al catálogo, se ejecutaría algo así.
+¡OJO! Los valores de tipo texto deben ir siempre entre comillas simples. Si olvidas las comillas en un texto, la base de datos interpretará ese valor como el nombre de una columna y te arrojará un error.
 }
 
-\ejemplo{Ejemplo 3 - Insertar una inscripción con VALUES}{
+\ejemplo{Ejemplo 3 - Insertar una inscripción relacionando dos tablas}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Inscripciones}\\
 (\sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{id_curso})\\
@@ -45,8 +48,8 @@ El primer valor corresponde a \sqlColumn{id_curso}, el segundo a \sqlColumn{nomb
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo inserta un registro en la tabla \sqlTable{Inscripciones}. 
-Los valores indicados permiten relacionar un estudiante con un curso mediante los identificadores correspondientes.
+Este ejemplo inserta una inscripción que vincula al estudiante con \sqlColumn{id_estudiante} = \sqlNumber{1} con el curso \sqlColumn{id_curso} = \sqlNumber{101}. Los valores en \sqlKeyword{VALUES} deben existir en las tablas relacionadas porque están definidos como claves foráneas.
+¡CUIDADO! Si alguno de los valores que indicas en VALUES viola una restricción de la tabla, como una clave foránea inexistente o un valor duplicado en una columna única, la base de datos rechazará el INSERT completo. Ningún dato parcial quedará guardado.
 }
 
 \lineaDivisoriaComando

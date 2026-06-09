@@ -4,14 +4,15 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula OFFSET se utiliza para omitir una cantidad determinada de registros en el resultado de una consulta SQL. 
-Normalmente se usa junto con ORDER BY para controlar desde qué posición comienzan a mostrarse los datos. 
-Es muy útil cuando se trabaja con paginación, es decir, cuando se desea mostrar los resultados por partes.
+La cláusula OFFSET sirve para saltarse una cantidad determinada de registros antes de comenzar a mostrar los resultados de una consulta.
+Se usa principalmente para implementar paginación en aplicaciones web o reportes, donde no quieres mostrar todos los datos de una vez, sino de a partes.
+Por ejemplo, si una empresa tiene un portal con un listado de mil clientes y lo muestra de a 10 por página, la primera página usa OFFSET 0, la segunda OFFSET 10, la tercera OFFSET 20, y así sucesivamente.
+Siempre debe usarse junto con ORDER BY para que el salto de registros sea predecible y consistente, porque sin un orden definido los registros omitidos pueden variar entre consultas.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Omitir los primeros registros}{
+\ejemplo{Ejemplo 1 - Omitir los primeros registros de una consulta}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -20,11 +21,11 @@ Es muy útil cuando se trabaja con paginación, es decir, cuando se desea mostra
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los registros de la tabla \sqlTable{Estudiantes}, pero omite los primeros \sqlNumber{5} resultados. 
-La cláusula \sqlClause{ORDER BY} define el orden de los datos antes de aplicar \sqlClause{OFFSET}.
+Este ejemplo muestra los registros de la tabla \sqlTable{Estudiantes} ordenados por \sqlColumn{id_estudiante}, pero saltándose los primeros \sqlNumber{5}. Si hay 20 estudiantes, el resultado mostraría del sexto en adelante. En una aplicación empresarial esto es útil para la segunda página de un listado cuando cada página muestra 5 registros.
+¡OJO! Siempre combina OFFSET con ORDER BY. Sin un orden definido, los registros que se omiten pueden ser distintos en cada ejecución de la consulta, haciendo la paginación impredecible.
 }
 
-\ejemplo{Ejemplo 2 - Usar OFFSET para una segunda página de resultados}{
+\ejemplo{Ejemplo 2 - Implementar una segunda página de resultados}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
 \sqlKeyword{FROM} \sqlTable{Cursos}\\
@@ -33,11 +34,11 @@ La cláusula \sqlClause{ORDER BY} define el orden de los datos antes de aplicar 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo omite los primeros \sqlNumber{10} cursos ordenados por \sqlColumn{id_curso}. 
-Puede utilizarse para mostrar una segunda página de resultados cuando la primera página ya presentó los primeros diez registros.
+Acá saltamos los primeros \sqlNumber{10} cursos ordenados por \sqlColumn{id_curso} y mostramos el resto. Supongamos que en una empresa el portal de cursos muestra 10 resultados por página: la segunda página de ese listado se implementa exactamente así con OFFSET \sqlNumber{10}.
+¡IMPORTANTE! OFFSET no limita la cantidad de registros que devuelve la consulta, solo dice desde dónde empezar. Para limitar cuántos registros mostrar desde ese punto, necesitas combinar OFFSET con FETCH o con LIMIT.
 }
 
-\ejemplo{Ejemplo 3 - Combinar OFFSET con FETCH}{
+\ejemplo{Ejemplo 3 - Combinar OFFSET con FETCH para paginar resultados}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -47,8 +48,8 @@ Puede utilizarse para mostrar una segunda página de resultados cuando la primer
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo omite los primeros \sqlNumber{10} registros y luego muestra solamente los siguientes \sqlNumber{5}. 
-Esta combinación permite dividir los resultados en páginas controladas, por ejemplo, mostrando cinco registros por página.
+Este ejemplo implementa paginación real: salta los primeros \sqlNumber{10} registros y luego trae solo los siguientes \sqlNumber{5}. Así podrías mostrar la tercera página de un listado que muestra 5 resultados por página (páginas 1–5, 6–10, 11–15...). En sistemas empresariales de reportes o portales web, esta combinación es fundamental.
+¡OJO! La sintaxis \texttt{OFFSET ... ROWS FETCH NEXT ... ROWS ONLY} es estándar en SQL Server y Oracle. En MySQL y PostgreSQL se usa \texttt{LIMIT ... OFFSET ...} con una sintaxis diferente. Verifica cuál corresponde al motor que estás usando.
 }
 
 \lineaDivisoriaComando

@@ -4,33 +4,35 @@
 \categoriaSQL{DDL}
 
 \descripcionTeorica{
-El comando ALTER se utiliza para modificar la estructura de un objeto ya existente dentro de una base de datos. 
-Se usa principalmente para cambiar tablas, permitiendo agregar nuevas columnas, modificar columnas existentes o 
-renombrar una tabla. Es un comando DDL porque afecta directamente la definición o estructura de los objetos de la base de datos.
+El comando ALTER se usa para modificar la estructura de un objeto que ya existe en tu base de datos, sin necesidad de eliminarlo y recrearlo.
+Con ALTER TABLE puedes agregar columnas nuevas, modificar el tipo de dato de una columna existente o eliminar columnas que ya no se necesitan.
+Esto es muy útil en el mundo laboral cuando los requerimientos del sistema cambian y necesitas adaptar la estructura de tus tablas sin perder los datos ya registrados.
+Por ejemplo, si en la empresa te piden agregar el campo de correo electrónico a la tabla de empleados que lleva dos años en producción, ALTER TABLE es el camino.
+Es un comando DDL, así que actúa directamente sobre la estructura de la base de datos, no sobre los datos.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Agregar una columna a una tabla}{
+\ejemplo{Ejemplo 1 - Agregar una nueva columna a una tabla existente}{
 \begin{entornoSQL}
 \sqlKeyword{ALTER} \sqlKeyword{TABLE} \sqlTable{Estudiantes}\\
 \sqlClause{ADD} \sqlColumn{correo_estudiante} \sqlKeyword{VARCHAR}(\sqlNumber{100});
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo modifica la tabla \sqlTable{Estudiantes} agregando una nueva columna llamada \sqlColumn{correo_estudiante}. 
-La columna se define con el tipo de dato \sqlKeyword{VARCHAR} y permite almacenar hasta \sqlNumber{100} caracteres.
+Este ejemplo agrega la columna \sqlColumn{correo_estudiante} a la tabla \sqlTable{Estudiantes}, definida con tipo \sqlKeyword{VARCHAR} de hasta \sqlNumber{100} caracteres. Al ser una columna nueva sin restricciones, los registros existentes quedarán con \texttt{NULL} en ese campo hasta que se actualicen. Supongamos que trabajas en RRHH y te piden agregar el correo corporativo a la tabla de trabajadores: exactamente así se haría.
+¡OJO! Cuando agregas una columna nueva a una tabla con datos, los registros existentes no tienen valor en esa columna por defecto. Considera si necesitas un valor por defecto usando \sqlClause{DEFAULT} para no dejar todo en \texttt{NULL}.
 }
 
-\ejemplo{Ejemplo 2 - Modificar una columna existente}{
+\ejemplo{Ejemplo 2 - Modificar el tamaño de una columna existente}{
 \begin{entornoSQL}
 \sqlKeyword{ALTER} \sqlKeyword{TABLE} \sqlTable{Estudiantes}\\
 \sqlClause{MODIFY} \sqlColumn{nombre_estudiante} \sqlKeyword{VARCHAR}(\sqlNumber{100});
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo modifica la columna \sqlColumn{nombre_estudiante} de la tabla \sqlTable{Estudiantes}. 
-El cambio permite que el nombre del estudiante pueda almacenar hasta \sqlNumber{100} caracteres, aumentando su capacidad respecto a una definición anterior.
+Acá modificamos la columna \sqlColumn{nombre_estudiante} para que pueda almacenar hasta \sqlNumber{100} caracteres en vez de los que tenía antes. Esto pasa bastante en el trabajo: alguien diseñó la tabla con un tamaño que quedó pequeño, y después hay que ampliarla porque empiezan a fallar los INSERT.
+¡IMPORTANTE! Aumentar el tamaño de una columna suele ser seguro, pero reducirlo puede provocar pérdida de datos si hay registros que ya superan el nuevo límite. Siempre verifica los datos existentes antes de reducir el tamaño de una columna.
 }
 
 \lineaDivisoriaComando

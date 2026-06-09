@@ -4,14 +4,16 @@
 \categoriaSQL{DML}
 
 \descripcionTeorica{
-El comando INSERT se utiliza para ingresar nuevos registros en una tabla existente dentro de una base de datos. 
-Permite indicar en qué columnas se insertarán los datos y cuáles serán los valores correspondientes. 
-Es importante respetar el orden de las columnas y el tipo de dato esperado por cada una.
+El comando INSERT sirve para agregar nuevos registros a una tabla existente en tu base de datos.
+Cada vez que un usuario se registra en un sistema, que se realiza una venta o que se crea una orden de trabajo en una empresa, internamente se está ejecutando un INSERT.
+Al usarlo debes indicar en qué columnas vas a ingresar datos y cuáles serán sus valores correspondientes, respetando el orden y el tipo de dato de cada columna.
+Si omites una columna, la base de datos asignará \texttt{NULL} a ese campo o el valor por defecto que hayas definido al crear la tabla.
+Es uno de los comandos más usados del grupo DML junto con SELECT.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Insertar un nuevo estudiante}{
+\ejemplo{Ejemplo 1 - Insertar un nuevo registro de estudiante}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Estudiantes} 
 (\sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}, \sqlColumn{carrera_estudiante})\\
@@ -20,12 +22,11 @@ Es importante respetar el orden de las columnas y el tipo de dato esperado por c
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo inserta un nuevo registro en la tabla \sqlTable{Estudiantes}. 
-El registro contiene el identificador del estudiante, su nombre, su edad y la carrera que estudia. 
-Cada valor indicado en \sqlKeyword{VALUES} corresponde, en el mismo orden, a las columnas declaradas después del nombre de la tabla.
+Este ejemplo inserta un nuevo registro en la tabla \sqlTable{Estudiantes} con todos sus campos: identificador, nombre, edad y carrera. Cada valor indicado en \sqlKeyword{VALUES} corresponde, en el mismo orden, a las columnas declaradas después del nombre de la tabla. Es exactamente como cuando en RRHH se ingresa a un trabajador nuevo al sistema.
+¡IMPORTANTE! El orden importa. Si declaras las columnas en un orden determinado, los valores en \sqlKeyword{VALUES} deben seguir ese mismo orden. Un error de posición puede insertar datos en columnas equivocadas sin que el motor te avise.
 }
 
-\ejemplo{Ejemplo 2 - Insertar un curso}{
+\ejemplo{Ejemplo 2 - Insertar un nuevo curso en el sistema}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Cursos} 
 (\sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre})\\
@@ -34,11 +35,11 @@ Cada valor indicado en \sqlKeyword{VALUES} corresponde, en el mismo orden, a las
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo agrega un nuevo curso en la tabla \sqlTable{Cursos}. 
-La columna \sqlColumn{id_curso} recibe el identificador del curso, \sqlColumn{nombre_curso} almacena el nombre del curso y \sqlColumn{semestre} indica el semestre asociado.
+Acá insertamos un curso nuevo en la tabla \sqlTable{Cursos}. La columna \sqlColumn{id_curso} recibe el identificador, \sqlColumn{nombre_curso} almacena el nombre y \sqlColumn{semestre} guarda el semestre asociado. Por ejemplo, si trabajas en una institución de capacitación, cada vez que se abre un curso nuevo en el sistema se ejecuta algo parecido a esto.
+¡OJO! Si la tabla tiene columnas con \sqlClause{NOT NULL} que no estás incluyendo en el INSERT, la base de datos te devolverá un error. Verifica siempre qué columnas son obligatorias antes de insertar.
 }
 
-\ejemplo{Ejemplo 3 - Insertar una inscripción}{
+\ejemplo{Ejemplo 3 - Insertar una inscripción entre tablas relacionadas}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Inscripciones} 
 (\sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{id_curso})\\
@@ -47,8 +48,8 @@ La columna \sqlColumn{id_curso} recibe el identificador del curso, \sqlColumn{no
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo inserta un registro en la tabla \sqlTable{Inscripciones}, relacionando un estudiante con un curso. 
-El valor de \sqlColumn{id_estudiante} representa al estudiante inscrito y el valor de \sqlColumn{id_curso} representa el curso al que se asocia.
+Este ejemplo registra una inscripción que relaciona a un estudiante con un curso. Los valores de \sqlColumn{id_estudiante} e \sqlColumn{id_curso} deben existir previamente en las tablas \sqlTable{Estudiantes} y \sqlTable{Cursos} respectivamente, ya que están definidos como claves foráneas. Es como cuando en una empresa un empleado se inscribe a una capacitación: primero tiene que existir el empleado y la capacitación en el sistema.
+¡CUIDADO! Si intentas insertar un \sqlColumn{id_estudiante} o \sqlColumn{id_curso} que no existe en sus tablas padre, la base de datos te arrojará un error de integridad referencial. Siempre inserta primero los registros de las tablas relacionadas.
 }
 
 \lineaDivisoriaComando

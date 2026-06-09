@@ -4,33 +4,33 @@
 \categoriaSQL{DDL}
 
 \descripcionTeorica{
-El comando TRUNCATE se utiliza para eliminar todos los registros de una tabla sin eliminar la estructura de la tabla. 
-A diferencia de DROP, la tabla sigue existiendo después de ejecutar el comando, pero queda vacía. 
-Generalmente es más rápido que DELETE cuando se necesita borrar todos los registros, aunque debe usarse con precaución, 
-ya que en muchos sistemas de bases de datos no se puede deshacer fácilmente.
+El comando TRUNCATE sirve para vaciar por completo una tabla, es decir, borra todos sus registros de una sola vez, pero dejando intacta su estructura.
+A diferencia de DROP, que elimina la tabla completa, con TRUNCATE la tabla sigue existiendo pero queda sin datos.
+Es mucho más rápido que usar DELETE sin condición cuando necesitas limpiar una tabla entera, porque no genera el mismo nivel de log de transacciones.
+En el trabajo lo usarás típicamente para limpiar tablas temporales o de carga antes de volver a poblarlas con datos nuevos.
+La mayoría de los motores de base de datos no permiten deshacer un TRUNCATE fácilmente, así que ¡ojo con eso!
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Eliminar todos los registros de una tabla}{
+\ejemplo{Ejemplo 1 - Vaciar todos los registros de una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{TRUNCATE} \sqlKeyword{TABLE} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo elimina todos los registros almacenados en la tabla \sqlTable{Estudiantes}. 
-Después de ejecutar esta instrucción, la tabla seguirá existiendo con sus mismas columnas y estructura, pero no tendrá datos registrados.
+Este ejemplo elimina todos los registros de la tabla \sqlTable{Estudiantes} de un solo golpe. La tabla sigue existiendo con todas sus columnas y restricciones, pero queda completamente vacía. Imagínate que al inicio de cada semestre necesitas limpiar la tabla de inscripciones para empezar desde cero: TRUNCATE es exactamente la herramienta para eso.
+¡IMPORTANTE! A diferencia de DELETE, TRUNCATE no registra cada fila eliminada en el log de transacciones, por lo que generalmente no se puede revertir con ROLLBACK. Úsalo cuando estés completamente seguro de que quieres borrar todo.
 }
 
-\ejemplo{Ejemplo 2 - Vaciar una tabla de cursos}{
+\ejemplo{Ejemplo 2 - Limpiar una tabla de cursos para reutilizarla}{
 \begin{entornoSQL}
 \sqlKeyword{TRUNCATE} \sqlKeyword{TABLE} \sqlTable{Cursos};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo vacía completamente la tabla \sqlTable{Cursos}. 
-El comando no elimina la tabla ni sus columnas, solamente borra los registros que contiene. 
-Es útil cuando se necesita limpiar una tabla completa para reutilizarla posteriormente.
+Acá vaciamos la tabla \sqlTable{Cursos} manteniendo su estructura. Supongamos que en la empresa donde trabajas cargan datos desde un archivo externo a una tabla temporal; antes de cada carga nueva, usan TRUNCATE para dejar la tabla limpia y evitar duplicados. El comando no elimina la tabla ni sus columnas, solo borra los registros que tiene en ese momento.
+¡OJO! Si la tabla tiene claves foráneas que la referencian desde otras tablas, puede que el motor te impida ejecutar TRUNCATE directamente. En ese caso tendrías que deshabilitar las restricciones antes de limpiarla.
 }
 
 \lineaDivisoriaComando

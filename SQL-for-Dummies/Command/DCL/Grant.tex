@@ -4,14 +4,16 @@
 \categoriaSQL{DCL}
 
 \descripcionTeorica{
-El comando GRANT se utiliza para otorgar permisos o privilegios a un usuario o rol dentro de una base de datos. 
-Estos permisos pueden permitir consultar datos, insertar registros, actualizar información, eliminar registros o ejecutar ciertos objetos de la base de datos. 
-Es un comando DCL porque se relaciona directamente con el control de acceso y la seguridad de la información.
+El comando GRANT sirve para otorgar permisos o privilegios a un usuario o rol dentro de la base de datos.
+En una empresa real, no todos los usuarios tienen acceso a todo: el área de ventas puede consultar la tabla de clientes, pero probablemente no debería poder borrarla.
+Con GRANT puedes definir con precisión qué puede hacer cada usuario: solo consultar, insertar, modificar, eliminar, o todo a la vez.
+Es un comando DCL porque trabaja sobre el control de acceso y la seguridad del sistema, no sobre los datos ni la estructura.
+La correcta gestión de permisos es fundamental para proteger la información sensible de una organización.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Otorgar permisos de consulta e inserción}{
+\ejemplo{Ejemplo 1 - Otorgar permisos de consulta e inserción a un usuario}{
 \begin{entornoSQL}
 \sqlKeyword{GRANT} \sqlKeyword{SELECT}, \sqlKeyword{INSERT}\\
 \sqlKeyword{ON} \sqlTable{Estudiantes}\\
@@ -19,10 +21,11 @@ Es un comando DCL porque se relaciona directamente con el control de acceso y la
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo otorga al usuario \sqlTable{usuario1} permisos para consultar registros mediante \sqlKeyword{SELECT} y agregar nuevos registros mediante \sqlKeyword{INSERT} sobre la tabla \sqlTable{Estudiantes}.
+Este ejemplo le da al usuario \sqlTable{usuario1} permisos para consultar registros con \sqlKeyword{SELECT} y agregar nuevos registros con \sqlKeyword{INSERT} sobre la tabla \sqlTable{Estudiantes}. Es como en una empresa donde le dices al analista que puede ver y agregar datos, pero no modificarlos ni eliminarlos.
+¡IMPORTANTE! Siempre aplica el principio del menor privilegio: otorga solo los permisos que el usuario realmente necesita para su trabajo. Darle más acceso del necesario es un riesgo de seguridad.
 }
 
-\ejemplo{Ejemplo 2 - Crear un usuario y otorgar todos los privilegios}{
+\ejemplo{Ejemplo 2 - Crear un usuario y darle acceso total a una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{CREATE} \sqlKeyword{USER} \sqlTable{usuario3} \sqlKeyword{IDENTIFIED BY} \sqlString{'micontraseña'};\\
 \sqlKeyword{GRANT} \sqlClause{ALL PRIVILEGES}\\
@@ -31,11 +34,11 @@ Este ejemplo otorga al usuario \sqlTable{usuario1} permisos para consultar regis
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo crea un usuario llamado \sqlTable{usuario3} y luego le otorga todos los privilegios disponibles sobre la tabla \sqlTable{Estudiantes}. 
-La cláusula \sqlClause{ALL PRIVILEGES} indica que el usuario recibirá permisos amplios sobre ese objeto.
+Acá se crea el usuario \sqlTable{usuario3} con su contraseña y luego se le otorgan todos los privilegios sobre la tabla \sqlTable{Estudiantes} mediante \sqlClause{ALL PRIVILEGES}. Esto se usa cuando alguien necesita acceso completo, como un administrador de base de datos o el desarrollador principal del sistema.
+¡CUIDADO! Otorgar \sqlClause{ALL PRIVILEGES} a un usuario que no lo necesita es una mala práctica de seguridad. En ambientes de producción, define siempre permisos específicos y justificados.
 }
 
-\ejemplo{Ejemplo 3 - Otorgar permiso de actualización}{
+\ejemplo{Ejemplo 3 - Otorgar solo el permiso de actualización}{
 \begin{entornoSQL}
 \sqlKeyword{GRANT} \sqlKeyword{UPDATE}\\
 \sqlKeyword{ON} \sqlTable{Cursos}\\
@@ -43,7 +46,8 @@ La cláusula \sqlClause{ALL PRIVILEGES} indica que el usuario recibirá permisos
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo otorga al usuario \sqlTable{usuario2} permiso para modificar registros existentes en la tabla \sqlTable{Cursos} mediante el comando \sqlKeyword{UPDATE}.
+Este ejemplo le da a \sqlTable{usuario2} únicamente el permiso de actualizar registros en la tabla \sqlTable{Cursos}. Puede modificar datos existentes, pero no puede consultar, insertar ni eliminar. Es el tipo de permiso que podrías darle a un operario de carga de datos en una empresa: solo edita lo que le corresponde.
+¡OJO! Los permisos en base de datos se suman. Si el mismo usuario ya tenía permiso de SELECT de antes, ahora tendrá SELECT y UPDATE combinados.
 }
 
 \lineaDivisoriaComando

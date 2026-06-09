@@ -4,41 +4,43 @@
 \categoriaSQL{DDL}
 
 \descripcionTeorica{
-El comando RENAME se utiliza para cambiar el nombre de un objeto existente dentro de una base de datos, como una tabla. 
-Es útil cuando se necesita actualizar el nombre de una tabla para que sea más claro, más representativo o más coherente 
-con el diseño de la base de datos. Aunque el nombre cambia, la estructura interna y los datos almacenados se mantienen.
+El comando RENAME permite cambiar el nombre de un objeto existente en la base de datos, como una tabla, sin perder su contenido ni su estructura.
+Es útil cuando el nombre original ya no representa bien la información que almacena, o cuando se necesita estandarizar los nombres para que sean más coherentes con el diseño general del sistema.
+Por ejemplo, si trabajas en una empresa y la tabla \texttt{Empleados} pasa a llamarse \texttt{Colaboradores} por un cambio de nomenclatura interna, usarías RENAME.
+Al renombrar, todos los datos y restricciones de la tabla se mantienen exactamente igual; solo cambia el identificador con el que accedes a ella.
+Eso sí, si otras partes del código hacen referencia al nombre anterior, deberás actualizarlas también.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Renombrar una tabla de estudiantes}{
+\ejemplo{Ejemplo 1 - Renombrar la tabla de estudiantes}{
 \begin{entornoSQL}
 \sqlKeyword{ALTER} \sqlKeyword{TABLE} \sqlTable{Estudiantes} \sqlClause{RENAME TO} \sqlTable{Alumnos};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo cambia el nombre de la tabla \sqlTable{Estudiantes} por \sqlTable{Alumnos}. 
-La tabla conserva sus columnas, restricciones y registros, pero desde ese momento debe ser referenciada con su nuevo nombre.
+Este ejemplo cambia el nombre de la tabla \sqlTable{Estudiantes} a \sqlTable{Alumnos}. La tabla conserva todas sus columnas, restricciones y registros, pero desde ese momento debes referenciarla con el nuevo nombre. Supongamos que en el sistema de una empresa de capacitación decidieron unificar la terminología y cambiar de \sqlTable{Estudiantes} a \sqlTable{Alumnos} para consistencia interna.
+¡IMPORTANTE! Si en tus consultas, vistas o procedimientos almacenados usabas el nombre anterior, tendrás que actualizarlos todos para evitar errores. El motor de base de datos no lo hace automáticamente por ti.
 }
 
-\ejemplo{Ejemplo 2 - Renombrar una tabla de cursos}{
+\ejemplo{Ejemplo 2 - Renombrar la tabla de cursos}{
 \begin{entornoSQL}
 \sqlKeyword{ALTER} \sqlKeyword{TABLE} \sqlTable{Cursos} \sqlClause{RENAME TO} \sqlTable{Asignaturas};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo cambia el nombre de la tabla \sqlTable{Cursos} por \sqlTable{Asignaturas}. 
-Este tipo de cambio puede ser útil cuando se desea que el nombre de la tabla represente mejor la información que almacena.
+Acá cambiamos el nombre de la tabla \sqlTable{Cursos} a \sqlTable{Asignaturas}. Este tipo de cambio puede ser necesario cuando el nombre original no refleja bien lo que almacena la tabla, por ejemplo si la empresa pasó de ofrecer cursos a ofrecer asignaturas formales con distinto formato.
+¡OJO! Un renombrado parece simple, pero en sistemas grandes puede afectar muchas consultas y procedimientos que dependen del nombre anterior. Siempre documenta los cambios y avisa al equipo antes de ejecutarlo en producción.
 }
 
-\ejemplo{Ejemplo 3 - Renombrar una tabla de inscripciones}{
+\ejemplo{Ejemplo 3 - Renombrar la tabla de inscripciones}{
 \begin{entornoSQL}
 \sqlKeyword{ALTER} \sqlKeyword{TABLE} \sqlTable{Inscripciones} \sqlClause{RENAME TO} \sqlTable{Matriculas};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo cambia el nombre de la tabla \sqlTable{Inscripciones} por \sqlTable{Matriculas}. 
-El contenido de la tabla no se elimina ni se modifica; solamente cambia el identificador con el que se accede a ella.
+Este ejemplo cambia el nombre de la tabla \sqlTable{Inscripciones} a \sqlTable{Matriculas}. El contenido de la tabla no se toca para nada: todos los registros siguen ahí, solo cambia el nombre que usa el sistema para acceder a ella. Por ejemplo, si la empresa decide que el proceso que antes se llamaba inscripción ahora se llama matrícula, el cambio se refleja acá.
+¡CUIDADO! Después de renombrar, verifica que ninguna vista, trigger o procedimiento almacenado siga usando el nombre anterior, o tendrás errores difíciles de rastrear.
 }
 
 \lineaDivisoriaComando

@@ -4,13 +4,16 @@
 \categoriaSQL{DCL}
 
 \descripcionTeorica{
-El comando REVOKE se utiliza para retirar permisos o privilegios que fueron otorgados previamente a un usuario o rol dentro de una base de datos. 
-Este comando permite controlar el acceso a los objetos de la base de datos, quitando permisos específicos sin eliminar necesariamente al usuario ni el objeto sobre el cual tenía acceso.
+El comando REVOKE sirve para retirar permisos que habían sido otorgados previamente a un usuario o rol con el comando GRANT.
+En el mundo laboral esto es más frecuente de lo que parece: un empleado cambia de cargo, alguien deja la empresa, o se decide restringir el acceso a cierta información sensible.
+REVOKE te permite quitar permisos específicos sin necesidad de eliminar al usuario ni afectar otros permisos que pueda tener sobre otros objetos.
+Es la contraparte natural de GRANT y parte fundamental de una política de seguridad bien administrada.
+Una buena práctica es revisar periódicamente los permisos de todos los usuarios y revocar los que ya no son necesarios.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Revocar permiso de inserción}{
+\ejemplo{Ejemplo 1 - Quitar el permiso de insertar registros}{
 \begin{entornoSQL}
 \sqlKeyword{REVOKE} \sqlKeyword{INSERT}\\
 \sqlKeyword{ON} \sqlTable{Estudiantes}\\
@@ -18,11 +21,11 @@ Este comando permite controlar el acceso a los objetos de la base de datos, quit
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo retira al usuario \sqlTable{usuario1} el permiso para insertar nuevos registros en la tabla \sqlTable{Estudiantes}. 
-Si el usuario mantiene otros permisos, como \sqlKeyword{SELECT}, podrá seguir consultando la tabla, pero ya no podrá agregar nuevos registros mediante \sqlKeyword{INSERT}.
+Este ejemplo le quita al usuario \sqlTable{usuario1} el permiso para insertar nuevos registros en la tabla \sqlTable{Estudiantes}. Si ese usuario aún tiene permiso de \sqlKeyword{SELECT}, podrá seguir consultando la tabla, pero ya no podrá agregar datos nuevos. Imagínate que un operario dejó de ser el encargado de ingresar datos: con REVOKE quitas exactamente ese permiso sin afectar los demás.
+¡IMPORTANTE! REVOKE retira solo el permiso que indicas. Si el usuario tiene otros permisos sobre la misma tabla, esos permanecen intactos.
 }
 
-\ejemplo{Ejemplo 2 - Revocar permiso de actualización}{
+\ejemplo{Ejemplo 2 - Quitar el permiso de actualizar datos}{
 \begin{entornoSQL}
 \sqlKeyword{REVOKE} \sqlKeyword{UPDATE}\\
 \sqlKeyword{ON} \sqlTable{Cursos}\\
@@ -30,11 +33,11 @@ Si el usuario mantiene otros permisos, como \sqlKeyword{SELECT}, podrá seguir c
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo retira al usuario \sqlTable{usuario2} el permiso para modificar registros existentes en la tabla \sqlTable{Cursos}. 
-Después de ejecutar esta instrucción, el usuario ya no podrá utilizar \sqlKeyword{UPDATE} sobre esa tabla.
+Acá le retiramos al usuario \sqlTable{usuario2} el permiso de modificar registros en la tabla \sqlTable{Cursos}. Después de ejecutar esto, ese usuario ya no podrá usar UPDATE sobre esa tabla. Es como cuando en una empresa alguien cambia de área y ya no necesita editar cierta información: se le revoca el acceso y listo.
+¡OJO! Si el usuario obtuvo ese permiso a través de un rol y no directamente, puede que necesites revocarle el permiso al rol también para que el cambio tenga efecto completo.
 }
 
-\ejemplo{Ejemplo 3 - Revocar todos los privilegios sobre una tabla}{
+\ejemplo{Ejemplo 3 - Revocar todos los privilegios de un usuario sobre una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{REVOKE} \sqlClause{ALL PRIVILEGES}\\
 \sqlKeyword{ON} \sqlTable{Estudiantes}\\
@@ -42,8 +45,8 @@ Después de ejecutar esta instrucción, el usuario ya no podrá utilizar \sqlKey
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo retira todos los privilegios que el usuario \sqlTable{usuario3} tenía sobre la tabla \sqlTable{Estudiantes}. 
-La cláusula \sqlClause{ALL PRIVILEGES} indica que se revocan todos los permisos disponibles sobre ese objeto.
+Este ejemplo retira todos los privilegios que tenía \sqlTable{usuario3} sobre la tabla \sqlTable{Estudiantes}. Con \sqlClause{ALL PRIVILEGES}, se eliminan de una sola vez todos los permisos que ese usuario tenía sobre ese objeto. Supongamos que trabajas en TI y un empleado que tenía acceso completo a una tabla sensible dejó la empresa: esta instrucción es lo primero que deberías ejecutar.
+¡CUIDADO! Después de revocar todos los privilegios, verifica que el usuario tampoco tenga acceso heredado a través de roles o grupos de permisos.
 }
 
 \lineaDivisoriaComando

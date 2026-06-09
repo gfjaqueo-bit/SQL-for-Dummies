@@ -4,25 +4,27 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula AS se utiliza para asignar un alias o nombre temporal a una columna, expresión o resultado calculado dentro de una consulta SQL. 
-Su objetivo principal es mejorar la legibilidad de los resultados, haciendo que los nombres mostrados sean más claros y fáciles de interpretar. 
-El alias definido con AS no cambia el nombre real de la columna en la tabla, solo modifica cómo se muestra en el resultado de la consulta.
+La cláusula AS sirve para asignarle un alias, es decir, un nombre temporal, a una columna o al resultado de una expresión en una consulta SQL.
+El alias solo existe durante la ejecución de esa consulta: no cambia el nombre real de la columna en la tabla, solo cómo se llama en el resultado que ves.
+Esto es muy útil cuando el nombre original de una columna es largo, técnico o poco descriptivo, y quieres que el reporte o la pantalla muestre algo más claro.
+Por ejemplo, en una empresa si una columna se llama \texttt{sal\_bruto\_mensual\_emp}, puedes mostrarla como \texttt{Salario} usando AS, sin modificar nada en la base de datos.
+También es esencial cuando calculas valores como sumas o promedios, ya que esas expresiones no tienen nombre propio.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Asignar un alias a una columna}{
+\ejemplo{Ejemplo 1 - Renombrar una columna en el resultado de la consulta}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante} \sqlClause{AS} \sqlColumn{nombre}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra la columna \sqlColumn{nombre_estudiante} con el alias \sqlColumn{nombre}. 
-El uso de \sqlClause{AS} permite que el resultado de la consulta se vea más simple, sin cambiar el nombre real de la columna dentro de la tabla \sqlTable{Estudiantes}.
+Este ejemplo muestra la columna \sqlColumn{nombre_estudiante} con el alias \sqlColumn{nombre}. El resultado de la consulta mostrará ese encabezado más simple en vez del nombre técnico de la columna. En aplicaciones web o reportes esto es muy útil para mostrar encabezados en lenguaje natural sin modificar la estructura de la base de datos.
+¡OJO! El alias solo dura mientras se ejecuta esa consulta. No cambia el nombre de la columna en la tabla. Si ejecutas un SELECT * después, la columna seguirá apareciendo con su nombre original.
 }
 
-\ejemplo{Ejemplo 2 - Asignar alias a varias columnas}{
+\ejemplo{Ejemplo 2 - Asignar alias a varias columnas a la vez}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante} \sqlClause{AS} \sqlColumn{nombre},\\
 \hspace*{1em}\sqlColumn{edad_estudiante} \sqlClause{AS} \sqlColumn{edad},\\
@@ -31,11 +33,11 @@ El uso de \sqlClause{AS} permite que el resultado de la consulta se vea más sim
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo asigna nombres temporales a tres columnas de la tabla \sqlTable{Estudiantes}. 
-Los alias \sqlColumn{nombre}, \sqlColumn{edad} y \sqlColumn{carrera} permiten presentar el resultado de forma más clara y breve.
+Acá asignamos alias a tres columnas de la tabla \sqlTable{Estudiantes}: \sqlColumn{nombre_estudiante} pasa a llamarse \sqlColumn{nombre}, \sqlColumn{edad_estudiante} se muestra como \sqlColumn{edad} y \sqlColumn{carrera_estudiante} como \sqlColumn{carrera}. Supongamos que trabajas en una empresa y necesitas generar un reporte con encabezados claros en español para un cliente: AS es la herramienta perfecta para eso.
+¡IMPORTANTE! Si el alias contiene espacios, debes escribirlo entre comillas dobles o corchetes según el motor: \texttt{AS "Nombre completo"} o \texttt{AS [Nombre completo]}.
 }
 
-\ejemplo{Ejemplo 3 - Asignar alias a un resultado calculado}{
+\ejemplo{Ejemplo 3 - Asignar alias a un valor calculado en la consulta}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
 \hspace*{1em}\sqlColumn{edad_estudiante} \sqlClause{+} \sqlNumber{1} \sqlClause{AS} \sqlColumn{edad_proximo_anio}\\
@@ -43,8 +45,8 @@ Los alias \sqlColumn{nombre}, \sqlColumn{edad} y \sqlColumn{carrera} permiten pr
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo calcula la edad que tendría cada estudiante el próximo año sumando \sqlNumber{1} a la columna \sqlColumn{edad_estudiante}. 
-El resultado calculado se muestra con el alias \sqlColumn{edad_proximo_anio}, lo que facilita comprender el significado de la columna generada.
+Este ejemplo calcula la edad que tendrá cada estudiante el próximo año sumando \sqlNumber{1} a la columna \sqlColumn{edad_estudiante}, y le asigna el alias \sqlColumn{edad_proximo_anio}. Sin el alias, esa columna calculada aparecería en el resultado con una etiqueta genérica o sin nombre. Imagínate que en una empresa calculas el sueldo líquido restando descuentos: AS te permite mostrar ese resultado con un nombre claro.
+¡OJO! Los alias de columnas no pueden usarse en la cláusula WHERE de la misma consulta, porque WHERE se evalúa antes que el SELECT. Si necesitas filtrar por un valor calculado, usa una subconsulta.
 }
 
 \lineaDivisoriaComando

@@ -4,14 +4,16 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula SET se utiliza principalmente dentro del comando UPDATE para indicar qué columna será modificada y cuál será su nuevo valor. 
-Permite actualizar uno o más campos de un registro existente en una tabla. 
-Normalmente se utiliza junto con la cláusula WHERE para evitar modificar todos los registros de la tabla.
+La cláusula SET se usa dentro del comando UPDATE para especificar qué columna o columnas van a ser modificadas y cuál será su nuevo valor.
+Es la parte del UPDATE que define el cambio concreto que quieres hacer: sin SET, el motor no sabe qué datos actualizar.
+Puedes modificar una sola columna o varias al mismo tiempo separándolas con coma, lo que es muy práctico cuando necesitas actualizar múltiples campos de un registro en una sola operación.
+En el trabajo lo usarás siempre que necesites corregir o actualizar datos: cambiar un cargo, actualizar un precio, registrar una nueva dirección o modificar el estado de un proceso.
+Se complementa directamente con WHERE para que el cambio afecte solo a los registros correctos.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Cambiar la carrera de un estudiante}{
+\ejemplo{Ejemplo 1 - Cambiar el valor de una columna en un registro}{
 \begin{entornoSQL}
 \sqlKeyword{UPDATE} \sqlTable{Estudiantes}\\
 \sqlKeyword{SET} \sqlColumn{carrera_estudiante} \sqlClause{=} \sqlString{'Medicina'}\\
@@ -19,11 +21,11 @@ Normalmente se utiliza junto con la cláusula WHERE para evitar modificar todos 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo actualiza la columna \sqlColumn{carrera_estudiante} del estudiante cuyo identificador es \sqlNumber{3}. 
-La cláusula \sqlKeyword{SET} asigna el nuevo valor \sqlString{'Medicina'} a la columna indicada.
+Este ejemplo actualiza la columna \sqlColumn{carrera_estudiante} del estudiante con \sqlColumn{id_estudiante} igual a \sqlNumber{3}, asignándole el valor \sqlString{'Medicina'}. La cláusula \sqlKeyword{SET} define qué columna cambia y cuál es el nuevo valor. Es exactamente como cuando en una empresa un empleado cambia de cargo: SET es donde registras el nuevo cargo.
+¡OJO! SET va siempre después de la tabla que indicas en UPDATE y antes de la condición WHERE. Si cambias el orden, la consulta fallará con un error de sintaxis.
 }
 
-\ejemplo{Ejemplo 2 - Modificar la edad de un estudiante}{
+\ejemplo{Ejemplo 2 - Actualizar un campo usando una condición de texto}{
 \begin{entornoSQL}
 \sqlKeyword{UPDATE} \sqlTable{Estudiantes}\\
 \sqlKeyword{SET} \sqlColumn{edad_estudiante} \sqlClause{=} \sqlNumber{23}\\
@@ -31,11 +33,11 @@ La cláusula \sqlKeyword{SET} asigna el nuevo valor \sqlString{'Medicina'} a la 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo modifica la columna \sqlColumn{edad_estudiante} para el registro donde el nombre del estudiante corresponde a \sqlString{'Ana García'}. 
-La cláusula \sqlKeyword{SET} define el nuevo valor de la columna, mientras que \sqlKeyword{WHERE} limita el cambio a un registro específico.
+Acá modificamos la columna \sqlColumn{edad_estudiante} para el registro donde \sqlColumn{nombre_estudiante} es \sqlString{'Ana García'}. El SET define el cambio; el WHERE limita a quién se aplica. Supongamos que trabajas en RRHH y necesitas corregir la edad de un empleado específico: la lógica es igual.
+¡IMPORTANTE! Si más de un registro tiene el mismo nombre en la columna usada como condición, todos esos registros serán actualizados. Para mayor precisión, usa la clave primaria en el WHERE siempre que puedas.
 }
 
-\ejemplo{Ejemplo 3 - Actualizar más de una columna}{
+\ejemplo{Ejemplo 3 - Actualizar varias columnas en una sola operación}{
 \begin{entornoSQL}
 \sqlKeyword{UPDATE} \sqlTable{Cursos}\\
 \sqlKeyword{SET} \sqlColumn{nombre_curso} \sqlClause{=} \sqlString{'Consulta de Bases de Datos'},\\
@@ -44,8 +46,8 @@ La cláusula \sqlKeyword{SET} define el nuevo valor de la columna, mientras que 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo actualiza dos columnas de la tabla \sqlTable{Cursos}: \sqlColumn{nombre_curso} y \sqlColumn{semestre}. 
-La cláusula \sqlKeyword{SET} permite asignar nuevos valores a más de una columna dentro de una misma instrucción UPDATE.
+Este ejemplo actualiza dos columnas a la vez en la tabla \sqlTable{Cursos}: cambia el \sqlColumn{nombre_curso} y el \sqlColumn{semestre} del curso con \sqlColumn{id_curso} igual a \sqlNumber{101}, todo en una sola instrucción. SET acepta múltiples asignaciones separadas por coma, lo que es muy eficiente cuando necesitas modificar varios campos del mismo registro.
+¡OJO! Puedes actualizar cuantas columnas necesites en un solo UPDATE usando SET. Hacerlo en una sola instrucción es más eficiente que ejecutar múltiples UPDATE por separado.
 }
 
 \lineaDivisoriaComando

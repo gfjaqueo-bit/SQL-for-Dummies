@@ -4,44 +4,45 @@
 \categoriaSQL{Otros Comandos}
 
 \descripcionTeorica{
-El comando DISTINCT se utiliza dentro de una consulta SELECT para eliminar registros duplicados en el resultado. 
-Permite mostrar solamente valores únicos de una o más columnas. 
-Es útil cuando se necesita obtener una lista limpia de datos sin repeticiones, como carreras, años, categorías o cualquier atributo que pueda repetirse en una tabla.
+El comando DISTINCT se usa dentro de un SELECT para eliminar valores duplicados de los resultados y mostrar solo valores únicos.
+Es muy útil cuando necesitas obtener una lista limpia de categorías, departamentos, ciudades o cualquier atributo que se repita en una tabla.
+Por ejemplo, en una empresa con cientos de empleados, si quieres saber cuántos departamentos distintos existen sin que se repitan, usarías DISTINCT sobre la columna de departamento.
+Es importante entender que DISTINCT actúa sobre la combinación de todas las columnas seleccionadas: si seleccionas dos columnas, solo elimina las filas donde ambas columnas sean idénticas al mismo tiempo.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Mostrar carreras sin duplicados}{
+\ejemplo{Ejemplo 1 - Obtener carreras únicas de una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlClause{DISTINCT} \sqlColumn{carrera_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra las carreras registradas en la tabla \sqlTable{Estudiantes}, pero sin repetir valores. 
-Si varios estudiantes pertenecen a la misma carrera, esa carrera aparecerá solo una vez en el resultado.
+Este ejemplo muestra las carreras existentes en la tabla \sqlTable{Estudiantes} sin repetir ningún valor. Si hay diez estudiantes de Informática, esa carrera aparecerá solo una vez en el resultado. Es como pedirle a la base de datos que te muestre solo los distintos departamentos de una empresa, sin importar cuántos empleados tenga cada uno.
+¡OJO! DISTINCT evalúa la unicidad sobre todas las columnas seleccionadas juntas. Si seleccionas nombre y carrera, solo elimina las filas donde tanto el nombre como la carrera sean idénticos al mismo tiempo.
 }
 
-\ejemplo{Ejemplo 2 - Mostrar semestres distintos}{
+\ejemplo{Ejemplo 2 - Obtener semestres únicos sin repeticiones}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlClause{DISTINCT} \sqlColumn{semestre}\\
 \sqlKeyword{FROM} \sqlTable{Cursos};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los distintos semestres existentes en la tabla \sqlTable{Cursos}. 
-El uso de \sqlClause{DISTINCT} evita que un mismo semestre aparezca repetido varias veces.
+Acá obtenemos los semestres únicos de la tabla \sqlTable{Cursos}. Si hay quince cursos distribuidos en cuatro semestres, el resultado mostrará solo cuatro filas, una por semestre. Supongamos que en la empresa quieres saber en cuántos años distintos se han realizado contratos: DISTINCT sobre el año de contrato te daría esa lista.
+¡IMPORTANTE! DISTINCT puede ser lento en tablas muy grandes porque tiene que comparar todos los registros para identificar duplicados. Si el rendimiento es crítico, considera usar GROUP BY como alternativa.
 }
 
-\ejemplo{Ejemplo 3 - Mostrar años de nacimiento distintos}{
+\ejemplo{Ejemplo 3 - Obtener años únicos desde una columna de fecha}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlClause{DISTINCT} \sqlFunction{EXTRACT}(\sqlKeyword{YEAR} \sqlKeyword{FROM} \sqlColumn{fecha_nacimiento}) \sqlClause{AS} \sqlColumn{anio_nacimiento}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo obtiene los años de nacimiento distintos de los estudiantes. 
-La función \sqlFunction{EXTRACT} extrae el año desde la columna \sqlColumn{fecha_nacimiento}, y \sqlClause{DISTINCT} evita que un mismo año se repita en el resultado.
+Este ejemplo extrae el año de la columna \sqlColumn{fecha_nacimiento} usando la función \sqlFunction{EXTRACT} y luego aplica DISTINCT para mostrar solo los años únicos. Así obtienes una lista de todos los años de nacimiento presentes en la tabla, sin duplicados. Imagínate que en una empresa quieres saber en qué años fueron contratados empleados: la misma lógica aplicaría.
+¡OJO! La función \sqlFunction{EXTRACT} puede tener diferente sintaxis dependiendo del motor de base de datos. En algunos motores se usa \texttt{YEAR()} en vez de \texttt{EXTRACT(YEAR FROM ...)}. Verifica la sintaxis de tu motor antes de usarla.
 }
 
 \lineaDivisoriaComando

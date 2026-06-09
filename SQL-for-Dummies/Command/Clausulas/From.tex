@@ -4,36 +4,38 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula FROM se utiliza para indicar desde qué tabla se obtendrán los datos en una consulta SQL. 
-Normalmente se usa junto con el comando SELECT, ya que permite especificar el origen de la información que se desea visualizar. 
-También puede utilizarse con más de una tabla cuando se trabaja con relaciones o combinaciones de datos.
+La cláusula FROM indica desde qué tabla se van a obtener los datos en una consulta SQL.
+Es una parte obligatoria del comando SELECT y le dice al motor de base de datos dónde tiene que ir a buscar la información.
+En su forma más simple, especifica una sola tabla, pero también puede referenciar múltiples tablas cuando trabajas con JOINs para combinar información de distintas fuentes.
+En el trabajo diario es tan natural que casi ni la notas, pero sin ella no hay consulta posible.
+Si tienes que consultar la tabla de empleados, de ventas o de cualquier otro objeto, FROM es donde lo especificas.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Seleccionar todos los datos desde una tabla}{
+\ejemplo{Ejemplo 1 - Obtener todos los datos desde una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{*}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra todos los registros y columnas de la tabla \sqlTable{Estudiantes}. 
-La cláusula \sqlKeyword{FROM} indica que los datos serán obtenidos desde esa tabla.
+Este ejemplo trae todos los registros y columnas de la tabla \sqlTable{Estudiantes}. La cláusula \sqlKeyword{FROM} le indica al motor que los datos deben obtenerse desde esa tabla específica. Por ejemplo, si queremos revisar todos los empleados de una empresa, solo cambiamos el nombre de la tabla.
+¡OJO! En sistemas con muchos registros, un SELECT sin filtros sobre una tabla grande puede ser muy lento. En producción, siempre intenta acompañar el FROM con un WHERE o con columnas específicas para limitar la cantidad de datos que procesas.
 }
 
-\ejemplo{Ejemplo 2 - Seleccionar columnas específicas desde una tabla}{
+\ejemplo{Ejemplo 2 - Obtener columnas específicas desde una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo obtiene solamente las columnas \sqlColumn{nombre_estudiante} y \sqlColumn{edad_estudiante} desde la tabla \sqlTable{Estudiantes}. 
-La cláusula \sqlKeyword{FROM} define cuál es la tabla de origen de la consulta.
+Acá obtenemos solo las columnas \sqlColumn{nombre_estudiante} y \sqlColumn{edad_estudiante} desde la tabla \sqlTable{Estudiantes}. La cláusula \sqlKeyword{FROM} sigue siendo el origen de los datos; simplemente especificamos qué columnas nos interesan.
+¡IMPORTANTE! Especificar las columnas que realmente necesitas en vez de usar \sqlColumn{*} es una buena práctica, especialmente cuando la tabla tiene muchas columnas o cuando la consulta se ejecuta frecuentemente en producción.
 }
 
-\ejemplo{Ejemplo 3 - Usar FROM con una condición}{
+\ejemplo{Ejemplo 3 - Combinar FROM con un filtro de condición}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -41,8 +43,8 @@ La cláusula \sqlKeyword{FROM} define cuál es la tabla de origen de la consulta
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo consulta la tabla \sqlTable{Estudiantes} y muestra solamente el nombre y la carrera de los estudiantes que pertenecen a \sqlString{'Informática'}. 
-La cláusula \sqlKeyword{FROM} indica la tabla desde donde se extraen los datos, mientras que \sqlKeyword{WHERE} filtra los registros.
+Este ejemplo combina FROM con WHERE para obtener nombre y carrera de los estudiantes de \sqlString{'Informática'}. El FROM sigue siendo el origen de los datos; el WHERE simplemente filtra cuáles de esos datos se muestran. Supongamos que en una empresa quieres ver solo los empleados del departamento de TI: FROM dice de dónde vienen los datos, WHERE dice cuáles muestras.
+¡OJO! FROM siempre va justo después de SELECT y antes de WHERE, ORDER BY y otras cláusulas. Respetar el orden de las cláusulas en SQL es fundamental para que la consulta funcione correctamente.
 }
 
 \lineaDivisoriaComando

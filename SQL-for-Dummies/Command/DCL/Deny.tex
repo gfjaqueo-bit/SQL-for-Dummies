@@ -4,14 +4,16 @@
 \categoriaSQL{DCL}
 
 \descripcionTeorica{
-El comando DENY se utiliza para denegar explícitamente un permiso a un usuario o rol dentro de una base de datos. 
-A diferencia de REVOKE, que retira un permiso otorgado previamente, DENY bloquea el acceso a una acción específica. 
-Es útil cuando se desea impedir que un usuario pueda realizar una operación sobre una tabla, incluso si pudiera recibir permisos mediante otro rol.
+El comando DENY sirve para denegar explícitamente un permiso a un usuario o rol, independientemente de los privilegios que pueda tener por otros medios.
+A diferencia de REVOKE, que simplemente retira un permiso otorgado, DENY actúa como un bloqueo: incluso si el usuario recibe un GRANT posterior o hereda permisos desde un rol, el DENY sigue vigente y prevalece.
+Esto lo hace muy útil en sistemas donde la seguridad es crítica, como en empresas con información financiera o datos personales sensibles.
+Por ejemplo, si quieres asegurarte de que ciertos usuarios nunca puedan borrar datos de una tabla crítica, DENY es la herramienta correcta.
+No todos los motores de base de datos implementan DENY, pero en SQL Server es ampliamente utilizado.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Denegar permiso de actualización}{
+\ejemplo{Ejemplo 1 - Bloquear el permiso de actualizar datos}{
 \begin{entornoSQL}
 \sqlKeyword{DENY} \sqlKeyword{UPDATE}\\
 \sqlKeyword{ON} \sqlTable{Estudiantes}\\
@@ -19,11 +21,11 @@ Es útil cuando se desea impedir que un usuario pueda realizar una operación so
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo impide que el usuario \sqlTable{usuario2} pueda modificar registros existentes en la tabla \sqlTable{Estudiantes}. 
-Aunque el usuario tenga otros permisos sobre la tabla, la acción de actualizar datos mediante \sqlKeyword{UPDATE} queda denegada.
+Este ejemplo le niega explícitamente al usuario \sqlTable{usuario2} la posibilidad de modificar registros en la tabla \sqlTable{Estudiantes}. Aunque ese usuario reciba en el futuro un GRANT UPDATE por otro lado, el DENY tiene prioridad y el bloqueo se mantiene. Es como una lista negra de acciones: sin importar qué otros permisos tenga el usuario, este no podrá ejecutar UPDATE sobre esa tabla.
+¡IMPORTANTE! DENY tiene precedencia sobre GRANT. Si un usuario tiene ambos sobre la misma acción, DENY gana siempre.
 }
 
-\ejemplo{Ejemplo 2 - Denegar permiso de eliminación}{
+\ejemplo{Ejemplo 2 - Bloquear el permiso de eliminar datos}{
 \begin{entornoSQL}
 \sqlKeyword{DENY} \sqlKeyword{DELETE}\\
 \sqlKeyword{ON} \sqlTable{Cursos}\\
@@ -31,11 +33,11 @@ Aunque el usuario tenga otros permisos sobre la tabla, la acción de actualizar 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo deniega al usuario \sqlTable{usuario3} el permiso para eliminar registros de la tabla \sqlTable{Cursos}. 
-La instrucción evita que el usuario pueda ejecutar el comando \sqlKeyword{DELETE} sobre esa tabla.
+Acá le denegamos a \sqlTable{usuario3} el permiso para eliminar registros de la tabla \sqlTable{Cursos}. Supongamos que trabajas en una empresa donde la tabla de cursos es crítica y nadie más que el administrador principal debería poder borrar registros; DENY garantiza eso de forma explícita.
+¡OJO! Si el usuario ya tenía un GRANT DELETE antes, el DENY posterior lo anula. La denegación explícita siempre tiene la última palabra en los motores que implementan este comando.
 }
 
-\ejemplo{Ejemplo 3 - Denegar permiso de inserción}{
+\ejemplo{Ejemplo 3 - Bloquear el permiso de insertar datos}{
 \begin{entornoSQL}
 \sqlKeyword{DENY} \sqlKeyword{INSERT}\\
 \sqlKeyword{ON} \sqlTable{Inscripciones}\\
@@ -43,8 +45,8 @@ La instrucción evita que el usuario pueda ejecutar el comando \sqlKeyword{DELET
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo impide que el usuario \sqlTable{usuario1} pueda insertar nuevos registros en la tabla \sqlTable{Inscripciones}. 
-Esto puede ser útil cuando se desea permitir la consulta de datos, pero bloquear la creación de nuevos registros.
+Este ejemplo le niega al usuario \sqlTable{usuario1} la posibilidad de insertar nuevos registros en la tabla \sqlTable{Inscripciones}. Es útil cuando quieres que ese usuario solo pueda consultar los datos pero no agregar nuevos, aunque por alguna razón haya heredado permisos de inserción desde un rol grupal.
+¡IMPORTANTE! Antes de usar DENY masivamente, verifica que el motor de base de datos que estás usando lo soporte. No todos los sistemas SQL implementan este comando de la misma manera.
 }
 
 \lineaDivisoriaComando

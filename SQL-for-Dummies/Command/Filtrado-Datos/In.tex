@@ -4,14 +4,15 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula IN se utiliza para comprobar si el valor de una columna coincide con alguno de los valores indicados en una lista. 
-Normalmente se usa junto con WHERE para simplificar condiciones donde se necesita comparar una columna contra varias opciones posibles. 
-También puede utilizarse con subconsultas cuando la lista de valores proviene del resultado de otra consulta.
+La cláusula IN sirve para comprobar si el valor de una columna coincide con alguno de los valores de una lista que tú defines.
+Es una forma más limpia y legible de escribir múltiples condiciones de igualdad unidas por OR: en vez de \texttt{carrera = 'Informática' OR carrera = 'Ingeniería'}, simplemente usas \texttt{carrera IN ('Informática', 'Ingeniería')}.
+Además, IN puede usarse con subconsultas, lo que lo hace muy poderoso cuando la lista de valores no la escribes tú sino que la obtiene otra consulta.
+En el trabajo lo usarás para filtrar por múltiples categorías, departamentos, estados de pedido o cualquier atributo que pueda tener varios valores válidos a la vez.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Filtrar estudiantes por varias carreras}{
+\ejemplo{Ejemplo 1 - Filtrar por una lista de valores de texto}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -20,11 +21,11 @@ También puede utilizarse con subconsultas cuando la lista de valores proviene d
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los estudiantes cuya carrera sea \sqlString{'Informática'}, \sqlString{'Ingeniería'} o \sqlString{'Telecomunicaciones'}. 
-La cláusula \sqlClause{IN} permite reemplazar varias condiciones con \sqlClause{OR} por una lista más clara.
+Este ejemplo muestra los estudiantes cuya \sqlColumn{carrera_estudiante} sea \sqlString{'Informática'}, \sqlString{'Ingeniería'} o \sqlString{'Telecomunicaciones'}. Sin IN, necesitarías tres condiciones unidas por OR, lo que hace el código más largo y difícil de leer. Con IN, todo queda en una sola línea clara.
+¡OJO! IN puede recibir tantos valores como necesites en la lista, separados por coma. Pero si la lista es muy larga, considera si una subconsulta o una tabla temporal sería más eficiente.
 }
 
-\ejemplo{Ejemplo 2 - Filtrar cursos por semestre}{
+\ejemplo{Ejemplo 2 - Filtrar por una lista de valores numéricos}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
 \sqlKeyword{FROM} \sqlTable{Cursos}\\
@@ -33,11 +34,11 @@ La cláusula \sqlClause{IN} permite reemplazar varias condiciones con \sqlClause
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo selecciona los cursos que pertenecen a los semestres \sqlNumber{1}, \sqlNumber{3} o \sqlNumber{5}. 
-La cláusula \sqlClause{IN} evalúa si el valor de \sqlColumn{semestre} está dentro de la lista indicada.
+Acá seleccionamos los cursos cuyos \sqlColumn{semestre} sean \sqlNumber{1}, \sqlNumber{3} o \sqlNumber{5}. La cláusula \sqlClause{IN} evalúa si el valor de la columna está dentro de esa lista. Supongamos que en una empresa solo quieres ver los empleados de los departamentos con códigos 101, 203 o 305: IN hace eso de forma directa y clara.
+¡IMPORTANTE! NOT IN hace exactamente lo contrario: filtra los registros que NO estén en la lista. Úsalo cuando quieras excluir ciertas categorías del resultado.
 }
 
-\ejemplo{Ejemplo 3 - Usar IN con una subconsulta}{
+\ejemplo{Ejemplo 3 - Usar IN combinado con una subconsulta}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -49,8 +50,8 @@ La cláusula \sqlClause{IN} evalúa si el valor de \sqlColumn{semestre} está de
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los estudiantes que están inscritos en el curso cuyo identificador es \sqlNumber{101}. 
-La subconsulta obtiene los identificadores de estudiantes desde la tabla \sqlTable{Inscripciones}, y la consulta principal usa \sqlClause{IN} para filtrar esos estudiantes.
+Este ejemplo usa IN con una subconsulta: primero obtiene los \sqlColumn{id_estudiante} de los inscritos en el curso \sqlNumber{101} desde la tabla \sqlTable{Inscripciones}, y luego filtra la tabla \sqlTable{Estudiantes} para mostrar solo los nombres de esos estudiantes. Imagínate que en una empresa quieres ver los empleados que asistieron a cierta capacitación: la subconsulta obtiene los IDs y el IN filtra los registros.
+¡CUIDADO! Si la subconsulta usada con IN devuelve algún valor NULL, el comportamiento puede ser inesperado: la condición completa puede fallar. En esos casos considera usar EXISTS en lugar de IN para mayor seguridad.
 }
 
 \lineaDivisoriaComando

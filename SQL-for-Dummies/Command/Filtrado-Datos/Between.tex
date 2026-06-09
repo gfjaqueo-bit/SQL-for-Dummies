@@ -4,14 +4,15 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula BETWEEN se utiliza para filtrar registros que se encuentran dentro de un rango de valores. 
-Puede aplicarse sobre números, fechas o textos, dependiendo del tipo de dato de la columna. 
-Normalmente se usa junto con WHERE para indicar un límite inicial y un límite final dentro de una condición.
+La cláusula BETWEEN sirve para filtrar registros cuyos valores se encuentren dentro de un rango definido, incluyendo los extremos.
+Puede aplicarse a números, fechas o incluso texto, dependiendo del tipo de dato de la columna.
+Es una forma más legible de escribir una condición que de otra forma requeriría dos comparaciones con AND: en vez de \texttt{columna >= valor1 AND columna <= valor2}, puedes escribir \texttt{columna BETWEEN valor1 AND valor2}, que es mucho más claro.
+En el trabajo es muy usada para filtrar por rangos de fechas, salarios dentro de un rango, edades entre ciertos límites o cualquier dato numérico acotado.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Filtrar estudiantes por rango de edad}{
+\ejemplo{Ejemplo 1 - Filtrar por un rango de valores numéricos}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -19,11 +20,11 @@ Normalmente se usa junto con WHERE para indicar un límite inicial y un límite 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los estudiantes cuya edad se encuentra entre \sqlNumber{18} y \sqlNumber{25}. 
-La cláusula \sqlClause{BETWEEN} permite establecer el rango de búsqueda usando un valor inicial y un valor final.
+Este ejemplo muestra los estudiantes cuya \sqlColumn{edad_estudiante} está entre \sqlNumber{18} y \sqlNumber{25}. BETWEEN incluye ambos extremos, así que los estudiantes con exactamente 18 o exactamente 25 años también aparecerán en el resultado. Supongamos que en una empresa quieres ver los empleados con salarios entre \$500.000 y \$800.000: la lógica es exactamente la misma.
+¡IMPORTANTE! BETWEEN es inclusivo en ambos extremos. Si quieres excluir los extremos, usa comparaciones directas: \texttt{columna > valor1 AND columna < valor2}.
 }
 
-\ejemplo{Ejemplo 2 - Filtrar cursos por semestre}{
+\ejemplo{Ejemplo 2 - Filtrar por un rango en una columna de enteros}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
 \sqlKeyword{FROM} \sqlTable{Cursos}\\
@@ -31,11 +32,11 @@ La cláusula \sqlClause{BETWEEN} permite establecer el rango de búsqueda usando
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo selecciona los cursos cuyo semestre esté entre \sqlNumber{1} y \sqlNumber{4}. 
-Esto permite consultar solamente los cursos que pertenecen a un rango específico de semestres.
+Acá filtramos los cursos cuyo \sqlColumn{semestre} está entre \sqlNumber{1} y \sqlNumber{4}. Imagínate que trabajas en una empresa de formación y necesitas ver solo los cursos de los primeros cuatro semestres del programa: BETWEEN te permite hacer ese filtro de forma clara y concisa.
+¡OJO! El orden de los valores en BETWEEN importa: el primer valor debe ser el menor y el segundo el mayor. Si los escribes al revés, la mayoría de los motores no devolverán resultados.
 }
 
-\ejemplo{Ejemplo 3 - Filtrar registros por rango de fechas}{
+\ejemplo{Ejemplo 3 - Filtrar por un rango de fechas}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{fecha_inscripcion}\\
 \sqlKeyword{FROM} \sqlTable{Inscripciones}\\
@@ -43,8 +44,8 @@ Esto permite consultar solamente los cursos que pertenecen a un rango específic
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra las inscripciones realizadas entre el \sqlString{'2024-01-01'} y el \sqlString{'2024-12-31'}. 
-La cláusula \sqlClause{BETWEEN} permite trabajar con rangos de fechas de forma clara y ordenada.
+Este ejemplo muestra las inscripciones realizadas durante el año 2024, filtrando \sqlColumn{fecha_inscripcion} entre \sqlString{'2024-01-01'} y \sqlString{'2024-12-31'}. En la práctica laboral esto es muy común: filtrar ventas del último trimestre, contratos vigentes en un período o transacciones de cierto mes.
+¡IMPORTANTE! Al filtrar fechas con BETWEEN, asegúrate de que el formato sea compatible con el tipo de dato de la columna. Recuerda que BETWEEN incluye hasta el último día indicado, así que si la columna almacena fecha y hora, puede que pierdas los registros del último día guardados después de la medianoche.
 }
 
 \lineaDivisoriaComando

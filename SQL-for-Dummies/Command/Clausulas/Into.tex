@@ -4,14 +4,16 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula INTO se utiliza principalmente junto con el comando INSERT para indicar en qué tabla se insertarán nuevos registros. 
-También permite especificar las columnas que recibirán los valores entregados por la cláusula VALUES. 
-Su uso ayuda a dejar claro el destino de los datos dentro de una instrucción SQL.
+La cláusula INTO se usa junto con INSERT para indicar en qué tabla se insertarán los nuevos registros.
+Básicamente le dice al motor de base de datos cuál es la tabla destino donde quieres agregar datos.
+También puedes especificar después del nombre de la tabla las columnas exactas que van a recibir los valores, lo que permite mayor control sobre qué datos se insertan y en qué campos.
+Si no especificas las columnas, el motor asume que vas a proporcionar valores para todas las columnas en el orden en que fueron definidas al crear la tabla, lo cual puede ser peligroso si alguien modifica la estructura después.
+En la práctica laboral siempre es mejor indicar explícitamente las columnas para hacer el INSERT más robusto y fácil de entender.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Insertar un estudiante usando INTO}{
+\ejemplo{Ejemplo 1 - Insertar un estudiante indicando la tabla y columnas destino}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Estudiantes}\\
 (\sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}, \sqlColumn{carrera_estudiante})\\
@@ -20,11 +22,11 @@ Su uso ayuda a dejar claro el destino de los datos dentro de una instrucción SQ
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo utiliza la cláusula \sqlKeyword{INTO} para indicar que el nuevo registro será insertado en la tabla \sqlTable{Estudiantes}. 
-Luego se especifican las columnas que recibirán los valores entregados mediante \sqlKeyword{VALUES}.
+Este ejemplo usa \sqlKeyword{INTO} para apuntar a la tabla \sqlTable{Estudiantes} e indica explícitamente las columnas que recibirán los datos: \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante} y \sqlColumn{carrera_estudiante}. Declarar las columnas explícitamente es la forma más segura de insertar datos.
+¡OJO! Si alguien agrega o reordena columnas en la tabla después, tu INSERT seguirá funcionando correctamente porque los valores se asignan por nombre de columna, no por posición.
 }
 
-\ejemplo{Ejemplo 2 - Insertar un curso usando INTO}{
+\ejemplo{Ejemplo 2 - Insertar un curso indicando la tabla destino}{
 \begin{entornoSQL}
 \sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Cursos}\\
 (\sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre})\\
@@ -33,8 +35,8 @@ Luego se especifican las columnas que recibirán los valores entregados mediante
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo inserta un nuevo registro en la tabla \sqlTable{Cursos}. 
-La cláusula \sqlKeyword{INTO} define la tabla destino y las columnas donde se almacenarán los datos del curso.
+Acá insertamos un nuevo curso en la tabla \sqlTable{Cursos}. La cláusula \sqlKeyword{INTO} define claramente la tabla destino y las columnas que recibirán los valores. Supongamos que en una empresa de capacitación el sistema agrega cursos nuevos cada semestre: cada INSERT apuntará al mismo destino con datos diferentes.
+¡IMPORTANTE! Especificar explícitamente las columnas después de INTO es una buena práctica que hace el código más legible y menos susceptible a errores cuando la estructura de la tabla cambia.
 }
 
 \lineaDivisoriaComando

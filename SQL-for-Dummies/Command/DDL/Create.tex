@@ -4,14 +4,16 @@
 \categoriaSQL{DDL}
 
 \descripcionTeorica{
-El comando CREATE se utiliza para crear nuevos objetos dentro de una base de datos, como tablas, vistas o índices. 
-En esta ocasión lo usaremos principalmente para crear tablas, ya que son uno de los elementos principales dentro de una 
-base de datos relacional.
+El comando CREATE es el punto de partida de cualquier base de datos: sirve para crear objetos como tablas, vistas o índices desde cero.
+En la práctica laboral lo usarás principalmente para construir las tablas de tu sistema, ya sea que estés trabajando en RRHH, ventas, inventario o cualquier área de una empresa.
+Antes de poder registrar cualquier dato, necesitas una estructura donde guardarlo, y eso es exactamente lo que hace CREATE.
+Es un comando DDL, lo que significa que trabaja directamente sobre la estructura de la base de datos, no sobre los datos en sí.
+Sin CREATE, simplemente no hay base de datos.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Crear una tabla simple de estudiantes}{
+\ejemplo{Ejemplo 1 - Crear una tabla de estudiantes desde cero}{
 \begin{entornoSQL}
 \sqlKeyword{CREATE} \sqlKeyword{TABLE} \sqlTable{Estudiantes} (\\
 \hspace*{1em}\sqlColumn{id_estudiante} \sqlKeyword{INT} \sqlClause{PRIMARY KEY} \sqlClause{NOT NULL},\\
@@ -22,10 +24,11 @@ base de datos relacional.
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo crea una tabla llamada \sqlTable{Estudiantes}. La tabla contiene cuatro columnas: \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante} y \sqlColumn{carrera_estudiante}. La columna \sqlColumn{id_estudiante} se define como clave primaria mediante \sqlClause{PRIMARY KEY}, lo que permite identificar de forma única cada registro.
+Acá creamos la tabla \sqlTable{Estudiantes} con cuatro columnas: \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante} y \sqlColumn{carrera_estudiante}. Fíjate que \sqlColumn{id_estudiante} está definido con \sqlClause{PRIMARY KEY} y \sqlClause{NOT NULL}, lo que garantiza que cada fila tenga un identificador único y que nunca quede vacío.
+¡OJO! Siempre define una clave primaria al crear una tabla. Sin ella, no podrás relacionar datos entre tablas, y eso te va a costar mucho dolor de cabeza después.
 }
 
-\ejemplo{Ejemplo 2 - Crear una tabla con campos obligatorios}{
+\ejemplo{Ejemplo 2 - Crear una tabla con columnas obligatorias}{
 \begin{entornoSQL}
 \sqlKeyword{CREATE} \sqlKeyword{TABLE} \sqlTable{Cursos} (\\
 \hspace*{1em}\sqlColumn{id_curso} \sqlKeyword{INT} \sqlClause{PRIMARY KEY},\\
@@ -35,7 +38,8 @@ Este ejemplo crea una tabla llamada \sqlTable{Estudiantes}. La tabla contiene cu
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo crea una tabla llamada \sqlTable{Cursos}. La columna \sqlColumn{id_curso} funciona como clave primaria, mientras que la columna \sqlColumn{nombre_curso} usa la restricción \sqlClause{NOT NULL}, lo que significa que no puede quedar vacía al insertar un registro.
+Este ejemplo crea la tabla \sqlTable{Cursos}. La columna \sqlColumn{id_curso} actúa como clave primaria, y \sqlColumn{nombre_curso} lleva la restricción \sqlClause{NOT NULL}, que le dice a la base de datos que ese campo no puede quedar vacío jamás. Supongamos que trabajas en una empresa de capacitación y alguien intenta registrar un curso sin nombre: con \sqlClause{NOT NULL}, el sistema lo rechaza automáticamente.
+¡IMPORTANTE! \sqlClause{NOT NULL} es tu primera línea de defensa para evitar que entren registros con información incompleta. Úsalo en todas las columnas que consideres clave para el negocio.
 }
 
 \ejemplo{Ejemplo 3 - Crear una tabla con una clave foránea}{
@@ -52,7 +56,8 @@ Este ejemplo crea una tabla llamada \sqlTable{Cursos}. La columna \sqlColumn{id_
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo crea una tabla llamada \sqlTable{Inscripciones}, que permite relacionar estudiantes con cursos. Las columnas \sqlColumn{id_estudiante} y \sqlColumn{id_curso} se definen como claves foráneas mediante \sqlClause{FOREIGN KEY}. Esto permite mantener la relación entre las tablas \sqlTable{Inscripciones}, \sqlTable{Estudiantes} y \sqlTable{Cursos}.
+Acá creamos la tabla \sqlTable{Inscripciones}, que vincula estudiantes con cursos a través de claves foráneas. Las columnas \sqlColumn{id_estudiante} e \sqlColumn{id_curso} están declaradas como \sqlClause{FOREIGN KEY}, lo que le exige a la base de datos que esos valores existan primero en las tablas \sqlTable{Estudiantes} y \sqlTable{Cursos} respectivamente. Es como en una empresa: si quieres registrar que un empleado tomó un curso, ese empleado y ese curso tienen que existir primero en el sistema.
+¡CUIDADO! Si intentas ingresar un \sqlColumn{id_estudiante} que no existe en la tabla \sqlTable{Estudiantes}, la base de datos te arrojará un error de integridad referencial. Siempre ingresa primero los registros de las tablas padre.
 }
 
 \lineaDivisoriaComando

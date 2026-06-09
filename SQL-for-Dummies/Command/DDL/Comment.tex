@@ -4,42 +4,46 @@
 \categoriaSQL{DDL}
 
 \descripcionTeorica{
-El comando COMMENT se utiliza para agregar comentarios o descripciones a objetos de una base de datos, como tablas y columnas. 
-Estos comentarios permiten documentar el propósito de los objetos, facilitando la comprensión, el mantenimiento y el trabajo colaborativo dentro de una base de datos.
+El comando COMMENT sirve para agregar descripciones o anotaciones directamente sobre los objetos de tu base de datos, como tablas y columnas.
+Aunque no afecta el funcionamiento de ninguna consulta, es una práctica muy valorada en el mundo laboral porque hace que la base de datos sea más fácil de entender y mantener.
+Imagínate que llegas a trabajar a una empresa y encuentras una base de datos con decenas de tablas y columnas sin ninguna explicación: un caos.
+Con COMMENT puedes documentar qué hace cada tabla y para qué sirve cada columna, directamente en la base de datos.
+Es una buena práctica que marca la diferencia entre un sistema bien construido y uno difícil de mantener.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Agregar un comentario a una tabla}{
+\ejemplo{Ejemplo 1 - Documentar una tabla con un comentario}{
 \begin{entornoSQL}
 \sqlKeyword{COMMENT} \sqlKeyword{ON} \sqlKeyword{TABLE} \sqlTable{Estudiantes}\\
 \sqlKeyword{IS} \sqlString{'Esta tabla almacena información sobre los estudiantes de la universidad.'};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo agrega un comentario a la tabla \sqlTable{Estudiantes}. El texto indicado después de \sqlKeyword{IS} describe el propósito de la tabla dentro de la base de datos.
+Este ejemplo agrega un comentario a la tabla \sqlTable{Estudiantes}, describiendo brevemente su propósito. El texto indicado después de \sqlKeyword{IS} queda asociado a la tabla en el diccionario de datos del motor. Cualquier persona que consulte la documentación del objeto puede ver esa descripción.
+¡OJO! Aunque COMMENT no es obligatorio, en equipos de trabajo es muy útil para que cualquier desarrollador nuevo entienda rápidamente para qué sirve cada tabla sin tener que preguntarle al que la creó.
 }
 
-\ejemplo{Ejemplo 2 - Agregar un comentario a una columna}{
+\ejemplo{Ejemplo 2 - Documentar una columna con un comentario}{
 \begin{entornoSQL}
 \sqlKeyword{COMMENT} \sqlKeyword{ON} \sqlKeyword{COLUMN} \sqlTable{Estudiantes}.\sqlColumn{carrera}\\
 \sqlKeyword{IS} \sqlString{'Carrera que estudia el estudiante.'};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo agrega un comentario a la columna \sqlColumn{carrera} de la tabla \sqlTable{Estudiantes}. 
-El comentario permite aclarar qué información almacena esa columna.
+Acá agregamos un comentario a la columna \sqlColumn{carrera} de la tabla \sqlTable{Estudiantes}, explicando qué tipo de información almacena. Esto es especialmente útil cuando los nombres de columnas son abreviados o técnicos y no resultan obvios para alguien que ve la tabla por primera vez. Supongamos que en la empresa hay una columna llamada \texttt{cod\_dep}: sin comentario nadie sabe si es código de despacho, departamento o depósito.
+¡IMPORTANTE! Documenta sobre todo las columnas con nombres ambiguos o que tienen restricciones no evidentes a simple vista.
 }
 
-\ejemplo{Ejemplo 3 - Agregar un comentario a una columna identificadora}{
+\ejemplo{Ejemplo 3 - Documentar la columna identificadora de una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{COMMENT} \sqlKeyword{ON} \sqlKeyword{COLUMN} \sqlTable{Estudiantes}.\sqlColumn{id_estudiante}\\
 \sqlKeyword{IS} \sqlString{'Identificador único de cada estudiante.'};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo agrega un comentario a la columna \sqlColumn{id_estudiante}. 
-La descripción indica que esta columna funciona como identificador único para cada registro de la tabla \sqlTable{Estudiantes}.
+Este ejemplo deja registrado que la columna \sqlColumn{id_estudiante} es el identificador único de cada registro en la tabla \sqlTable{Estudiantes}. Aunque parezca obvio, dejar ese comentario ayuda mucho cuando el equipo de desarrollo es grande o cuando el sistema lleva mucho tiempo en producción.
+¡OJO! Mantén los comentarios actualizados cuando modifiques la estructura de la tabla. Un comentario desactualizado confunde más de lo que ayuda.
 }
 
 \lineaDivisoriaComando

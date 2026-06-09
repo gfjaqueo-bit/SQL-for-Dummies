@@ -4,9 +4,10 @@
 \categoriaSQL{DML}
 
 \descripcionTeorica{
-El comando MERGE se utiliza para combinar operaciones de inserción, actualización y eliminación en una sola instrucción SQL. 
-Es especialmente útil cuando se necesita sincronizar datos entre una tabla de origen y una tabla de destino. 
-Dependiendo de si los registros coinciden o no, MERGE puede actualizar registros existentes, insertar nuevos registros o eliminar registros que ya no están presentes en la tabla de origen.
+El comando MERGE es uno de los más poderosos del grupo DML: te permite combinar en una sola instrucción operaciones de INSERT, UPDATE y DELETE según si los registros coinciden o no entre dos tablas.
+Es especialmente útil cuando necesitas sincronizar datos entre una tabla de origen y una tabla de destino, algo que ocurre muy seguido en procesos de carga masiva o integración entre sistemas.
+Por ejemplo, supongamos que trabajas en una empresa que recibe diariamente un archivo con información actualizada de sus clientes: con MERGE puedes actualizar los que ya existen y agregar los nuevos en una sola operación.
+A nivel laboral lo encontrarás bastante en procesos ETL (extracción, transformación y carga de datos) y en sincronización de bases de datos.
 }
 
 \iniciarEjemplos
@@ -29,9 +30,8 @@ Dependiendo de si los registros coinciden o no, MERGE puede actualizar registros
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo sincroniza la tabla \sqlTable{Estudiantes} usando como origen la tabla \sqlTable{Estudiantes_Nuevos}. 
-Si existe coincidencia entre ambas tablas mediante \sqlColumn{id_estudiante}, se actualizan los datos del estudiante. 
-Si no existe coincidencia, se inserta un nuevo registro en la tabla de destino.
+Este ejemplo sincroniza la tabla \sqlTable{Estudiantes} usando como origen la tabla \sqlTable{Estudiantes_Nuevos}. La condición \sqlKeyword{ON} compara los registros por \sqlColumn{id_estudiante}: si el registro ya existe en el destino, se actualiza con los nuevos datos; si no existe, se inserta como registro nuevo. Imagínate que trabajas en una empresa que actualiza su base de empleados mensualmente desde un sistema externo: MERGE es exactamente la herramienta para eso.
+¡IMPORTANTE! En el mundo real, antes de ejecutar un MERGE masivo en producción, prueba primero con un conjunto pequeño de datos para verificar que la lógica de coincidencia está correcta.
 }
 
 \ejemplo{Ejemplo 2 - Actualizar cursos existentes e insertar cursos nuevos}{
@@ -51,9 +51,8 @@ Si no existe coincidencia, se inserta un nuevo registro en la tabla de destino.
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo compara los registros de \sqlTable{Cursos} con los registros de \sqlTable{Cursos_Nuevos}. 
-Cuando el curso ya existe, se actualiza su nombre o semestre. 
-Cuando el curso no existe en la tabla de destino, se inserta como un nuevo registro.
+Acá sincronizamos la tabla \sqlTable{Cursos} con los datos de \sqlTable{Cursos_Nuevos}. Los cursos que ya existen se actualizan con el nuevo nombre o semestre; los que no están en la tabla destino se insertan como registros nuevos. Supongamos que cada inicio de semestre una empresa de capacitación recibe el catálogo de cursos actualizado: MERGE procesa todo de una sola vez.
+¡OJO! Si la fuente de datos tiene errores, el MERGE va a propagar esos errores directamente a tu tabla de destino. Siempre valida la calidad de los datos de origen antes de ejecutar la sincronización.
 }
 
 \lineaDivisoriaComando

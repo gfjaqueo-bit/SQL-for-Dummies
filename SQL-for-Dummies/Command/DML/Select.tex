@@ -4,25 +4,26 @@
 \categoriaSQL{DML}
 
 \descripcionTeorica{
-El comando SELECT se utiliza para consultar y visualizar datos almacenados en una o más tablas de una base de datos. 
-Es uno de los comandos más utilizados en SQL, ya que permite seleccionar columnas específicas, mostrar todos los registros 
-o filtrar información mediante condiciones.
+El comando SELECT es el más usado en SQL: sirve para consultar y visualizar datos almacenados en una o más tablas de tu base de datos.
+En cualquier empresa que trabaje con información, el 80\% de las consultas que vas a escribir en el día a día serán SELECT, ya sea para generar reportes, verificar datos o alimentar pantallas de una aplicación.
+Con SELECT puedes traer todas las columnas de una tabla, solo las que necesitas, filtrar por condiciones, ordenar resultados y mucho más.
+Dominar SELECT bien, con todas sus cláusulas, es probablemente lo más valioso que puedes aprender de SQL para tu vida laboral.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Seleccionar todos los registros de una tabla}{
+\ejemplo{Ejemplo 1 - Consultar todos los registros de una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{*}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo consulta todos los registros y todas las columnas de la tabla \sqlTable{Estudiantes}. 
-El símbolo \sqlColumn{*} indica que se desean visualizar todas las columnas disponibles en la tabla.
+Este ejemplo trae todos los registros y todas las columnas de la tabla \sqlTable{Estudiantes}. El símbolo \sqlColumn{*} le dice a SQL que quieres ver absolutamente todas las columnas disponibles. Supongamos que trabajas en una empresa y necesitas revisar la tabla de clientes completa para ver qué hay registrado.
+¡OJO! Usar \sqlColumn{*} está bien para revisar datos, pero en aplicaciones de producción es mejor especificar solo las columnas que necesitas. Traer columnas innecesarias consume más recursos de red y de memoria.
 }
 
-\ejemplo{Ejemplo 2 - Seleccionar estudiantes de una carrera específica}{
+\ejemplo{Ejemplo 2 - Consultar registros con un filtro específico}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{*}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -30,11 +31,11 @@ El símbolo \sqlColumn{*} indica que se desean visualizar todas las columnas dis
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo selecciona todos los estudiantes cuya columna \sqlColumn{carrera} tenga el valor \sqlString{'Ingeniería'}. 
-La cláusula \sqlKeyword{WHERE} permite filtrar los registros para mostrar únicamente aquellos que cumplen la condición indicada.
+Acá seleccionamos solo los estudiantes cuya columna \sqlColumn{carrera} es \sqlString{'Ingeniería'}. La cláusula \sqlKeyword{WHERE} filtra los resultados para mostrar únicamente los registros que cumplen la condición. Por ejemplo, si queremos ver solo los empleados de un departamento específico en la empresa, la lógica es exactamente la misma.
+¡IMPORTANTE! La cláusula \sqlKeyword{WHERE} es tu aliada para no traer datos de más. Siempre filtra al nivel más específico posible para mejorar el rendimiento de tus consultas.
 }
 
-\ejemplo{Ejemplo 3 - Seleccionar columnas específicas con una condición}{
+\ejemplo{Ejemplo 3 - Consultar columnas específicas con condición}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{edad}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -42,8 +43,8 @@ La cláusula \sqlKeyword{WHERE} permite filtrar los registros para mostrar únic
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra solamente las columnas \sqlColumn{nombre} y \sqlColumn{edad} de la tabla \sqlTable{Estudiantes}. 
-Además, filtra los resultados para visualizar únicamente a los estudiantes cuya edad sea mayor que \sqlNumber{25}.
+Este ejemplo es más fino: en vez de traer todas las columnas, pedimos solo \sqlColumn{nombre} y \sqlColumn{edad} de los estudiantes mayores de \sqlNumber{25}. En la práctica laboral esto es clave, porque no siempre necesitas todos los datos de una tabla, solo algunos campos específicos.
+¡OJO! Combinar la selección de columnas específicas con un \sqlKeyword{WHERE} bien definido es la forma correcta de escribir consultas eficientes. Mientras más precisa sea tu consulta, más rápido responde la base de datos.
 }
 
 \lineaDivisoriaComando

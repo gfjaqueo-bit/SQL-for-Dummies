@@ -4,14 +4,16 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula ORDER BY se utiliza para ordenar los resultados de una consulta SQL según una o más columnas. 
-Puede ordenar los datos de forma ascendente usando ASC o de forma descendente usando DESC. 
-Si no se indica un tipo de ordenamiento, normalmente SQL ordena los resultados de manera ascendente por defecto.
+La cláusula ORDER BY sirve para ordenar los resultados de una consulta SQL según los valores de una o más columnas.
+Por defecto el orden es ascendente (ASC), pero puedes cambiarlo a descendente (DESC) según lo que necesites.
+En el trabajo es muy común usarla para presentar datos de forma ordenada: listar empleados por apellido, mostrar ventas del más reciente al más antiguo, ordenar productos por precio de mayor a menor.
+Sin ORDER BY, el motor de base de datos no garantiza ningún orden específico en los resultados, lo que puede variar entre ejecuciones.
+Si necesitas un orden definido y consistente, siempre usa ORDER BY.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Ordenar estudiantes por edad}{
+\ejemplo{Ejemplo 1 - Ordenar registros por una columna numérica}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -19,11 +21,11 @@ Si no se indica un tipo de ordenamiento, normalmente SQL ordena los resultados d
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los estudiantes ordenados por la columna \sqlColumn{edad_estudiante}. 
-Como no se especifica \sqlClause{ASC} ni \sqlClause{DESC}, el ordenamiento se realiza de forma ascendente por defecto.
+Este ejemplo muestra los estudiantes ordenados por la columna \sqlColumn{edad_estudiante}. Como no se indica \sqlClause{ASC} ni \sqlClause{DESC}, el ordenamiento es ascendente por defecto, es decir, del más joven al mayor. Por ejemplo, si trabajas en una empresa y quieres ver los empleados ordenados por antigüedad, la lógica sería igual.
+¡OJO! Sin ORDER BY, los resultados pueden aparecer en cualquier orden. Si tu aplicación o reporte necesita datos ordenados de forma consistente, siempre incluye esta cláusula.
 }
 
-\ejemplo{Ejemplo 2 - Ordenar cursos de forma ascendente}{
+\ejemplo{Ejemplo 2 - Ordenar de forma ascendente con ASC explícito}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
 \sqlKeyword{FROM} \sqlTable{Cursos}\\
@@ -31,11 +33,11 @@ Como no se especifica \sqlClause{ASC} ni \sqlClause{DESC}, el ordenamiento se re
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo ordena los cursos por la columna \sqlColumn{semestre} de menor a mayor. 
-La cláusula \sqlClause{ASC} indica explícitamente que el ordenamiento será ascendente.
+Acá ordenamos los cursos por la columna \sqlColumn{semestre} de menor a mayor, indicando explícitamente \sqlClause{ASC}. Aunque sea el orden por defecto, escribirlo de forma explícita hace que la consulta sea más clara y fácil de entender para alguien que la lee por primera vez. Imagínate una empresa que quiere ver su catálogo de cursos ordenado desde el semestre inicial.
+¡IMPORTANTE! Puedes ordenar por múltiples columnas separándolas con coma. Por ejemplo, \texttt{ORDER BY departamento ASC, apellido ASC} ordenaría primero por departamento y dentro de cada departamento por apellido.
 }
 
-\ejemplo{Ejemplo 3 - Ordenar estudiantes de forma descendente}{
+\ejemplo{Ejemplo 3 - Ordenar de forma descendente con DESC}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -43,8 +45,8 @@ La cláusula \sqlClause{ASC} indica explícitamente que el ordenamiento será as
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo ordena los estudiantes por edad desde el mayor al menor. 
-La cláusula \sqlClause{DESC} indica que el resultado debe mostrarse en orden descendente.
+Este ejemplo ordena los estudiantes por \sqlColumn{edad_estudiante} de mayor a menor usando \sqlClause{DESC}. Es útil cuando quieres ver primero los registros más relevantes o recientes, como los empleados con más años de servicio o las ventas más recientes del día.
+¡OJO! ORDER BY siempre va al final de la consulta, después de WHERE y GROUP BY. Si lo pones en otro lugar, obtendrás un error de sintaxis.
 }
 
 \lineaDivisoriaComando

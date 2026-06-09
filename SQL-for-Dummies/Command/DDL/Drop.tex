@@ -4,38 +4,43 @@
 \categoriaSQL{DDL}
 
 \descripcionTeorica{
-El comando DROP se utiliza para eliminar objetos completos dentro de una base de datos, como tablas o bases de datos. 
-Debe usarse con mucha precaución, ya que al eliminar un objeto también se elimina su estructura y, en muchos casos, 
-la información asociada a él. Esta operación normalmente es irreversible.
+El comando DROP sirve para eliminar objetos completos de tu base de datos, como tablas, vistas o incluso bases de datos enteras.
+Es un comando potente y peligroso: cuando eliminas una tabla con DROP, se borra su estructura, sus restricciones y todos sus datos de forma definitiva.
+Imagínate que en la empresa donde trabajas alguien ejecuta un DROP TABLE sobre la tabla de pagos de empleados sin querer — no hay vuelta atrás.
+Por eso este comando se usa con mucha precaución, generalmente en entornos de desarrollo o cuando hay una razón muy clara para hacerlo.
+En producción, antes de ejecutar un DROP, siempre hay que hacer un respaldo.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Eliminar una tabla}{
+\ejemplo{Ejemplo 1 - Eliminar por completo una tabla}{
 \begin{entornoSQL}
 \sqlKeyword{DROP} \sqlKeyword{TABLE} \sqlTable{Estudiantes};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo elimina la tabla \sqlTable{Estudiantes} de la base de datos. Al ejecutar esta instrucción, la tabla deja de existir junto con su estructura y sus registros almacenados.
+Este ejemplo elimina la tabla \sqlTable{Estudiantes} de la base de datos. Al ejecutarlo, desaparece todo: la estructura de columnas, las restricciones y todos los registros que había almacenados. No queda nada.
+¡CUIDADO! Esta operación no se puede deshacer. Si la ejecutas por error en un entorno de producción, no hay forma de recuperar los datos sin un respaldo previo. Úsala solo cuando tengas la certeza absoluta de lo que estás haciendo.
 }
 
-\ejemplo{Ejemplo 2 - Eliminar una tabla con restricciones}{
+\ejemplo{Ejemplo 2 - Eliminar una tabla con restricciones asociadas}{
 \begin{entornoSQL}
 \sqlKeyword{DROP} \sqlKeyword{TABLE} \sqlTable{Estudiantes} \sqlClause{CASCADE CONSTRAINTS};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo elimina la tabla \sqlTable{Estudiantes} junto con las restricciones asociadas a ella. La cláusula \sqlClause{CASCADE CONSTRAINTS} se utiliza cuando la tabla tiene restricciones, como claves foráneas, que podrían impedir su eliminación directa.
+Acá eliminamos la tabla \sqlTable{Estudiantes} usando \sqlClause{CASCADE CONSTRAINTS}, que es necesario cuando la tabla tiene claves foráneas que la referencian desde otras tablas. Supongamos que trabajas en una empresa y la tabla de empleados está referenciada por una tabla de contratos; sin esta cláusula, el motor te impediría borrarla directamente.
+¡IMPORTANTE! Antes de usar \sqlClause{CASCADE CONSTRAINTS}, verifica bien qué otras tablas dependen de la que vas a eliminar, porque el borrado puede tener un efecto en cadena sobre esas relaciones.
 }
 
-\ejemplo{Ejemplo 3 - Eliminar una base de datos}{
+\ejemplo{Ejemplo 3 - Eliminar una base de datos completa}{
 \begin{entornoSQL}
 \sqlKeyword{DROP} \sqlKeyword{DATABASE} \sqlTable{prueba};
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo elimina una base de datos llamada \sqlTable{prueba}. Es una operación delicada porque puede borrar todos los objetos contenidos en esa base de datos, por lo que debe ejecutarse solo cuando se tenga completa seguridad.
+Este ejemplo elimina la base de datos llamada \sqlTable{prueba}. Con esta instrucción se borran todos los objetos que contenía: tablas, vistas, procedimientos y, por supuesto, todos los datos. Normalmente se usa para limpiar entornos de prueba o cuando se necesita empezar de cero con un sistema.
+¡CUIDADO! Nunca ejecutes este comando en una base de datos de producción sin un respaldo actualizado. En el mundo laboral real, este tipo de errores pueden costar muy caro, así que siempre confirma dos veces antes de ejecutarlo.
 }
 
 \lineaDivisoriaComando

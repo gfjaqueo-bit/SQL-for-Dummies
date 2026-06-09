@@ -4,14 +4,15 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula DESC se utiliza junto con ORDER BY para ordenar los resultados de una consulta en forma descendente. 
-Cuando se trabaja con números, el orden va de mayor a menor. 
-Cuando se trabaja con texto, el orden suele ser alfabético inverso, desde la Z hasta la A.
+La cláusula DESC se usa junto con ORDER BY para ordenar los resultados de una consulta de forma descendente.
+Para números, el orden va de mayor a menor. Para texto, es alfabético inverso, de la Z a la A. Para fechas, desde la más reciente hasta la más antigua.
+En el trabajo es muy usada para ver los registros más recientes primero, como las últimas ventas del día, los empleados con mayor salario o las facturas más recientes.
+A diferencia de ASC, DESC siempre debe escribirse explícitamente ya que no es el comportamiento por defecto.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Ordenar estudiantes por edad descendente}{
+\ejemplo{Ejemplo 1 - Ordenar por edad de mayor a menor}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -19,11 +20,11 @@ Cuando se trabaja con texto, el orden suele ser alfabético inverso, desde la Z 
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los estudiantes ordenados por la columna \sqlColumn{edad_estudiante} desde la mayor edad hasta la menor. 
-La cláusula \sqlClause{DESC} indica que el ordenamiento debe realizarse de forma descendente.
+Este ejemplo muestra los estudiantes ordenados por \sqlColumn{edad_estudiante} desde la mayor edad hacia la menor. La cláusula \sqlClause{DESC} indica que el orden es descendente. Imagínate que en una empresa quieres ver primero los empleados con más años de antigüedad: la lógica es exactamente la misma.
+¡OJO! Para conseguir orden descendente siempre debes escribir DESC explícitamente. Si no lo escribes, el motor asume ASC y el resultado será al revés de lo que esperas.
 }
 
-\ejemplo{Ejemplo 2 - Ordenar cursos por semestre descendente}{
+\ejemplo{Ejemplo 2 - Ordenar cursos del semestre más alto al más bajo}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
 \sqlKeyword{FROM} \sqlTable{Cursos}\\
@@ -31,11 +32,11 @@ La cláusula \sqlClause{DESC} indica que el ordenamiento debe realizarse de form
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo ordena los cursos según la columna \sqlColumn{semestre}, comenzando desde el semestre más alto hasta el más bajo. 
-Esto permite visualizar primero los cursos de niveles más avanzados.
+Acá ordenamos los cursos por \sqlColumn{semestre} de mayor a menor usando \sqlClause{DESC}. Esto permite ver primero los cursos de semestres más avanzados, lo que puede ser útil en un sistema universitario o de capacitación cuando quieres mostrar primero los módulos de nivel más alto.
+¡IMPORTANTE! Puedes combinar ASC y DESC en distintas columnas dentro del mismo ORDER BY. Por ejemplo, \texttt{ORDER BY departamento ASC, salario DESC} mostraría los departamentos de la A a la Z, y dentro de cada departamento los empleados de mayor a menor salario.
 }
 
-\ejemplo{Ejemplo 3 - Ordenar nombres en orden alfabético inverso}{
+\ejemplo{Ejemplo 3 - Ordenar nombres en orden alfabético inverso (Z-A)}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -43,8 +44,8 @@ Esto permite visualizar primero los cursos de niveles más avanzados.
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo ordena los estudiantes por la columna \sqlColumn{nombre_estudiante} en orden descendente. 
-En textos, \sqlClause{DESC} normalmente organiza los resultados desde la Z hasta la A.
+Este ejemplo ordena los estudiantes por \sqlColumn{nombre_estudiante} de la Z a la A usando \sqlClause{DESC}. Aunque este orden no es tan común como el ascendente, puede ser útil en ciertos reportes específicos o cuando la lógica del negocio lo requiere.
+¡OJO! El ordenamiento descendente por texto sigue las mismas reglas de configuración de idioma que el ascendente. Si tienes caracteres especiales como ñ o acentos, verifica que se ordenen correctamente según la configuración del motor de base de datos.
 }
 
 \lineaDivisoriaComando

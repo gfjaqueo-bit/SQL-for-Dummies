@@ -4,15 +4,15 @@
 \categoriaSQL{Cláusulas}
 
 \descripcionTeorica{
-La cláusula ASC se utiliza junto con ORDER BY para ordenar los resultados de una consulta en forma ascendente. 
-Cuando se trabaja con números, el orden va de menor a mayor. 
-Cuando se trabaja con texto, el orden suele ser alfabético desde la A hasta la Z. 
-Si no se indica ASC o DESC, muchos motores SQL ordenan de forma ascendente por defecto.
+La cláusula ASC se usa junto con ORDER BY para indicar que los resultados deben ordenarse de forma ascendente.
+Para números, eso significa de menor a mayor. Para texto, el orden es alfabético desde la A hasta la Z. Para fechas, desde la más antigua hasta la más reciente.
+Si no indicas ASC ni DESC después de una columna en ORDER BY, la mayoría de los motores SQL asumen ascendente por defecto, pero escribirlo explícitamente hace el código más claro.
+En el trabajo es el tipo de ordenamiento más común: listar empleados por nombre, mostrar facturas del número más bajo al más alto, ordenar registros por fecha de ingreso.
 }
 
 \iniciarEjemplos
 
-\ejemplo{Ejemplo 1 - Ordenar estudiantes por edad ascendente}{
+\ejemplo{Ejemplo 1 - Ordenar por edad de menor a mayor}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -20,11 +20,11 @@ Si no se indica ASC o DESC, muchos motores SQL ordenan de forma ascendente por d
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo muestra los estudiantes ordenados por la columna \sqlColumn{edad_estudiante} desde la menor edad hasta la mayor. 
-La cláusula \sqlClause{ASC} indica que el ordenamiento debe realizarse de forma ascendente.
+Este ejemplo muestra los estudiantes ordenados por \sqlColumn{edad_estudiante} de menor a mayor. La cláusula \sqlClause{ASC} indica explícitamente el orden ascendente. Es útil cuando necesitas ver primero los registros con valores más bajos, como los empleados más nuevos en la empresa o los productos más baratos.
+¡OJO! Aunque ASC es el comportamiento por defecto de ORDER BY, escribirlo explícitamente es una buena práctica: cualquier persona que lea tu consulta sabrá de inmediato cuál es el orden deseado, sin tener que asumir nada.
 }
 
-\ejemplo{Ejemplo 2 - Ordenar cursos por semestre ascendente}{
+\ejemplo{Ejemplo 2 - Ordenar cursos del semestre más bajo al más alto}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
 \sqlKeyword{FROM} \sqlTable{Cursos}\\
@@ -32,11 +32,11 @@ La cláusula \sqlClause{ASC} indica que el ordenamiento debe realizarse de forma
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo ordena los cursos según la columna \sqlColumn{semestre}, comenzando desde el semestre más bajo hasta el más alto. 
-Esto permite visualizar los cursos en una secuencia progresiva.
+Acá ordenamos los cursos por \sqlColumn{semestre} en forma ascendente, desde el semestre más bajo hasta el más alto. Esto permite visualizar el catálogo de cursos de forma progresiva, empezando por los del inicio de la carrera o programa. Supongamos que en una empresa de capacitación quieren mostrar los módulos en el orden en que deben tomarse.
+¡IMPORTANTE! Si necesitas ordenar por más de una columna, puedes hacerlo: \texttt{ORDER BY semestre ASC, nombre\_curso ASC} ordenaría por semestre y, dentro del mismo semestre, alfabéticamente por nombre.
 }
 
-\ejemplo{Ejemplo 3 - Ordenar nombres alfabéticamente}{
+\ejemplo{Ejemplo 3 - Ordenar nombres en orden alfabético ascendente}{
 \begin{entornoSQL}
 \sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
 \sqlKeyword{FROM} \sqlTable{Estudiantes}\\
@@ -44,8 +44,8 @@ Esto permite visualizar los cursos en una secuencia progresiva.
 \end{entornoSQL}
 }
 \explicacionEjemplo{
-Este ejemplo ordena los estudiantes por la columna \sqlColumn{nombre_estudiante} en orden alfabético ascendente. 
-En textos, \sqlClause{ASC} normalmente organiza los resultados desde la A hasta la Z.
+Este ejemplo ordena los estudiantes por \sqlColumn{nombre_estudiante} en orden alfabético ascendente, de la A a la Z. En el mundo laboral esto es muy útil para generar listados de empleados, clientes o proveedores en orden alfabético, facilitando la búsqueda visual en reportes impresos o en pantalla.
+¡OJO! El ordenamiento alfabético puede verse afectado por la configuración de idioma (collation) del motor de base de datos. Asegúrate de que los caracteres especiales como ñ, á, é, ú se ordenen correctamente según el idioma configurado.
 }
 
 \lineaDivisoriaComando
