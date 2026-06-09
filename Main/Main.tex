@@ -1,0 +1,144 @@
+%!TEX TS-program = xelatex
+\documentclass[12pt]{book}
+
+\makeatletter
+\def\input@path{{../Style/}}
+\makeatother
+
+\usepackage{GeneralStyle}
+\usepackage{SQLStyle}
+
+\begin{document}
+
+\input{Portada}
+
+\frontmatter
+\tableofcontents
+\clearpage
+
+\mainmatter
+
+\chapter{Introducción a SQL}
+\section{Conceptos iniciales}
+
+\chapter{Comandos DDL}
+\input{../Command/DDL/Create}
+\input{../Command/DDL/Alter}
+\input{../Command/DDL/Drop}
+\input{../Command/DDL/Rename}
+\input{../Command/DDL/Truncate}
+\input{../Command/DDL/Comment}
+
+\chapter{Comandos DML}
+\input{../Command/DML/Select}
+\input{../Command/DML/Insert}
+\input{../Command/DML/Update}
+\input{../Command/DML/Delete}
+\input{../Command/DML/Merge}
+
+%%\input{../Command/DML/Call}
+%%\input{../Command/DML/Explain}
+
+%%\input{../Command/DML/Lock}
+%%\input{../Command/DML/Release}
+
+
+\chapter{Comandos DCL}
+\input{../Command/DCL/Grant}
+\input{../Command/DCL/Revoke}
+\input{../Command/DCL/Deny}
+
+\chapter{Cláusulas}
+\input{../Command/Clausulas/From}
+\input{../Command/Clausulas/Where}
+\input{../Command/Clausulas/Into}
+\input{../Command/Clausulas/Values}
+\input{../Command/Clausulas/Order-by}
+\input{../Command/Clausulas/Asc}
+\input{../Command/Clausulas/Desc}
+\input{../Command/Clausulas/Offset}
+\input{../Command/Clausulas/Limit}
+\input{../Command/Clausulas/Distinct}
+\input{../Command/Clausulas/As}
+\input{../Command/Clausulas/Set}
+
+
+
+
+\chapter{Operadores Matemáticos}
+
+\chapter{Operadores Lógicos}
+
+\chapter{Operadores de Comparación}
+
+
+\chapter{Filtrado de Datos}
+%\input{../Command/Filtrado/And}
+%\input{../Command/Filtrado/Or}
+%\input{../Command/Filtrado/Not}
+%\input{../Command/Filtrado/In}
+%\input{../Command/Filtrado/Between}
+%\input{../Command/Filtrado/Like}
+%\input{../Command/Filtrado/IsNull}
+%\input{../Command/Filtrado/Exists}
+%\input{../Command/Filtrado/Any}
+%\input{../Command/Filtrado/All}
+%\input{../Command/Filtrado/Some}
+%\input{../Command/Filtrado/Unique}
+%\input{../Command/Filtrado/GroupBy}
+%\input{../Command/Filtrado/Having}
+%\input{../Command/Filtrado/WithRollup}
+%\input{../Command/Filtrado/WithCube}
+%\input{../Command/Filtrado/WithGroupingSets}
+%\input{../Command/Filtrado/WindowFunctions}
+%\input{../Command/Filtrado/Over}
+%\input{../Command/Filtrado/PartitionBy}
+%\input{../Command/Filtrado/RowNumber}
+%\input{../Command/Filtrado/Rank}
+%\input{../Command/Filtrado/DenseRank}
+%\input{../Command/Filtrado/CumeDist}
+%\input{../Command/Filtrado/PercentRank}
+%\input{../Command/Filtrado/PercentileCont}
+%\input{../Command/Filtrado/PercentileDisc}
+%\input{../Command/Filtrado/FirstValue}
+%\input{../Command/Filtrado/LastValue}
+%\input{../Command/Filtrado/Ntile}
+%\input{../Command/Filtrado/Lag}
+%\input{../Command/Filtrado/Lead}
+%\input{../Command/Filtrado/Fetch}
+%\input{../Command/Filtrado/Offset}
+%\input{../Command/Filtrado/RowCount}
+%\input{../Command/Filtrado/WithTies}
+%\input{../Command/Filtrado/WithoutTies}
+
+\input{../Command/Filtrado-Datos/Between}
+\input{../Command/Filtrado-Datos/In}
+
+\chapter{Agrupación de Datos}
+\input{../Command/Agrupacion-datos/Group-by}
+\input{../Command/Agrupacion-datos/Having}
+\input{../Command/Agrupacion-datos/Count}
+\input{../Command/Agrupacion-datos/Sum}
+\input{../Command/Agrupacion-datos/Avg}
+\input{../Command/Agrupacion-datos/Max}
+\input{../Command/Agrupacion-datos/Min}
+
+\chapter{Control de Transacciones}
+
+\chapter{Funciones de Texto}
+
+\chapter{Funciones Numéricas}
+
+\chapter{Funciones de Fecha}
+
+\chapter{Otros Comandos}
+
+\chapter{Conversión de Datos}
+
+\chapter{JOINs}
+
+\chapter{Subconsultas}
+
+\chapter{Operadores SET}
+
+\end{document}

@@ -1,0 +1,177 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{GeneralStyle}[2026/06/05 Estilo general SQL para Dummies]
+
+% ============================================================
+% PAQUETES GENERALES
+% ============================================================
+
+\RequirePackage[spanish,es-nodecimaldot,es-noshorthands,es-lcroman]{babel}
+\RequirePackage[a4paper,margin=2.5cm,headheight=25pt]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{pagecolor}
+\RequirePackage{fontspec}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{setspace}
+\RequirePackage{parskip}
+\RequirePackage{hyperref}
+
+% ============================================================
+% TIPOGRAFIAS
+% ============================================================
+% Compilador requerido: XeLaTeX
+
+\defaultfontfeatures{Ligatures=TeX}
+
+\setmainfont{EB Garamond}
+\setsansfont{Lato}
+\setmonofont{Fira Mono}
+
+% Sustitucion segura para evitar warnings de small caps en Lato.
+\makeatletter
+\DeclareFontShape{TU}{Lato(0)}{m}{sc}{<->ssub*Lato(0)/m/n}{}
+\DeclareFontShape{TU}{Lato(0)}{b}{sc}{<->ssub*Lato(0)/b/n}{}
+\DeclareFontShape{TU}{Lato(0)}{bx}{sc}{<->ssub*Lato(0)/bx/n}{}
+\makeatother
+
+% ============================================================
+% PALETA GENERAL DEL DOCUMENTO
+% ============================================================
+
+\definecolor{fondoDoc}{HTML}{EEF7FC}
+\definecolor{azulOscuro}{HTML}{1A5276}
+\definecolor{azulMedio}{HTML}{2E86C1}
+\definecolor{textoGris}{HTML}{424949}
+
+% ============================================================
+% FONDO DEL DOCUMENTO
+% ============================================================
+
+\pagecolor{fondoDoc}
+
+% ============================================================
+% CONFIGURACION DE PARRAFOS Y ESPACIADO
+% ============================================================
+
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Reduce advertencias de espaciado vertical y horizontal.
+\raggedbottom
+\emergencystretch=4em
+\tolerance=9999
+\pretolerance=2000
+\hbadness=10000
+\vbadness=10000
+\hfuzz=2pt
+
+% ============================================================
+% CONFIGURACION DE HIPERVINCULOS
+% ============================================================
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azulOscuro,
+    urlcolor=azulMedio,
+    citecolor=azulOscuro,
+    pdftitle={SQL para Dummies},
+    pdfauthor={Giancarlo Jaque},
+    pdfsubject={Guia tecnica de SQL},
+    pdfcreator={XeLaTeX},
+    bookmarksopen=true,
+    bookmarksnumbered=true
+}
+
+% ============================================================
+% ENCABEZADOS Y PIE DE PAGINA
+% ============================================================
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textsf{\textcolor{azulOscuro}{SQL para Dummies}}}
+\fancyhead[R]{\textsf{\textcolor{azulOscuro}{\thepage}}}
+
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{%
+  \hbox to\headwidth{%
+    \color{azulOscuro}\leaders\hrule height \headrulewidth\hfill
+  }%
+}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[L]{\textsf{\textcolor{azulOscuro}{SQL para Dummies}}}
+  \fancyhead[R]{\textsf{\textcolor{azulOscuro}{\thepage}}}
+  \renewcommand{\headrulewidth}{0.6pt}
+  \renewcommand{\headrule}{%
+    \hbox to\headwidth{%
+      \color{azulOscuro}\leaders\hrule height \headrulewidth\hfill
+    }%
+  }
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% ============================================================
+% ESTILO DE CAPITULOS
+% ============================================================
+
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\Huge\color{azulOscuro}}
+  {\titlerule[1pt]\vspace{1ex}\chaptertitlename\ \thechapter}
+  {1ex}
+  {\Huge}
+
+\titlespacing*{\chapter}{0pt}{0pt}{2.5ex}
+
+% ============================================================
+% ESTILO DE SECCIONES
+% ============================================================
+
+\titleformat{\section}
+  {\normalfont\sffamily\bfseries\Large\color{azulOscuro}}
+  {\thesection}
+  {0.75em}
+  {}
+
+\titlespacing*{\section}{0pt}{2ex}{1ex}
+
+% ============================================================
+% ESTILO DE SUBSECCIONES
+% ============================================================
+
+\titleformat{\subsection}
+  {\normalfont\sffamily\bfseries\large\color{azulMedio}}
+  {\thesubsection}
+  {0.75em}
+  {}
+
+\titlespacing*{\subsection}{0pt}{1.5ex}{0.75ex}
+
+% ============================================================
+% TEXTOS AUTOMATICOS EN ESPAÑOL
+% ============================================================
+
+\addto\captionsspanish{%
+  \renewcommand{\contentsname}{Índice general}
+  \renewcommand{\chaptername}{Capítulo}
+}
+
+% ============================================================
+% COMANDOS PARA PORTADA
+% ============================================================
+
+\newcommand{\tituloDocumento}[1]{%
+  \begin{center}
+    {\sffamily\bfseries\Huge\textcolor{azulOscuro}{#1}}
+  \end{center}
+  \vspace{1em}
+}
+
+\newcommand{\subtituloDocumento}[1]{%
+  \begin{center}
+    {\sffamily\Large\textcolor{azulMedio}{#1}}
+  \end{center}
+  \vspace{1em}
+}

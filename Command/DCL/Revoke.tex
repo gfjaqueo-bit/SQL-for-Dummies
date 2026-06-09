@@ -1,0 +1,49 @@
+% COMANDO: REVOKE | Categoría: DCL
+
+\comandoSQL{REVOKE}
+\categoriaSQL{DCL}
+
+\descripcionTeorica{
+El comando REVOKE se utiliza para retirar permisos o privilegios que fueron otorgados previamente a un usuario o rol dentro de una base de datos. 
+Este comando permite controlar el acceso a los objetos de la base de datos, quitando permisos específicos sin eliminar necesariamente al usuario ni el objeto sobre el cual tenía acceso.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Revocar permiso de inserción}{
+\begin{entornoSQL}
+\sqlKeyword{REVOKE} \sqlKeyword{INSERT}\\
+\sqlKeyword{ON} \sqlTable{Estudiantes}\\
+\sqlKeyword{FROM} \sqlTable{usuario1};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo retira al usuario \sqlTable{usuario1} el permiso para insertar nuevos registros en la tabla \sqlTable{Estudiantes}. 
+Si el usuario mantiene otros permisos, como \sqlKeyword{SELECT}, podrá seguir consultando la tabla, pero ya no podrá agregar nuevos registros mediante \sqlKeyword{INSERT}.
+}
+
+\ejemplo{Ejemplo 2 - Revocar permiso de actualización}{
+\begin{entornoSQL}
+\sqlKeyword{REVOKE} \sqlKeyword{UPDATE}\\
+\sqlKeyword{ON} \sqlTable{Cursos}\\
+\sqlKeyword{FROM} \sqlTable{usuario2};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo retira al usuario \sqlTable{usuario2} el permiso para modificar registros existentes en la tabla \sqlTable{Cursos}. 
+Después de ejecutar esta instrucción, el usuario ya no podrá utilizar \sqlKeyword{UPDATE} sobre esa tabla.
+}
+
+\ejemplo{Ejemplo 3 - Revocar todos los privilegios sobre una tabla}{
+\begin{entornoSQL}
+\sqlKeyword{REVOKE} \sqlClause{ALL PRIVILEGES}\\
+\sqlKeyword{ON} \sqlTable{Estudiantes}\\
+\sqlKeyword{FROM} \sqlTable{usuario3};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo retira todos los privilegios que el usuario \sqlTable{usuario3} tenía sobre la tabla \sqlTable{Estudiantes}. 
+La cláusula \sqlClause{ALL PRIVILEGES} indica que se revocan todos los permisos disponibles sobre ese objeto.
+}
+
+\lineaDivisoriaComando

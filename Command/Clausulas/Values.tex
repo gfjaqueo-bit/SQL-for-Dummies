@@ -1,0 +1,52 @@
+% COMANDO: VALUES | Categoría: Cláusulas
+
+\comandoSQL{VALUES}
+\categoriaSQL{Cláusulas}
+
+\descripcionTeorica{
+La cláusula VALUES se utiliza junto con el comando INSERT para especificar los valores que serán agregados como un nuevo registro dentro de una tabla. 
+Los valores deben escribirse en el mismo orden que las columnas indicadas en la instrucción INSERT y deben respetar el tipo de dato definido para cada columna.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Insertar un estudiante con VALUES}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Estudiantes}\\
+(\sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}, \sqlColumn{carrera_estudiante})\\
+\sqlKeyword{VALUES}\\
+(\sqlNumber{1}, \sqlString{'Juan Pérez'}, \sqlNumber{22}, \sqlString{'Informática'});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo inserta un nuevo registro en la tabla \sqlTable{Estudiantes}. 
+La cláusula \sqlKeyword{VALUES} contiene los datos que se asignarán a las columnas \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante} y \sqlColumn{carrera_estudiante}.
+}
+
+\ejemplo{Ejemplo 2 - Insertar un curso con VALUES}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Cursos}\\
+(\sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre})\\
+\sqlKeyword{VALUES}\\
+(\sqlNumber{101}, \sqlString{'Base de Datos'}, \sqlNumber{2});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrega un nuevo curso a la tabla \sqlTable{Cursos}. 
+El primer valor corresponde a \sqlColumn{id_curso}, el segundo a \sqlColumn{nombre_curso} y el tercero a \sqlColumn{semestre}.
+}
+
+\ejemplo{Ejemplo 3 - Insertar una inscripción con VALUES}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT} \sqlKeyword{INTO} \sqlTable{Inscripciones}\\
+(\sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{id_curso})\\
+\sqlKeyword{VALUES}\\
+(\sqlNumber{1}, \sqlNumber{1}, \sqlNumber{101});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo inserta un registro en la tabla \sqlTable{Inscripciones}. 
+Los valores indicados permiten relacionar un estudiante con un curso mediante los identificadores correspondientes.
+}
+
+\lineaDivisoriaComando

@@ -1,0 +1,48 @@
+% COMANDO: FROM | Categoría: Cláusulas
+
+\comandoSQL{FROM}
+\categoriaSQL{Cláusulas}
+
+\descripcionTeorica{
+La cláusula FROM se utiliza para indicar desde qué tabla se obtendrán los datos en una consulta SQL. 
+Normalmente se usa junto con el comando SELECT, ya que permite especificar el origen de la información que se desea visualizar. 
+También puede utilizarse con más de una tabla cuando se trabaja con relaciones o combinaciones de datos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Seleccionar todos los datos desde una tabla}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{*}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra todos los registros y columnas de la tabla \sqlTable{Estudiantes}. 
+La cláusula \sqlKeyword{FROM} indica que los datos serán obtenidos desde esa tabla.
+}
+
+\ejemplo{Ejemplo 2 - Seleccionar columnas específicas desde una tabla}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo obtiene solamente las columnas \sqlColumn{nombre_estudiante} y \sqlColumn{edad_estudiante} desde la tabla \sqlTable{Estudiantes}. 
+La cláusula \sqlKeyword{FROM} define cuál es la tabla de origen de la consulta.
+}
+
+\ejemplo{Ejemplo 3 - Usar FROM con una condición}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{carrera_estudiante} \sqlClause{=} \sqlString{'Informática'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo consulta la tabla \sqlTable{Estudiantes} y muestra solamente el nombre y la carrera de los estudiantes que pertenecen a \sqlString{'Informática'}. 
+La cláusula \sqlKeyword{FROM} indica la tabla desde donde se extraen los datos, mientras que \sqlKeyword{WHERE} filtra los registros.
+}
+
+\lineaDivisoriaComando

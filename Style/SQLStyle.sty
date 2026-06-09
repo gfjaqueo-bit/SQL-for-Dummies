@@ -1,0 +1,137 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{SQLStyle}[2026/06/05 Estilo SQL semantico]
+
+\RequirePackage{xcolor}
+\RequirePackage{tcolorbox}
+\RequirePackage{amsmath}
+\RequirePackage{ragged2e}
+
+% ============================================================
+% COLORES SEMANTICOS SQL
+% ============================================================
+
+\definecolor{sqlKeywordColor}{HTML}{1A5276}
+\definecolor{sqlTableColor}{HTML}{1E8449}
+\definecolor{sqlColumnColor}{HTML}{D35400}
+\definecolor{sqlNumberColor}{HTML}{7D3C98}
+\definecolor{sqlStringColor}{HTML}{C0392B}
+\definecolor{sqlCommentColor}{HTML}{707B7C}
+\definecolor{sqlClauseColor}{HTML}{148F77}
+\definecolor{sqlFunctionColor}{HTML}{2471A3}
+\definecolor{sqlBoxBg}{HTML}{D9ECF7}
+
+% ============================================================
+% TEXTO TIPO CODIGO SQL
+% ============================================================
+
+\newcommand{\sqlCodeText}[1]{%
+  \texttt{\detokenize{#1}}%
+}
+
+% ============================================================
+% COMANDOS DE RESALTADO SEMANTICO SQL
+% ============================================================
+
+\newcommand{\sqlKeyword}[1]{%
+  \textcolor{sqlKeywordColor}{\textbf{\sqlCodeText{#1}}}%
+}
+
+\newcommand{\sqlTable}[1]{%
+  \textcolor{sqlTableColor}{\sqlCodeText{#1}}%
+}
+
+\newcommand{\sqlColumn}[1]{%
+  \textcolor{sqlColumnColor}{\sqlCodeText{#1}}%
+}
+
+\newcommand{\sqlNumber}[1]{%
+  \textcolor{sqlNumberColor}{\sqlCodeText{#1}}%
+}
+
+\newcommand{\sqlString}[1]{%
+  \textcolor{sqlStringColor}{\sqlCodeText{#1}}%
+}
+
+\newcommand{\sqlComment}[1]{%
+  \textcolor{sqlCommentColor}{\sqlCodeText{-- #1}}%
+}
+
+\newcommand{\sqlClause}[1]{%
+  \textcolor{sqlClauseColor}{\textbf{\sqlCodeText{#1}}}%
+}
+
+\newcommand{\sqlFunction}[1]{%
+  \textcolor{sqlFunctionColor}{\textbf{\sqlCodeText{#1}}}%
+}
+
+% ============================================================
+% ENTORNO PARA BLOQUES DE CODIGO SQL
+% ============================================================
+
+\newtcolorbox{entornoSQL}{
+  colback=sqlBoxBg,
+  colframe=sqlKeywordColor,
+  boxrule=0.6pt,
+  arc=2mm,
+  left=2mm,
+  right=2mm,
+  top=2mm,
+  bottom=2mm,
+  before skip=8pt,
+  after skip=8pt
+}
+
+% ============================================================
+% CONTROL DE TEXTO JUSTIFICADO
+% ============================================================
+
+\newcommand{\textoSQLJustificado}[1]{%
+  \begingroup
+  \justifying
+  \sloppy
+  \emergencystretch=4em
+  #1\par
+  \endgroup
+  \medskip
+}
+
+% ============================================================
+% ESTRUCTURA EDITORIAL DE CADA COMANDO SQL
+% ============================================================
+
+\newcommand{\comandoSQL}[1]{%
+  \section*{#1}%
+  \phantomsection
+  \addcontentsline{toc}{section}{#1}%
+}
+
+\newcommand{\categoriaSQL}[1]{%
+  \textoSQLJustificado{\textbf{Categoría: #1}}%
+}
+
+\newcommand{\descripcionTeorica}[1]{%
+  \textoSQLJustificado{#1}%
+}
+
+\newcommand{\iniciarEjemplos}{%
+  \subsection*{Ejemplos}%
+}
+
+\newcommand{\ejemplo}[2]{%
+  \begingroup
+  \justifying
+  \sloppy
+  \emergencystretch=4em
+  \textbf{#1}\par
+  \endgroup
+  #2\par
+  \medskip
+}
+
+\newcommand{\explicacionEjemplo}[1]{%
+  \textoSQLJustificado{#1}%
+}
+
+\newcommand{\lineaDivisoriaComando}{%
+  \par\noindent\rule{\textwidth}{0.6pt}\par\bigskip
+}

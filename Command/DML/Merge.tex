@@ -1,0 +1,59 @@
+% COMANDO: MERGE | Categoría: DML
+
+\comandoSQL{MERGE}
+\categoriaSQL{DML}
+
+\descripcionTeorica{
+El comando MERGE se utiliza para combinar operaciones de inserción, actualización y eliminación en una sola instrucción SQL. 
+Es especialmente útil cuando se necesita sincronizar datos entre una tabla de origen y una tabla de destino. 
+Dependiendo de si los registros coinciden o no, MERGE puede actualizar registros existentes, insertar nuevos registros o eliminar registros que ya no están presentes en la tabla de origen.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Sincronizar estudiantes desde una tabla auxiliar}{
+\begin{entornoSQL}
+\sqlKeyword{MERGE} \sqlKeyword{INTO} \sqlTable{Estudiantes} \sqlKeyword{target}\\
+\sqlKeyword{USING} \sqlTable{Estudiantes_Nuevos} \sqlKeyword{source}\\
+\sqlKeyword{ON} (\sqlTable{target}.\sqlColumn{id_estudiante} \sqlClause{=} \sqlTable{source}.\sqlColumn{id_estudiante})\\
+\sqlKeyword{WHEN} \sqlClause{MATCHED}\\
+\sqlKeyword{THEN} \sqlKeyword{UPDATE} \sqlKeyword{SET}\\
+\hspace*{1em}\sqlTable{target}.\sqlColumn{nombre_estudiante} \sqlClause{=} \sqlTable{source}.\sqlColumn{nombre_estudiante},\\
+\hspace*{1em}\sqlTable{target}.\sqlColumn{edad_estudiante} \sqlClause{=} \sqlTable{source}.\sqlColumn{edad_estudiante},\\
+\hspace*{1em}\sqlTable{target}.\sqlColumn{carrera_estudiante} \sqlClause{=} \sqlTable{source}.\sqlColumn{carrera_estudiante}\\
+\sqlKeyword{WHEN} \sqlClause{NOT MATCHED}\\
+\sqlKeyword{THEN} \sqlKeyword{INSERT} 
+(\sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}, \sqlColumn{carrera_estudiante})\\
+\sqlKeyword{VALUES} 
+(\sqlTable{source}.\sqlColumn{id_estudiante}, \sqlTable{source}.\sqlColumn{nombre_estudiante}, \sqlTable{source}.\sqlColumn{edad_estudiante}, \sqlTable{source}.\sqlColumn{carrera_estudiante});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo sincroniza la tabla \sqlTable{Estudiantes} usando como origen la tabla \sqlTable{Estudiantes_Nuevos}. 
+Si existe coincidencia entre ambas tablas mediante \sqlColumn{id_estudiante}, se actualizan los datos del estudiante. 
+Si no existe coincidencia, se inserta un nuevo registro en la tabla de destino.
+}
+
+\ejemplo{Ejemplo 2 - Actualizar cursos existentes e insertar cursos nuevos}{
+\begin{entornoSQL}
+\sqlKeyword{MERGE} \sqlKeyword{INTO} \sqlTable{Cursos} \sqlKeyword{target}\\
+\sqlKeyword{USING} \sqlTable{Cursos_Nuevos} \sqlKeyword{source}\\
+\sqlKeyword{ON} (\sqlTable{target}.\sqlColumn{id_curso} \sqlClause{=} \sqlTable{source}.\sqlColumn{id_curso})\\
+\sqlKeyword{WHEN} \sqlClause{MATCHED}\\
+\sqlKeyword{THEN} \sqlKeyword{UPDATE} \sqlKeyword{SET}\\
+\hspace*{1em}\sqlTable{target}.\sqlColumn{nombre_curso} \sqlClause{=} \sqlTable{source}.\sqlColumn{nombre_curso},\\
+\hspace*{1em}\sqlTable{target}.\sqlColumn{semestre} \sqlClause{=} \sqlTable{source}.\sqlColumn{semestre}\\
+\sqlKeyword{WHEN} \sqlClause{NOT MATCHED}\\
+\sqlKeyword{THEN} \sqlKeyword{INSERT} 
+(\sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre})\\
+\sqlKeyword{VALUES} 
+(\sqlTable{source}.\sqlColumn{id_curso}, \sqlTable{source}.\sqlColumn{nombre_curso}, \sqlTable{source}.\sqlColumn{semestre});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo compara los registros de \sqlTable{Cursos} con los registros de \sqlTable{Cursos_Nuevos}. 
+Cuando el curso ya existe, se actualiza su nombre o semestre. 
+Cuando el curso no existe en la tabla de destino, se inserta como un nuevo registro.
+}
+
+\lineaDivisoriaComando

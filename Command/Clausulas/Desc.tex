@@ -1,0 +1,50 @@
+% COMANDO: DESC | Categoría: Cláusulas
+
+\comandoSQL{DESC}
+\categoriaSQL{Cláusulas}
+
+\descripcionTeorica{
+La cláusula DESC se utiliza junto con ORDER BY para ordenar los resultados de una consulta en forma descendente. 
+Cuando se trabaja con números, el orden va de mayor a menor. 
+Cuando se trabaja con texto, el orden suele ser alfabético inverso, desde la Z hasta la A.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Ordenar estudiantes por edad descendente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{ORDER BY} \sqlColumn{edad_estudiante} \sqlClause{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra los estudiantes ordenados por la columna \sqlColumn{edad_estudiante} desde la mayor edad hasta la menor. 
+La cláusula \sqlClause{DESC} indica que el ordenamiento debe realizarse de forma descendente.
+}
+
+\ejemplo{Ejemplo 2 - Ordenar cursos por semestre descendente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlClause{ORDER BY} \sqlColumn{semestre} \sqlClause{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo ordena los cursos según la columna \sqlColumn{semestre}, comenzando desde el semestre más alto hasta el más bajo. 
+Esto permite visualizar primero los cursos de niveles más avanzados.
+}
+
+\ejemplo{Ejemplo 3 - Ordenar nombres en orden alfabético inverso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{ORDER BY} \sqlColumn{nombre_estudiante} \sqlClause{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo ordena los estudiantes por la columna \sqlColumn{nombre_estudiante} en orden descendente. 
+En textos, \sqlClause{DESC} normalmente organiza los resultados desde la Z hasta la A.
+}
+
+\lineaDivisoriaComando

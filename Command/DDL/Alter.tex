@@ -1,0 +1,36 @@
+% COMANDO: ALTER | Categoría: DDL
+
+\comandoSQL{ALTER}
+\categoriaSQL{DDL}
+
+\descripcionTeorica{
+El comando ALTER se utiliza para modificar la estructura de un objeto ya existente dentro de una base de datos. 
+Se usa principalmente para cambiar tablas, permitiendo agregar nuevas columnas, modificar columnas existentes o 
+renombrar una tabla. Es un comando DDL porque afecta directamente la definición o estructura de los objetos de la base de datos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Agregar una columna a una tabla}{
+\begin{entornoSQL}
+\sqlKeyword{ALTER} \sqlKeyword{TABLE} \sqlTable{Estudiantes}\\
+\sqlClause{ADD} \sqlColumn{correo_estudiante} \sqlKeyword{VARCHAR}(\sqlNumber{100});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo modifica la tabla \sqlTable{Estudiantes} agregando una nueva columna llamada \sqlColumn{correo_estudiante}. 
+La columna se define con el tipo de dato \sqlKeyword{VARCHAR} y permite almacenar hasta \sqlNumber{100} caracteres.
+}
+
+\ejemplo{Ejemplo 2 - Modificar una columna existente}{
+\begin{entornoSQL}
+\sqlKeyword{ALTER} \sqlKeyword{TABLE} \sqlTable{Estudiantes}\\
+\sqlClause{MODIFY} \sqlColumn{nombre_estudiante} \sqlKeyword{VARCHAR}(\sqlNumber{100});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo modifica la columna \sqlColumn{nombre_estudiante} de la tabla \sqlTable{Estudiantes}. 
+El cambio permite que el nombre del estudiante pueda almacenar hasta \sqlNumber{100} caracteres, aumentando su capacidad respecto a una definición anterior.
+}
+
+\lineaDivisoriaComando

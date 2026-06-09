@@ -1,0 +1,52 @@
+% COMANDO: LIMIT | Categoría: Cláusulas
+
+\comandoSQL{LIMIT}
+\categoriaSQL{Cláusulas}
+
+\descripcionTeorica{
+La cláusula LIMIT se utiliza para restringir la cantidad de registros que devuelve una consulta SQL. 
+Es útil cuando se desea mostrar solo una parte del resultado, por ejemplo los primeros registros de una tabla o una cantidad específica de filas. 
+Normalmente se usa junto con ORDER BY para asegurar que los registros devueltos tengan un orden definido.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar solo los primeros estudiantes}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{LIMIT} \sqlNumber{5};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra solamente los primeros \sqlNumber{5} registros de la tabla \sqlTable{Estudiantes}. 
+La cláusula \sqlClause{LIMIT} controla la cantidad máxima de filas que aparecerán en el resultado.
+}
+
+\ejemplo{Ejemplo 2 - Mostrar los estudiantes de mayor edad}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlClause{ORDER BY} \sqlColumn{edad_estudiante} \sqlClause{DESC}\\
+\sqlClause{LIMIT} \sqlNumber{3};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo ordena a los estudiantes por edad de mayor a menor y luego muestra solo los primeros \sqlNumber{3} registros. 
+La combinación de \sqlClause{ORDER BY} con \sqlClause{LIMIT} permite obtener los estudiantes con mayor edad dentro de la tabla.
+}
+
+\ejemplo{Ejemplo 3 - Combinar LIMIT con OFFSET}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlClause{ORDER BY} \sqlColumn{id_curso} \sqlClause{ASC}\\
+\sqlClause{LIMIT} \sqlNumber{5} \sqlClause{OFFSET} \sqlNumber{10};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo omite los primeros \sqlNumber{10} registros y luego muestra los siguientes \sqlNumber{5}. 
+La cláusula \sqlClause{LIMIT} define cuántos registros se mostrarán, mientras que \sqlClause{OFFSET} indica desde qué posición comenzará la consulta.
+}
+
+\lineaDivisoriaComando

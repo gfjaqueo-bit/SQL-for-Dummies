@@ -1,0 +1,41 @@
+% COMANDO: DROP | Categoría: DDL
+
+\comandoSQL{DROP}
+\categoriaSQL{DDL}
+
+\descripcionTeorica{
+El comando DROP se utiliza para eliminar objetos completos dentro de una base de datos, como tablas o bases de datos. 
+Debe usarse con mucha precaución, ya que al eliminar un objeto también se elimina su estructura y, en muchos casos, 
+la información asociada a él. Esta operación normalmente es irreversible.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Eliminar una tabla}{
+\begin{entornoSQL}
+\sqlKeyword{DROP} \sqlKeyword{TABLE} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina la tabla \sqlTable{Estudiantes} de la base de datos. Al ejecutar esta instrucción, la tabla deja de existir junto con su estructura y sus registros almacenados.
+}
+
+\ejemplo{Ejemplo 2 - Eliminar una tabla con restricciones}{
+\begin{entornoSQL}
+\sqlKeyword{DROP} \sqlKeyword{TABLE} \sqlTable{Estudiantes} \sqlClause{CASCADE CONSTRAINTS};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina la tabla \sqlTable{Estudiantes} junto con las restricciones asociadas a ella. La cláusula \sqlClause{CASCADE CONSTRAINTS} se utiliza cuando la tabla tiene restricciones, como claves foráneas, que podrían impedir su eliminación directa.
+}
+
+\ejemplo{Ejemplo 3 - Eliminar una base de datos}{
+\begin{entornoSQL}
+\sqlKeyword{DROP} \sqlKeyword{DATABASE} \sqlTable{prueba};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina una base de datos llamada \sqlTable{prueba}. Es una operación delicada porque puede borrar todos los objetos contenidos en esa base de datos, por lo que debe ejecutarse solo cuando se tenga completa seguridad.
+}
+
+\lineaDivisoriaComando

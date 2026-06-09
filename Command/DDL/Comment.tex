@@ -1,0 +1,45 @@
+% COMANDO: COMMENT | Categoría: DDL
+
+\comandoSQL{COMMENT}
+\categoriaSQL{DDL}
+
+\descripcionTeorica{
+El comando COMMENT se utiliza para agregar comentarios o descripciones a objetos de una base de datos, como tablas y columnas. 
+Estos comentarios permiten documentar el propósito de los objetos, facilitando la comprensión, el mantenimiento y el trabajo colaborativo dentro de una base de datos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Agregar un comentario a una tabla}{
+\begin{entornoSQL}
+\sqlKeyword{COMMENT} \sqlKeyword{ON} \sqlKeyword{TABLE} \sqlTable{Estudiantes}\\
+\sqlKeyword{IS} \sqlString{'Esta tabla almacena información sobre los estudiantes de la universidad.'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrega un comentario a la tabla \sqlTable{Estudiantes}. El texto indicado después de \sqlKeyword{IS} describe el propósito de la tabla dentro de la base de datos.
+}
+
+\ejemplo{Ejemplo 2 - Agregar un comentario a una columna}{
+\begin{entornoSQL}
+\sqlKeyword{COMMENT} \sqlKeyword{ON} \sqlKeyword{COLUMN} \sqlTable{Estudiantes}.\sqlColumn{carrera}\\
+\sqlKeyword{IS} \sqlString{'Carrera que estudia el estudiante.'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrega un comentario a la columna \sqlColumn{carrera} de la tabla \sqlTable{Estudiantes}. 
+El comentario permite aclarar qué información almacena esa columna.
+}
+
+\ejemplo{Ejemplo 3 - Agregar un comentario a una columna identificadora}{
+\begin{entornoSQL}
+\sqlKeyword{COMMENT} \sqlKeyword{ON} \sqlKeyword{COLUMN} \sqlTable{Estudiantes}.\sqlColumn{id_estudiante}\\
+\sqlKeyword{IS} \sqlString{'Identificador único de cada estudiante.'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrega un comentario a la columna \sqlColumn{id_estudiante}. 
+La descripción indica que esta columna funciona como identificador único para cada registro de la tabla \sqlTable{Estudiantes}.
+}
+
+\lineaDivisoriaComando
