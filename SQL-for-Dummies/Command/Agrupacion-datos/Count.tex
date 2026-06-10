@@ -1,0 +1,47 @@
+% COMANDO: COUNT | Categoría: Agrupación de Datos
+
+\comandoSQL{COUNT}
+\categoriaSQL{Agrupación de Datos}
+
+\descripcionTeorica{
+COUNT es una función de agregación que cuenta la cantidad de filas o valores dentro de un grupo. Es la función más usada junto a GROUP BY para generar reportes y resúmenes de datos.
+Tiene dos variantes principales: COUNT(*) cuenta todas las filas del grupo incluyendo las que tienen valores NULL, mientras que COUNT(columna) solo cuenta las filas donde esa columna tiene un valor distinto de NULL, lo que puede dar resultados distintos si hay datos incompletos.
+También puedes usar COUNT(DISTINCT columna) para contar cuántos valores únicos diferentes existen en una columna, lo que es útil cuando hay repetidos y necesitas saber cuántos distintos hay sin listarlos todos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Contar el total de registros en la tabla}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{COUNT}(*) \sqlKeyword{AS} \sqlColumn{total\_estudiantes}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Esta es la forma más directa de COUNT: devuelve el número total de filas de la tabla \sqlTable{Estudiantes} sin ninguna agrupación ni filtro. COUNT(*) incluye absolutamente todas las filas, incluso aquellas que tengan columnas con NULL. Es la consulta más rápida para saber cuántos registros tiene una tabla sin condiciones.
+}
+
+\ejemplo{Ejemplo 2 - Contar estudiantes por carrera con GROUP BY}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{carrera}, \sqlFunction{COUNT}(*) \sqlKeyword{AS} \sqlColumn{total\_estudiantes}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{GROUP BY} \sqlColumn{carrera}\\
+\sqlKeyword{ORDER BY} \sqlColumn{total\_estudiantes} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Agrupa a los estudiantes por \sqlColumn{carrera} y cuenta cuántos hay en cada una, ordenando de mayor a menor. El resultado muestra de inmediato cuál es la carrera con más estudiantes matriculados. Esta es la combinación más frecuente de COUNT en la práctica: siempre con GROUP BY y a menudo con ORDER BY para facilitar la lectura del reporte.
+}
+
+\ejemplo{Ejemplo 3 - Contar valores únicos con COUNT DISTINCT}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{COUNT}(\sqlKeyword{DISTINCT} \sqlColumn{departamento}) \sqlKeyword{AS} \sqlColumn{total\_departamentos}\\
+\sqlKeyword{FROM} \sqlTable{Empleados};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+COUNT(DISTINCT columna) devuelve cuántos valores distintos existen en \sqlColumn{departamento}, ignorando los repetidos. Si la tabla tiene 50 empleados distribuidos en 4 departamentos, este COUNT devuelve \sqlNumber{4} y no \sqlNumber{50}. Es muy útil para auditar datos y verificar cuántas categorías únicas hay en una columna sin necesidad de listarlas todas.
+¡OJO! COUNT(DISTINCT columna) ignora los NULL igual que COUNT(columna). Si necesitas saber cuántos registros tienen NULL en una columna, usa COUNT(*) junto a un filtro WHERE \sqlColumn{columna} IS NULL, ya que ninguna variante de COUNT los cuenta directamente.
+}
+
+\lineaDivisoriaComando

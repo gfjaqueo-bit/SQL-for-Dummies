@@ -1,0 +1,50 @@
+% COMANDO: NOT | Categoría: Operadores Lógicos
+
+\comandoSQL{NOT}
+\categoriaSQL{Operadores Lógicos}
+
+\descripcionTeorica{
+El operador NOT invierte el resultado de una condición lógica: lo que era verdadero se vuelve falso, y lo que era falso se vuelve verdadero. Se usa para excluir conjuntos de resultados en vez de incluirlos.
+NOT puede aplicarse directamente sobre una condición simple o combinarse con otros operadores: NOT IN para excluir una lista de valores, NOT BETWEEN para excluir un rango, NOT LIKE para excluir un patrón de texto.
+En el trabajo es muy útil cuando es más fácil definir lo que no quieres que enumerar todo lo que sí quieres: excluir un departamento, descartar un rango de precios o eliminar registros que cumplan cierto patrón.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Excluir registros que cumplen una condición de texto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlKeyword{NOT} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Administración'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve todos los empleados que no pertenecen al departamento \sqlString{'Administración'}. Esta consulta es equivalente a usar el operador <>, pero NOT hace explícita la intención de exclusión, lo que puede hacer el código más legible en ciertos contextos.
+En la práctica, \sqlCodeText{NOT columna = valor} y \sqlCodeText{columna <> valor} son intercambiables. Elige el que haga más claro el propósito de la consulta.
+}
+
+\ejemplo{Ejemplo 2 - Usar NOT IN para excluir varios valores a la vez}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{categoria}, \sqlColumn{precio_unitario}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlKeyword{NOT IN} (\sqlString{'Descontinuado'}, \sqlString{'Liquidación'});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Muestra todos los productos que no pertenecen a las categorías \sqlString{'Descontinuado'} ni \sqlString{'Liquidación'}. NOT IN es la forma más limpia de excluir múltiples valores de una columna sin encadenar varios <> con AND.
+¡IMPORTANTE! NOT IN con una lista que contiene NULL produce resultados vacíos aunque existan registros válidos. Si la lista viene de una subconsulta que puede devolver NULL, usa NOT EXISTS en vez de NOT IN.
+}
+
+\ejemplo{Ejemplo 3 - Usar NOT BETWEEN para excluir un rango de valores}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{sueldo_base} \sqlKeyword{NOT BETWEEN} \sqlNumber{600000} \sqlClause{AND} \sqlNumber{900000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve los empleados cuyo \sqlColumn{sueldo_base} está fuera del rango entre \sqlNumber{600000} y \sqlNumber{900000}. Aparecen los que ganan menos de \sqlNumber{600000} o más de \sqlNumber{900000}. Los extremos del rango quedan excluidos.
+NOT BETWEEN es mucho más legible que escribir \texttt{sueldo < 600000 OR sueldo > 900000}. Úsalo cuando necesites excluir un rango continuo de valores de forma explícita.
+}
+
+\lineaDivisoriaComando

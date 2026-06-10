@@ -1,0 +1,58 @@
+% COMANDO: ADD_MONTHS | Categoría: Funciones de Fecha
+
+\comandoSQL{ADD\_MONTHS()}
+\categoriaSQL{Funciones de Fecha}
+
+\descripcionTeorica{
+La función ADD\_MONTHS() suma (o resta) una cantidad de meses a una fecha dada y devuelve la fecha resultante.
+Su sintaxis es \texttt{ADD\_MONTHS(fecha, n)}: si \texttt{n} es positivo agrega meses; si es negativo los resta.
+Es la forma correcta de sumar meses en Oracle, ya que hacerlo restando días (30 × n) no es exacto porque los meses tienen distinta cantidad de días.
+ADD\_MONTHS ajusta automáticamente el día si el mes destino tiene menos días: \texttt{ADD\_MONTHS('31/01/2024', 1)} devuelve '29/02/2024' (último día de febrero en año bisiesto).
+En el trabajo es fundamental para calcular fechas de vencimiento de contratos, plazos de pago en cuotas, fechas de renovación de suscripciones o cualquier evento que ocurre a intervalos mensuales.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Calcular la fecha de fin de matrícula (10 meses después)}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlColumn{fecha_inscripcion},\\
+\sqlFunction{ADD_MONTHS}(\sqlColumn{fecha_inscripcion}, \sqlNumber{10})\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{fecha_fin_matricula}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, directamente del documento de referencia del curso, calcula la fecha de la última cuota de matrícula sumando \sqlNumber{10} meses a la \sqlColumn{fecha_inscripcion}. Si un estudiante se inscribió el 01/03/2024, su última cuota cae el 01/01/2025. En una empresa esto se aplica para calcular fechas de vencimiento de contratos anuales, fechas de próxima facturación o plazos de entrega mensuales.
+¡OJO! ADD\_MONTHS es preferible a sumar días manualmente (30 × n) porque maneja correctamente los meses de diferente duración. Sumar 30 días a una fecha no siempre equivale a sumar 1 mes.
+}
+
+\ejemplo{Ejemplo 2 - Calcular la fecha de hace 3 meses}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante},\\
+\sqlColumn{fecha_inscripcion}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{fecha_inscripcion} \sqlClause{>=}\\
+\hspace*{1em}\sqlFunction{ADD_MONTHS}(\sqlFunction{SYSDATE}, \sqlNumber{-3});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí usamos ADD\_MONTHS con un valor negativo (\sqlNumber{-3}) para restar 3 meses a la fecha actual, filtrando las inscripciones de los últimos 3 meses. Si hoy es 15/06/2026, el límite inferior es 15/03/2026. En la práctica laboral esto se usa en reportes de actividad reciente: ventas del último trimestre, contratos firmados en los últimos 6 meses o clientes nuevos del último mes.
+¡IMPORTANTE! Para restar meses simplemente usa un valor negativo en el segundo argumento. No existe una función separada para restar meses: \texttt{ADD\_MONTHS(fecha, -n)} es la forma estándar en Oracle.
+}
+
+\ejemplo{Ejemplo 3 - Generar un calendario de cuotas mensuales}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{ADD_MONTHS}(\sqlColumn{fecha_inscripcion}, \sqlNumber{1}) \sqlKeyword{AS} \sqlColumn{cuota_1},\\
+\sqlFunction{ADD_MONTHS}(\sqlColumn{fecha_inscripcion}, \sqlNumber{2}) \sqlKeyword{AS} \sqlColumn{cuota_2},\\
+\sqlFunction{ADD_MONTHS}(\sqlColumn{fecha_inscripcion}, \sqlNumber{3}) \sqlKeyword{AS} \sqlColumn{cuota_3}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo genera columnas con las fechas de las primeras tres cuotas de cada inscripción, calculadas mes a mes desde \sqlColumn{fecha_inscripcion}. En una empresa esto se usa para generar calendarios de facturación, planes de pago en cuotas o cronogramas de entregas mensuales directamente desde SQL sin necesitar lógica en la aplicación.
+¡OJO! ADD\_MONTHS ajusta automáticamente el fin de mes: \texttt{ADD\_MONTHS('28/02/2024', 1)} devuelve '31/03/2024' (ADD\_MONTHS preserva el último día del mes cuando la fecha original es el último día del mes).
+}
+
+\lineaDivisoriaComando

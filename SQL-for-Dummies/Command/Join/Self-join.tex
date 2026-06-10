@@ -1,0 +1,51 @@
+% COMANDO: SELF JOIN | Categoría: JOINs
+
+\comandoSQL{SELF JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+Un SELF JOIN es una unión de una tabla consigo misma. Se usa cuando una tabla tiene una relación recursiva: es decir, cuando una columna de la tabla referencia a la clave primaria de la misma tabla. El ejemplo más clásico es una tabla de empleados donde cada empleado tiene un supervisor, y ese supervisor también es un empleado de la misma tabla.
+Para realizar un SELF JOIN, se asignan dos alias diferentes a la misma tabla, tratándola como si fueran dos tablas distintas. Un alias representa la instancia de cada registro (por ejemplo, el empleado) y el otro alias representa el registro relacionado (el supervisor). La condición ON relaciona la FK de un alias con la PK del otro.
+Identificar que una columna es una FK que apunta a la propia tabla es la señal de que se necesita un SELF JOIN para navegar esa relación recursiva.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Obtener el nombre de cada empleado y el nombre de su supervisor}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e1.nombre} \sqlKeyword{AS} \sqlColumn{empleado}, \sqlColumn{e2.nombre} \sqlKeyword{AS} \sqlColumn{supervisor}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e1}\\
+\sqlKeyword{JOIN} \sqlTable{Empleados} \sqlColumn{e2} \sqlKeyword{ON} (\sqlColumn{e1.id\_supervisor} \sqlClause{=} \sqlColumn{e2.id\_empleado});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La misma tabla \sqlTable{Empleados} se referencia dos veces con alias distintos: \sqlColumn{e1} representa a cada empleado y \sqlColumn{e2} representa al supervisor de ese empleado. La condición ON une la FK \sqlColumn{e1.id\_supervisor} con la PK \sqlColumn{e2.id\_empleado}, que es la misma columna pero en una instancia diferente de la tabla. Los empleados sin supervisor (jefes máximos) no aparecen porque se usa INNER JOIN.
+}
+
+\ejemplo{Ejemplo 2 - Listar empleados con su supervisor, incluyendo los que no tienen supervisor}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e1.nombre} \sqlKeyword{AS} \sqlColumn{empleado},\\
+\sqlFunction{NVL}(\sqlColumn{e2.nombre}, \sqlString{'Sin supervisor'}) \sqlKeyword{AS} \sqlColumn{supervisor}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e1}\\
+\sqlKeyword{LEFT JOIN} \sqlTable{Empleados} \sqlColumn{e2} \sqlKeyword{ON} (\sqlColumn{e1.id\_supervisor} \sqlClause{=} \sqlColumn{e2.id\_empleado});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Al cambiar a LEFT JOIN, todos los empleados aparecen en el resultado, incluyendo los que no tienen supervisor (como el gerente general cuyo \sqlColumn{id\_supervisor} es NULL). La función NVL reemplaza el NULL por el texto \sqlString{'Sin supervisor'}, haciendo el resultado más legible. Esta es la versión más completa y usada del SELF JOIN en recursos humanos.
+}
+
+\ejemplo{Ejemplo 3 - Encontrar todos los pares de estudiantes que estudian la misma carrera}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{a.nombre} \sqlKeyword{AS} \sqlColumn{estudiante\_1}, \sqlColumn{b.nombre} \sqlKeyword{AS} \sqlColumn{estudiante\_2}, \sqlColumn{a.carrera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlColumn{a}\\
+\sqlKeyword{JOIN} \sqlTable{Estudiantes} \sqlColumn{b}\\
+\sqlKeyword{ON} (\sqlColumn{a.carrera} \sqlClause{=} \sqlColumn{b.carrera} \sqlKeyword{AND} \sqlColumn{a.id\_estudiante} \sqlClause{<} \sqlColumn{b.id\_estudiante})\\
+\sqlKeyword{ORDER BY} \sqlColumn{a.carrera};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí el SELF JOIN se usa para comparar filas de la misma tabla entre sí: se buscan pares de estudiantes que estudian la misma carrera. La condición \sqlColumn{a.id\_estudiante} \sqlClause{<} \sqlColumn{b.id\_estudiante} evita duplicados (sin ella, el par Ana-Luis y el par Luis-Ana aparecerían como resultados distintos) y evita que un estudiante se empareje consigo mismo. Es un uso avanzado del SELF JOIN para análisis comparativos.
+¡OJO! En un SELF JOIN siempre debes usar alias obligatoriamente: sin ellos, SQL no puede distinguir a cuál instancia de la tabla te refieres en la condición ON y en el SELECT, y generará un error de ambigüedad de columnas.
+}
+
+\lineaDivisoriaComando

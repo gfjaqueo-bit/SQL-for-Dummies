@@ -1,0 +1,51 @@
+% COMANDO: >= (Mayor o igual que) | Categoría: Operadores de Comparación
+
+\comandoSQL{(MAYOR O IGUAL QUE)}
+\categoriaSQL{Operadores de Comparación}
+
+\descripcionTeorica{
+El operador mayor o igual que (>=) compara dos valores y devuelve verdadero si el valor de la izquierda es mayor que el de la derecha, o si ambos son iguales. A diferencia del operador >, este sí incluye el valor límite en los resultados.
+La diferencia entre > y >= es simple pero crítica: si buscas empleados con sueldo >= 800000, los que tienen exactamente 800000 sí aparecen. Con >, no aparecerían.
+Es muy común en rangos con límite inferior definido, como filtrar empleados con una antigüedad mínima, ventas que alcanzaron o superaron la meta, o stock que llega o supera el punto de reorden.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Filtrar empleados que alcanzan o superan el sueldo mínimo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{sueldo_base} \sqlClause{>=} \sqlNumber{700000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve los empleados con \sqlColumn{sueldo_base} de \sqlNumber{700000} o más. A diferencia del operador >, los empleados con exactamente \sqlNumber{700000} sí aparecen en este resultado.
+Este operador es ideal para definir un umbral mínimo de inclusión, como el sueldo base de un contrato, la nota mínima para aprobar o el stock mínimo para seguir operando.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar productos que alcanzaron o superaron el punto de reorden}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{stock_disponible}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{stock_disponible} \sqlClause{>=} \sqlNumber{100}\\
+\sqlClause{ORDER BY} \sqlColumn{nombre_producto} \sqlClause{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Muestra los productos con stock igual o superior a \sqlNumber{100} unidades, ordenados alfabéticamente. En un sistema de inventario esto sirve para identificar qué productos están en un nivel seguro de stock y no necesitan reabastecimiento inmediato.
+¡OJO! Si tu punto de reorden es exactamente \sqlNumber{100} y usas >, los productos con exactamente ese stock quedarían fuera del listado, lo que podría darte una visión incorrecta del inventario.
+}
+
+\ejemplo{Ejemplo 3 - Usar >= para calcular bonos solo sobre un sueldo mínimo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{sueldo_base}, \sqlColumn{sueldo_base} \sqlClause{*} \sqlNumber{0.05} \sqlKeyword{AS} \sqlColumn{bono}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{antiguedad_anios} \sqlClause{>=} \sqlNumber{5};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Calcula un bono del 5\% del \sqlColumn{sueldo_base} para los empleados que tienen \sqlNumber{5} o más años de antigüedad. El operador >= asegura que los empleados con exactamente \sqlNumber{5} años también reciban el bono, no solo los que tienen más.
+Este es el tipo de consulta que se usa en RRHH para preparar liquidaciones especiales o aplicar beneficios escalonados por antigüedad.
+}
+
+\lineaDivisoriaComando

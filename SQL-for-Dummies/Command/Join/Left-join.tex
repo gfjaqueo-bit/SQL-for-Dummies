@@ -1,0 +1,49 @@
+% COMANDO: LEFT JOIN | Categoría: JOINs
+
+\comandoSQL{LEFT JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+LEFT JOIN retorna TODAS las filas de la tabla izquierda (la que se escribe antes del JOIN), independientemente de si tienen o no coincidencia en la tabla derecha. Para las filas sin equivalente en la tabla derecha, las columnas de esa tabla se rellenan con NULL en el resultado.
+Es la forma abreviada del LEFT OUTER JOIN. Funcionalmente son idénticos: la palabra OUTER es opcional. La notación LEFT JOIN es la más usada en la práctica por ser más corta y directa.
+Es ideal para detectar registros sin relación: clientes sin pedidos, empleados sin departamento asignado, productos que nunca se han vendido. Si el resultado tiene NULLs en las columnas de la tabla derecha, significa que esa fila de la izquierda no tiene correspondencia en la otra tabla.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Listar todos los clientes, incluso los que no tienen pedidos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlColumn{p.fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{LEFT JOIN} \sqlTable{Pedidos} \sqlColumn{p} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{p.id\_cliente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se muestran todos los clientes de la tabla \sqlTable{Clientes}. Los que tienen pedidos muestran la fecha de cada uno. Los que nunca han comprado aparecen igual en el resultado pero con \sqlColumn{fecha\_pedido} en NULL. Comparado con INNER JOIN, este resultado nunca excluye ninguna fila de \sqlTable{Clientes}, sin importar si tienen o no pedidos registrados.
+}
+
+\ejemplo{Ejemplo 2 - Listar todos los empleados, incluyendo los sin departamento asignado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.apellido}, \sqlColumn{d.nombre\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{LEFT JOIN} \sqlTable{Departamentos} \sqlColumn{d} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{d.id\_departamento});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Todos los empleados aparecen en el resultado. Si un empleado tiene \sqlColumn{id\_departamento} en NULL o con un valor que no existe en \sqlTable{Departamentos}, la columna \sqlColumn{nombre\_departamento} se mostrará como NULL. Esto es muy útil para auditar datos incompletos o identificar empleados que aún no tienen unidad asignada.
+}
+
+\ejemplo{Ejemplo 3 - Listar todos los productos incluyendo los que nunca se han vendido}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p.nombre\_producto}, \sqlFunction{SUM}(\sqlColumn{v.cantidad}) \sqlKeyword{AS} \sqlColumn{total\_vendido}\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p}\\
+\sqlKeyword{LEFT JOIN} \sqlTable{Ventas} \sqlColumn{v} \sqlKeyword{ON} (\sqlColumn{p.id\_producto} \sqlClause{=} \sqlColumn{v.id\_producto})\\
+\sqlKeyword{GROUP BY} \sqlColumn{p.nombre\_producto};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se combina LEFT JOIN con GROUP BY y SUM para obtener el total vendido de cada producto. Los productos que nunca tuvieron ventas aparecen con \sqlColumn{total\_vendido} en NULL porque no tienen filas en \sqlTable{Ventas}. Para filtrar solo los no vendidos, agrega \sqlKeyword{HAVING} \sqlFunction{SUM}(\sqlColumn{v.cantidad}) \sqlKeyword{IS NULL} al final de la consulta.
+¡OJO! En un LEFT JOIN la tabla de la IZQUIERDA es la que se escribe ANTES del JOIN. Si inviertes el orden de las tablas, el resultado cambia completamente, porque ahora la tabla que conserva todos sus registros es la otra.
+}
+
+\lineaDivisoriaComando

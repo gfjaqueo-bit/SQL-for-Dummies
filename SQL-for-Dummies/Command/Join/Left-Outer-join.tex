@@ -1,0 +1,53 @@
+% COMANDO: LEFT OUTER JOIN | Categoría: JOINs
+
+\comandoSQL{LEFT OUTER JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+LEFT OUTER JOIN retorna TODAS las filas de la tabla izquierda más las filas coincidentes de la tabla derecha. Cuando una fila de la izquierda no tiene ninguna correspondencia en la derecha, las columnas de la tabla derecha aparecen como NULL en el resultado. La palabra OUTER hace explícito que el JOIN incluye filas sin correspondencia, a diferencia del INNER JOIN que las excluye.
+Funcionalmente es idéntico a LEFT JOIN. La diferencia es solo de escritura: LEFT OUTER JOIN es la sintaxis más descriptiva y formal, mientras que LEFT JOIN es la abreviación. En Oracle SQL, ambas formas son válidas.
+Se usa habitualmente cuando necesitas un listado completo de una entidad principal (clientes, productos, empleados) y quieres saber cuáles tienen o no tienen datos relacionados en otra tabla.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Todos los clientes con su pedido más reciente, incluso si no han pedido}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlColumn{c.ciudad}, \sqlFunction{MAX}(\sqlColumn{o.fecha\_pedido}) \sqlKeyword{AS} \sqlColumn{ultimo\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{LEFT OUTER JOIN} \sqlTable{Pedidos} \sqlColumn{o} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{o.id\_cliente})\\
+\sqlKeyword{GROUP BY} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlColumn{c.ciudad};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se une \sqlTable{Clientes} con \sqlTable{Pedidos} usando LEFT OUTER JOIN para que todos los clientes aparezcan. Con GROUP BY y MAX obtenemos la fecha del pedido más reciente por cliente. Los clientes sin pedidos aparecerán con \sqlColumn{ultimo\_pedido} en NULL, lo que permite identificar de inmediato quiénes no han comprado nunca.
+}
+
+\ejemplo{Ejemplo 2 - Todos los empleados con su departamento, destacando los no asignados}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.apellido}, \sqlColumn{d.nombre\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{LEFT OUTER JOIN} \sqlTable{Departamentos} \sqlColumn{d} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{d.id\_departamento})\\
+\sqlKeyword{WHERE} \sqlColumn{d.id\_departamento} \sqlKeyword{IS NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Primero se aplica el LEFT OUTER JOIN para traer todos los empleados. Luego el WHERE filtra solo aquellos cuyo \sqlColumn{id\_departamento} en \sqlTable{Departamentos} es NULL, es decir, los que no tienen departamento asignado. Este patrón de LEFT JOIN + WHERE IS NULL es muy utilizado para encontrar registros huérfanos en la base de datos.
+}
+
+\ejemplo{Ejemplo 3 - Clientes con detalle de compras, incluyendo los que no han comprado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlFunction{MAX}(\sqlColumn{p.precio\_unitario}) \sqlKeyword{AS} \sqlColumn{precio\_maximo}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{LEFT OUTER JOIN} \sqlTable{Pedidos} \sqlColumn{o} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{o.id\_cliente})\\
+\sqlKeyword{LEFT OUTER JOIN} \sqlTable{Detalles\_Pedido} \sqlColumn{dp} \sqlKeyword{ON} (\sqlColumn{o.id\_pedido} \sqlClause{=} \sqlColumn{dp.id\_pedido})\\
+\sqlKeyword{LEFT OUTER JOIN} \sqlTable{Productos} \sqlColumn{p} \sqlKeyword{ON} (\sqlColumn{dp.id\_producto} \sqlClause{=} \sqlColumn{p.id\_producto})\\
+\sqlKeyword{GROUP BY} \sqlColumn{c.nombre}, \sqlColumn{c.apellido};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Ejemplo de LEFT OUTER JOIN encadenado con tres tablas adicionales. Se traen todos los clientes y se va uniendo progresivamente: primero sus pedidos, luego el detalle de cada pedido, y finalmente los productos del detalle. MAX calcula el precio más alto pagado por cada cliente. Los clientes sin compras muestran NULL en \sqlColumn{precio\_maximo}.
+¡OJO! Cuando encadenas múltiples LEFT OUTER JOIN, si alguna unión intermedia no encuentra coincidencia, todas las columnas de las tablas siguientes también quedan en NULL, aunque haya datos en ellas. La cadena se rompe en el primer nivel sin coincidencia.
+}
+
+\lineaDivisoriaComando

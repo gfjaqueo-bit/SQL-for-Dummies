@@ -1,0 +1,47 @@
+% COMANDO: * (Multiplicación) | Categoría: Operadores Matemáticos
+
+\comandoSQL{(MULTIPLICACIÓN)}
+\categoriaSQL{Operadores Matemáticos}
+
+\descripcionTeorica{
+El operador de multiplicación (*) realiza la multiplicación de valores numéricos en una consulta SQL. Es uno de los operadores más usados cuando necesitas calcular montos totales, aplicar porcentajes o proyectar cualquier valor que resulte del producto entre dos columnas o entre una columna y una constante.
+El asterisco (*) tiene dos usos completamente distintos en SQL: dentro de un SELECT *, significa traer todas las columnas de la tabla. En una expresión aritmética como \texttt{columna * valor}, es el operador de multiplicación. El contexto donde aparece define qué rol cumple, así que no los confundas.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Calcular el total de venta multiplicando precio por cantidad}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario} \sqlClause{*} \sqlColumn{cantidad_vendida} \sqlKeyword{AS} \sqlColumn{total_venta}\\
+\sqlKeyword{FROM} \sqlTable{Ventas};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Multiplica \sqlCodeText{precio_unitario} por \sqlCodeText{cantidad_vendida} para calcular el monto total de cada registro de venta. El resultado \sqlCodeText{total_venta} es una columna calculada que no existe físicamente en la tabla \sqlTable{Ventas}.
+Este es el caso de uso más clásico del operador *: calcular importes a partir de un precio unitario y una cantidad. Cualquier sistema de facturación o punto de venta usa exactamente esta lógica.
+}
+
+\ejemplo{Ejemplo 2 - Aplicar un porcentaje de IVA al precio de lista}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario} \sqlClause{*} \sqlNumber{1.19} \sqlKeyword{AS} \sqlColumn{precio_con_iva}\\
+\sqlKeyword{FROM} \sqlTable{Productos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Calcula el precio de cada producto con IVA del 19\%, multiplicando el precio base por \sqlNumber{1.19}. Es una forma directa de proyectar precios con impuestos sin modificar los datos reales de la tabla.
+¡OJO! Multiplicar por valores decimales puede generar resultados con muchos decimales. Combina este operador con ROUND() para presentar valores más limpios, por ejemplo: \sqlCodeText{ROUND(precio_unitario * 1.19, 0)}.
+}
+
+\ejemplo{Ejemplo 3 - Filtrar por un valor calculado con multiplicación en el WHERE}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario}, \sqlColumn{cantidad_vendida}\\
+\sqlKeyword{FROM} \sqlTable{Ventas}\\
+\sqlKeyword{WHERE} \sqlColumn{precio_unitario} \sqlClause{*} \sqlColumn{cantidad_vendida} \sqlClause{>} \sqlNumber{500000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Filtra solo las ventas cuyo monto total (precio por cantidad) supere \sqlNumber{500000}. El operador * se evalúa primero para cada fila y luego el resultado se compara con la condición del WHERE.
+¡IMPORTANTE! Al igual que con los otros operadores matemáticos, no puedes usar el alias definido en el SELECT dentro del WHERE. Debes escribir la expresión completa nuevamente en la condición.
+}
+
+\lineaDivisoriaComando

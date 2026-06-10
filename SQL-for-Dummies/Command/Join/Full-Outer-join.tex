@@ -1,0 +1,51 @@
+% COMANDO: FULL OUTER JOIN | Categoría: JOINs
+
+\comandoSQL{FULL OUTER JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+FULL OUTER JOIN retorna TODAS las filas de ambas tablas, con o sin coincidencia. Es la unión completa de LEFT OUTER JOIN y RIGHT OUTER JOIN: incluye las filas donde hay coincidencia en ambas tablas, las filas de la izquierda sin coincidencia en la derecha y las filas de la derecha sin coincidencia en la izquierda. Donde no hay datos de un lado, las columnas de esa tabla aparecen como NULL.
+La palabra OUTER hace explícito que el JOIN conserva filas sin correspondencia de ambas tablas. Es la sintaxis formal completa equivalente a FULL JOIN.
+Es la herramienta más poderosa para comparar dos tablas de forma exhaustiva. Se usa en análisis de discrepancias, auditorías de datos, migraciones y sincronizaciones entre sistemas donde necesitas identificar exactamente qué registros faltan o sobran en cada lado.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Vista completa de clientes y pedidos sin excluir ningún registro}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlColumn{o.numero\_pedido}, \sqlColumn{o.fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{FULL OUTER JOIN} \sqlTable{Pedidos} \sqlColumn{o} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{o.id\_cliente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El resultado combina tres grupos: clientes con pedidos (ambas tablas aportan datos), clientes sin pedidos (NULL en columnas de \sqlTable{Pedidos}) y pedidos sin cliente válido (NULL en columnas de \sqlTable{Clientes}). La aparición de NULLs en cualquiera de los lados indica un problema de integridad en los datos que debe revisarse.
+}
+
+\ejemplo{Ejemplo 2 - Empleados y departamentos con visión total de relaciones e inconsistencias}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.apellido}, \sqlColumn{d.nombre\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{FULL OUTER JOIN} \sqlTable{Departamentos} \sqlColumn{d} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{d.id\_departamento});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se muestran todos los empleados con su departamento, los empleados sin departamento asignado y los departamentos que no tienen ningún empleado. Esta vista panorámica en una sola consulta es más eficiente que ejecutar tres queries separados (INNER, LEFT y RIGHT) para obtener la misma información.
+}
+
+\ejemplo{Ejemplo 3 - Reporte completo de clientes y total gastado, incluyendo los sin compras}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido},\\
+\sqlFunction{SUM}(\sqlColumn{dp.cantidad} \sqlClause{*} \sqlColumn{dp.precio\_unitario}) \sqlKeyword{AS} \sqlColumn{total\_gastado}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{FULL OUTER JOIN} \sqlTable{Pedidos} \sqlColumn{p} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{p.id\_cliente})\\
+\sqlKeyword{FULL OUTER JOIN} \sqlTable{Detalles\_Pedido} \sqlColumn{dp} \sqlKeyword{ON} (\sqlColumn{p.id\_pedido} \sqlClause{=} \sqlColumn{dp.id\_pedido})\\
+\sqlKeyword{GROUP BY} \sqlColumn{c.nombre}, \sqlColumn{c.apellido};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se encadenan dos FULL OUTER JOIN para unir tres tablas y calcular el total gastado por cliente. Los clientes sin pedidos aparecen con NULL en \sqlColumn{total\_gastado}. Encadenar FULL OUTER JOIN asegura que ningún cliente ni ningún pedido queden fuera del resultado, independientemente de si tienen correspondencia en las demás tablas.
+¡IMPORTANTE! FULL OUTER JOIN no está disponible en MySQL en su forma directa. En ese motor se simula combinando un LEFT JOIN y un RIGHT JOIN con UNION: \sqlKeyword{SELECT} ... \sqlKeyword{LEFT JOIN} ... \sqlKeyword{UNION} \sqlKeyword{SELECT} ... \sqlKeyword{RIGHT JOIN} ...
+}
+
+\lineaDivisoriaComando

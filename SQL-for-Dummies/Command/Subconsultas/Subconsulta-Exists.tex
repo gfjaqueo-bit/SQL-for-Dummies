@@ -1,0 +1,62 @@
+% COMANDO: Subconsulta con EXISTS | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON EXISTS}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+EXISTS es un operador booleano para subconsultas de múltiples filas: no compara valores sino que verifica si la subconsulta devuelve AL MENOS UNA FILA. Si la subconsulta retorna aunque sea un solo registro, EXISTS devuelve verdadero y la fila de la consulta externa queda incluida en el resultado. Si la subconsulta no devuelve ningún registro, EXISTS devuelve falso y la fila queda excluida.
+A diferencia de IN que compara valores, EXISTS solo pregunta si hay existencia de datos. Por esto, dentro de la subconsulta con EXISTS es convención escribir \sqlKeyword{SELECT} \sqlNumber{1} en lugar de \sqlKeyword{SELECT} \sqlColumn{columna}, ya que el valor retornado no importa, solo importa si existe o no una fila.
+NOT EXISTS es su complemento: devuelve las filas de la consulta externa para las cuales la subconsulta no encuentra ningún registro. Es más seguro que NOT IN para manejar NULLs.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Listar los clientes que tienen al menos un pedido registrado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id\_cliente}, \sqlColumn{nombre}, \sqlColumn{apellido}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{WHERE} \sqlKeyword{EXISTS} (\\
+\sqlKeyword{SELECT} \sqlNumber{1}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{p}\\
+\sqlKeyword{WHERE} \sqlColumn{p.id\_cliente} \sqlClause{=} \sqlColumn{c.id\_cliente}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Por cada cliente de \sqlTable{Clientes}, la subconsulta busca si existe al menos un registro en \sqlTable{Pedidos} con ese \sqlColumn{id\_cliente}. Si existe, EXISTS devuelve verdadero y el cliente aparece. \sqlKeyword{SELECT} \sqlNumber{1} es la convención estándar dentro de EXISTS porque el valor retornado no importa, solo importa la existencia de la fila. Es más eficiente que usar IN cuando se trabaja con tablas grandes.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar clientes que NO han realizado ningún pedido con NOT EXISTS}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id\_cliente}, \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{email}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{WHERE} \sqlKeyword{NOT EXISTS} (\\
+\sqlKeyword{SELECT} \sqlNumber{1}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{p}\\
+\sqlKeyword{WHERE} \sqlColumn{p.id\_cliente} \sqlClause{=} \sqlColumn{c.id\_cliente}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{c.nombre};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+NOT EXISTS devuelve los clientes para los cuales la subconsulta no encuentra ningún pedido. Son los clientes que nunca han comprado. Este resultado es equivalente al LEFT JOIN + IS NULL, pero NOT EXISTS es generalmente más claro en su intención y maneja correctamente los NULLs, a diferencia de NOT IN que puede fallar si hay NULLs en la subconsulta. Es el patrón recomendado para detectar registros sin relación.
+}
+
+\ejemplo{Ejemplo 3 - Productos que nunca han sido vendidos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id\_producto}, \sqlColumn{nombre\_producto}, \sqlColumn{precio}, \sqlColumn{stock}\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p}\\
+\sqlKeyword{WHERE} \sqlKeyword{NOT EXISTS} (\\
+\sqlKeyword{SELECT} \sqlNumber{1}\\
+\sqlKeyword{FROM} \sqlTable{Ventas} \sqlColumn{v}\\
+\sqlKeyword{WHERE} \sqlColumn{v.id\_producto} \sqlClause{=} \sqlColumn{p.id\_producto}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{p.nombre\_producto};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Por cada producto, la subconsulta busca si existe al menos una venta. NOT EXISTS devuelve los productos para los cuales no se encontró ninguna venta en \sqlTable{Ventas}. Son los artículos del catálogo que nunca generaron movimiento comercial. Este reporte es fundamental para decisiones de descontinuación, promociones o ajuste de inventario.
+¡IMPORTANTE! EXISTS es una subconsulta CORRELACIONADA: hace referencia a la tabla de la consulta externa (\sqlColumn{c.id\_cliente} o \sqlColumn{p.id\_producto}). Esto significa que se ejecuta una vez por cada fila de la consulta externa. En tablas muy grandes esto puede ser lento; en esos casos evalúa si un JOIN equivalente tiene mejor rendimiento.
+}
+
+\lineaDivisoriaComando

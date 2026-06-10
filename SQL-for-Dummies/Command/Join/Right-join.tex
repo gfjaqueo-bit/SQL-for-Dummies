@@ -1,0 +1,48 @@
+% COMANDO: RIGHT JOIN | Categoría: JOINs
+
+\comandoSQL{RIGHT JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+RIGHT JOIN es la contraparte del LEFT JOIN. Retorna TODAS las filas de la tabla derecha (la que se escribe DESPUÉS del JOIN), independientemente de si tienen o no coincidencia en la tabla izquierda. Las filas de la tabla derecha sin equivalente en la izquierda se rellenan con NULL en las columnas de esa tabla.
+Es la forma abreviada del RIGHT OUTER JOIN. Funcionalmente son idénticos: la palabra OUTER es opcional. En la práctica, RIGHT JOIN es menos frecuente que LEFT JOIN porque cualquier RIGHT JOIN puede reescribirse como LEFT JOIN invirtiendo el orden de las tablas, lo que resulta más natural de leer.
+Se usa cuando la tabla principal del análisis es la que está a la derecha, por ejemplo, cuando quieres ver todos los pedidos independientemente de si el cliente que los generó aún existe en la base de datos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Todos los pedidos, incluso los de clientes eliminados de la base de datos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{ped.id\_pedido}, \sqlColumn{cli.nombre}, \sqlColumn{ped.fecha}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{ped}\\
+\sqlKeyword{RIGHT JOIN} \sqlTable{Clientes} \sqlColumn{cli} \sqlKeyword{ON} (\sqlColumn{ped.id\_cliente} \sqlClause{=} \sqlColumn{cli.id\_cliente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí \sqlTable{Clientes} está a la derecha, por lo que todos los clientes aparecen en el resultado. Los pedidos que tienen un \sqlColumn{id\_cliente} que ya no existe en \sqlTable{Clientes} aparecerán con \sqlColumn{cli.nombre} en NULL. Es útil para detectar pedidos huérfanos o inconsistencias en la integridad referencial de la base de datos.
+}
+
+\ejemplo{Ejemplo 2 - Todos los departamentos, incluyendo los que no tienen empleados asignados}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{dep.nombre\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{RIGHT JOIN} \sqlTable{Departamentos} \sqlColumn{dep} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{dep.id\_departamento});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La tabla \sqlTable{Departamentos} está a la derecha y es la que conserva todos sus registros. Los departamentos que no tienen ningún empleado asignado aparecen con \sqlColumn{e.nombre} en NULL. Esto permite identificar departamentos vacantes de forma directa, sin necesidad de una subconsulta adicional.
+}
+
+\ejemplo{Ejemplo 3 - Todos los productos con sus ventas, incluyendo los que no se han vendido}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{pro.nombre\_producto}, \sqlColumn{ven.cantidad}\\
+\sqlKeyword{FROM} \sqlTable{Ventas} \sqlColumn{ven}\\
+\sqlKeyword{RIGHT JOIN} \sqlTable{Productos} \sqlColumn{pro} \sqlKeyword{ON} (\sqlColumn{ven.id\_producto} \sqlClause{=} \sqlColumn{pro.id\_producto});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Con \sqlTable{Productos} en la posición derecha, todos los productos aparecen en el resultado. Los que nunca fueron vendidos tienen NULL en \sqlColumn{ven.cantidad}. Esta misma consulta podría escribirse como \sqlKeyword{SELECT} \sqlColumn{pro.nombre\_producto}, \sqlColumn{ven.cantidad} \sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{pro} \sqlKeyword{LEFT JOIN} \sqlTable{Ventas} \sqlColumn{ven} \sqlKeyword{ON} (\sqlColumn{pro.id\_producto} \sqlClause{=} \sqlColumn{ven.id\_producto}), con idéntico resultado.
+¡OJO! RIGHT JOIN y LEFT JOIN son equivalentes si cambias el orden de las tablas. En equipos de trabajo, se suele preferir siempre LEFT JOIN para mantener consistencia en el código y facilitar la lectura.
+}
+
+\lineaDivisoriaComando

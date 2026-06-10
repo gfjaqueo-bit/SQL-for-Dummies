@@ -1,0 +1,53 @@
+% COMANDO: IS NULL / IS NOT NULL | Categoría: Filtrado de Datos
+
+\comandoSQL{IS NULL / IS NOT NULL}
+\categoriaSQL{Filtrado de Datos}
+
+\descripcionTeorica{
+El operador IS NULL se usa para filtrar los registros cuya columna no tiene ningún valor almacenado, es decir, su valor es NULL.
+NULL en SQL no es un cero ni un texto vacío: es la ausencia total de información, y por eso no puede compararse con \texttt{=} ni con \texttt{<>}, solo con IS NULL o IS NOT NULL.
+IS NOT NULL hace lo contrario: retorna los registros donde la columna sí tiene un valor definido.
+Este comportamiento especial de NULL se debe al modelo de lógica de tres valores de SQL —verdadero, falso e indeterminado— donde cualquier comparación directa con NULL produce un resultado indeterminado.
+En el trabajo es fundamental para detectar datos incompletos, validar registros antes de procesarlos o filtrar solo aquellos que ya tienen cierta información disponible.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Filtrar inscripciones sin nota registrada}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{nota_final}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{nota_final} \sqlClause{IS NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra las inscripciones donde \sqlColumn{nota_final} no tiene valor registrado, es decir, estudiantes que aún no tienen una nota asignada. Imagínate que en tu empresa necesitas saber qué empleados todavía no tienen evaluación de desempeño registrada: IS NULL te da exactamente esa lista de pendientes.
+¡IMPORTANTE! Nunca uses \texttt{= NULL} para comparar con nulo: SQL no lanzará error, pero tampoco devolverá resultados, porque NULL = NULL es indeterminado en la lógica de tres valores. La única forma correcta de filtrar nulos es con IS NULL o IS NOT NULL.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar inscripciones que sí tienen nota registrada}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{nota_final}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{nota_final} \sqlClause{IS NOT NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Acá hacemos lo contrario: buscamos solo las inscripciones que sí tienen una \sqlColumn{nota_final} registrada. Esto es útil para procesar únicamente los registros completos. En la práctica laboral se usa para calcular promedios, generar reportes de rendimiento o enviar notificaciones solo cuando el dato ya está disponible.
+¡OJO! Al usar funciones como AVG(), SUM() o MAX(), SQL ignora automáticamente los valores NULL del cálculo. Pero COUNT(*) sí los cuenta. Si quieres contar solo los registros con valor, usa COUNT(\sqlColumn{nota\_final}) en lugar de COUNT(*).
+}
+
+\ejemplo{Ejemplo 3 - Combinar IS NULL e IS NOT NULL en la misma consulta}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{edad_estudiante} \sqlClause{IS NULL}\\
+\sqlClause{AND} \sqlColumn{carrera_estudiante} \sqlClause{IS NOT NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo combina ambos operadores en la misma consulta: busca estudiantes cuya \sqlColumn{edad_estudiante} no está registrada pero que sí tienen una \sqlColumn{carrera_estudiante} definida. Así puedes localizar registros con datos incompletos en un campo específico y priorizar cuáles hay que completar. En una empresa, esto ayuda a identificar qué información falta antes de un proceso de validación o carga de datos.
+¡IMPORTANTE! IS NULL e IS NOT NULL funcionan con cualquier tipo de dato: texto, número, fecha, booleano, etc. Son los únicos operadores válidos para trabajar con NULL en SQL estándar y deberían ser siempre tu primera herramienta al tratar con columnas opcionales.
+}
+
+\lineaDivisoriaComando

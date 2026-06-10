@@ -1,0 +1,51 @@
+% COMANDO: TRUNC | Categoría: Funciones Numéricas
+
+\comandoSQL{TRUNC()}
+\categoriaSQL{Funciones Numéricas}
+
+\descripcionTeorica{
+La función TRUNC() trunca un número eliminando los dígitos a partir de la posición indicada, sin realizar ningún tipo de redondeo: simplemente corta.
+Su sintaxis es \texttt{TRUNC(numero, decimales)}: con posición positiva elimina decimales más allá de esa posición; con 0 o sin segundo parámetro elimina todos los decimales; con posición negativa trunca a la izquierda del punto decimal.
+La diferencia fundamental con ROUND es que TRUNC nunca modifica los dígitos que conserva: 1.99 truncado a 1 decimal es 1.9, no 2.0.
+En Oracle, TRUNC también puede aplicarse a fechas para eliminar la parte de tiempo o truncar al inicio del mes o del año.
+En el trabajo se usa cuando se necesita la parte entera de un cálculo, para descartar fracciones sin aproximar, o para asegurarse de que un valor no supere un umbral al redondearlo.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Truncar a dos decimales}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{TRUNC}(\sqlNumber{1234.5678}, \sqlNumber{2}) \sqlKeyword{FROM} \sqlTable{dual};\\
+\sqlComment{Resultado: 1234.56}
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+TRUNC elimina los dígitos a partir del tercer decimal: \sqlNumber{1234.5678} se convierte en \texttt{1234.56}, sin importar que el tercer decimal sea 7. Si fuera ROUND, el resultado sería 1234.57 porque se redondearía hacia arriba. Esto replica el primer ejemplo del documento de referencia del curso. En finanzas, TRUNC se usa cuando se deben calcular montos a favor del negocio sin aproximar hacia arriba.
+¡OJO! TRUNC nunca redondea. \texttt{TRUNC(1.999, 1)} devuelve 1.9 y \texttt{TRUNC(9.99, 0)} devuelve 9. Si necesitas el comportamiento de redondeo, usa ROUND.
+}
+
+\ejemplo{Ejemplo 2 - Truncar con posición negativa}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{TRUNC}(\sqlNumber{1234.5678}, \sqlNumber{-2}) \sqlKeyword{FROM} \sqlTable{dual};\\
+\sqlComment{Resultado: 1200}
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Con posición \sqlNumber{-2}, TRUNC elimina los dos últimos dígitos antes del punto decimal: 1234 → 1200 (los dígitos 34 se reemplazan por ceros). Con \sqlNumber{-1} el resultado sería 1230. Esto replica el tercer ejemplo del documento de referencia. En la práctica laboral se usa para agrupar valores en rangos: todos los precios entre 1200 y 1299 truncados a -2 decimales muestran 1200, facilitando la agrupación.
+¡IMPORTANTE! La diferencia entre \texttt{ROUND(1234, -2)} y \texttt{TRUNC(1234, -2)}: ROUND da 1200 (el 34 es menor a 50), pero si fuera 1250 ROUND daría 1300 y TRUNC siempre daría 1200. TRUNC es determinista en que siempre trunca hacia abajo.
+}
+
+\ejemplo{Ejemplo 3 - Truncar el cociente de la edad para obtener la parte entera}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante},\\
+\sqlFunction{TRUNC}(\sqlColumn{edad_estudiante} \sqlClause{/} \sqlNumber{2}, \sqlNumber{0})\\
+\sqlKeyword{AS} \sqlColumn{edad_mitad_entera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, directamente del documento de referencia, calcula la mitad de la edad y descarta los decimales: si la edad es 23, la mitad es 11.5, y TRUNC da 11 (sin redondear a 12). Esto es útil cuando se necesita la parte entera de una división, como al calcular cuotas completas, semanas completas o unidades enteras de un producto. En la práctica se usa para inventarios, cuotas de pago o cualquier cálculo donde las fracciones no son válidas.
+¡OJO! En Oracle, TRUNC con una fecha como argumento trunca la parte de tiempo: \texttt{TRUNC(SYSDATE)} devuelve la fecha actual sin horas ni minutos. Con el parámetro \texttt{'MONTH'} trunca al primer día del mes, y con \texttt{'YEAR'} al primer día del año.
+}
+
+\lineaDivisoriaComando

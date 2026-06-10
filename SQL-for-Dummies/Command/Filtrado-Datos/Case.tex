@@ -1,0 +1,66 @@
+% COMANDO: CASE | Categoría: Filtrado de Datos
+
+\comandoSQL{CASE}
+\categoriaSQL{Filtrado de Datos}
+
+\descripcionTeorica{
+La expresión CASE permite evaluar condiciones dentro de una consulta SQL y devolver un valor distinto según cuál de ellas se cumpla, funcionando de forma similar al IF/ELSE de otros lenguajes de programación.
+Existen dos formas: el CASE simple, que compara una columna contra valores fijos, y el CASE buscado (con condición en cada WHEN), que evalúa expresiones lógicas completas.
+Se puede usar en el SELECT para crear columnas calculadas, en el ORDER BY para definir un orden personalizado y en otras cláusulas como WHERE o HAVING.
+Siempre debe cerrar con END y puede incluir un ELSE opcional que captura todos los casos que no coincidieron con ningún WHEN; si no se escribe ELSE y ningún WHEN coincide, el resultado es NULL.
+En el trabajo es muy usado para categorizar registros, asignar etiquetas descriptivas, calcular tramos salariales o convertir códigos numéricos en descripciones legibles.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Categorizar estudiantes según su edad}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante},\\
+\hspace*{1em}\sqlKeyword{CASE}\\
+\hspace*{2em}\sqlClause{WHEN} \sqlColumn{edad_estudiante} \sqlClause{<} \sqlNumber{20} \sqlClause{THEN} \sqlString{'Menor de 20'}\\
+\hspace*{2em}\sqlClause{WHEN} \sqlColumn{edad_estudiante} \sqlClause{BETWEEN} \sqlNumber{20} \sqlClause{AND} \sqlNumber{25} \sqlClause{THEN} \sqlString{'Entre 20 y 25'}\\
+\hspace*{2em}\sqlClause{ELSE} \sqlString{'Mayor de 25'}\\
+\hspace*{1em}\sqlKeyword{END} \sqlKeyword{AS} \sqlColumn{rango_edad}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo evalúa la \sqlColumn{edad_estudiante} de cada registro y genera una columna nueva llamada \sqlColumn{rango_edad} con la etiqueta correspondiente. El ELSE captura a todos los estudiantes mayores de 25 años, ya que ningún WHEN anterior los cubrió. Si no se escribe ELSE, los casos no cubiertos devuelven NULL en esa columna.
+¡OJO! CASE evalúa los WHEN en orden de arriba hacia abajo y se detiene en el primero que sea verdadero. Escribe primero los casos más específicos para evitar que un WHEN más general los capture antes.
+}
+
+\ejemplo{Ejemplo 2 - Clasificar cursos por semestre (CASE simple)}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_curso}, \sqlColumn{semestre},\\
+\hspace*{1em}\sqlKeyword{CASE} \sqlColumn{semestre}\\
+\hspace*{2em}\sqlClause{WHEN} \sqlNumber{1} \sqlClause{THEN} \sqlString{'Primer semestre'}\\
+\hspace*{2em}\sqlClause{WHEN} \sqlNumber{2} \sqlClause{THEN} \sqlString{'Segundo semestre'}\\
+\hspace*{2em}\sqlClause{WHEN} \sqlNumber{3} \sqlClause{THEN} \sqlString{'Tercer semestre'}\\
+\hspace*{2em}\sqlClause{ELSE} \sqlString{'Semestre avanzado'}\\
+\hspace*{1em}\sqlKeyword{END} \sqlKeyword{AS} \sqlColumn{descripcion_semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este es el CASE simple: se pone la columna directamente después de CASE y cada WHEN compara su valor contra un literal. Es más limpio cuando todos los WHEN comparan la misma columna contra valores exactos. En una empresa podrías usar esto para convertir códigos de estado (1, 2, 3) en descripciones legibles como 'Activo', 'Inactivo' o 'Suspendido'.
+¡IMPORTANTE! El CASE simple solo puede comparar igualdades exactas. Si necesitas rangos, mayor que, menor que u otras expresiones lógicas, usa el CASE buscado (sin poner la columna después de CASE, como en el Ejemplo 1).
+}
+
+\ejemplo{Ejemplo 3 - Usar CASE para ordenar con criterio personalizado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{ORDER BY}\\
+\hspace*{1em}\sqlKeyword{CASE} \sqlColumn{carrera_estudiante}\\
+\hspace*{2em}\sqlClause{WHEN} \sqlString{'Informática'} \sqlClause{THEN} \sqlNumber{1}\\
+\hspace*{2em}\sqlClause{WHEN} \sqlString{'Ingeniería'} \sqlClause{THEN} \sqlNumber{2}\\
+\hspace*{2em}\sqlClause{ELSE} \sqlNumber{3}\\
+\hspace*{1em}\sqlKeyword{END};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Acá usamos CASE dentro del ORDER BY para definir un orden personalizado: primero aparecen los estudiantes de \sqlString{'Informática'}, luego los de \sqlString{'Ingeniería'} y por último el resto. Esto es útil cuando el orden alfabético o numérico natural no refleja la prioridad del negocio. En la práctica se usa para priorizar ciertos estados, departamentos o categorías en reportes.
+¡OJO! CASE en ORDER BY no crea una columna visible en el resultado, solo define el criterio de ordenamiento. Si también quieres que esa columna calculada aparezca en el SELECT, inclúyela explícitamente en la lista de columnas del SELECT además del ORDER BY.
+}
+
+\lineaDivisoriaComando

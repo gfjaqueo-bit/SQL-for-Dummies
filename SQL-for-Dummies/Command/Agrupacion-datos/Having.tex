@@ -1,0 +1,52 @@
+% COMANDO: HAVING | Categoría: Agrupación de Datos
+
+\comandoSQL{HAVING}
+\categoriaSQL{Agrupación de Datos}
+
+\descripcionTeorica{
+HAVING permite filtrar los resultados de un GROUP BY aplicando condiciones directamente sobre los grupos formados, en lugar de sobre las filas individuales de la tabla.
+A diferencia del WHERE, que filtra filas antes de agrupar, HAVING filtra grupos después de que se formaron y las funciones de agregación ya fueron calculadas. Por eso es la única forma correcta de usar condiciones como COUNT(*) > 10 o SUM(monto) > 500000 en una consulta agrupada.
+En una misma consulta puedes usar WHERE y HAVING al mismo tiempo: WHERE descarta filas antes del agrupamiento y HAVING descarta los grupos que no cumplen la condición de agregación.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar solo departamentos con más de 5 empleados}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlFunction{COUNT}(*) \sqlKeyword{AS} \sqlColumn{total\_empleados}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento}\\
+\sqlKeyword{HAVING} \sqlFunction{COUNT}(*) \sqlClause{>} \sqlNumber{5};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Primero agrupa los empleados por \sqlColumn{departamento} y cuenta cuántos hay en cada uno. Luego HAVING descarta los departamentos que tengan 5 empleados o menos, devolviendo solo los que tienen más de 5. Sin el HAVING, el resultado mostraría todos los departamentos sin importar su tamaño.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar carreras con nota promedio superior a 5.5}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{carrera}, \sqlFunction{AVG}(\sqlColumn{nota\_promedio}) \sqlKeyword{AS} \sqlColumn{promedio\_carrera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{GROUP BY} \sqlColumn{carrera}\\
+\sqlKeyword{HAVING} \sqlFunction{AVG}(\sqlColumn{nota\_promedio}) \sqlClause{>} \sqlNumber{5.5};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Calcula el promedio de \sqlColumn{nota\_promedio} por \sqlColumn{carrera} y luego filtra para mostrar solo las carreras cuyo promedio supera \sqlNumber{5.5}. La función AVG se repite en el HAVING porque allí también es necesario calcularla para poder evaluarla. Esta consulta es clave en un contexto académico para identificar qué programas tienen el rendimiento más alto.
+}
+
+\ejemplo{Ejemplo 3 - Combinar WHERE y HAVING en la misma consulta}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlFunction{SUM}(\sqlColumn{sueldo\_base}) \sqlKeyword{AS} \sqlColumn{masa\_salarial}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{cargo} \sqlClause{<>} \sqlString{'Gerente'}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento}\\
+\sqlKeyword{HAVING} \sqlFunction{SUM}(\sqlColumn{sueldo\_base}) \sqlClause{>} \sqlNumber{3000000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí se usan ambos filtros: WHERE excluye a los Gerentes antes de que se forme cualquier grupo, y luego HAVING descarta los departamentos cuya masa salarial total no supera \sqlNumber{3000000}. La separación de responsabilidades es clara: WHERE opera sobre filas individuales, HAVING opera sobre grupos ya formados.
+¡IMPORTANTE! Nunca uses una función de agregación dentro del WHERE, porque el WHERE se ejecuta antes del agrupamiento y esas funciones todavía no existen en ese punto. Si escribes COUNT(*) > 5 en el WHERE la consulta fallará. Ese filtro siempre va en el HAVING.
+}
+
+\lineaDivisoriaComando

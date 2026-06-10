@@ -1,0 +1,52 @@
+% COMANDO: LIKE | Categoría: Filtrado de Datos
+
+\comandoSQL{LIKE}
+\categoriaSQL{Filtrado de Datos}
+
+\descripcionTeorica{
+El operador LIKE se usa en la cláusula WHERE para filtrar registros cuyo texto coincida con un patrón definido por el usuario.
+Usa dos comodines: el porcentaje (\texttt{\%}) representa cero o más caracteres de cualquier tipo, y el guion bajo (\texttt{\_}) representa exactamente un carácter cualquiera.
+Es la herramienta principal para hacer búsquedas parciales sobre texto: por inicial, por terminación, por fragmento interno o por un formato exacto de caracteres.
+Su contraparte, NOT LIKE, filtra los registros que no coincidan con el patrón indicado.
+En el trabajo se usa para buscar clientes por nombre, filtrar correos de un dominio específico, encontrar productos por palabra clave o validar que un código tenga cierto formato.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Buscar estudiantes cuyo nombre empieza con una letra}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{nombre_estudiante} \sqlClause{LIKE} \sqlString{'M\%'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo selecciona todos los estudiantes cuyo \sqlColumn{nombre_estudiante} empiece con la letra \sqlString{'M'}. El \texttt{\%} después de la M indica que puede seguir cualquier cantidad de caracteres (o ninguno): encontraría "María", "Miguel", "Marcos" o simplemente "M". En una empresa podrías usarlo para filtrar todos los productos que comiencen con "Pro" o todos los correos que empiecen con cierto prefijo.
+¡OJO! LIKE distingue mayúsculas y minúsculas en motores como PostgreSQL. Si necesitas búsqueda sin distinción, usa \texttt{ILIKE} en PostgreSQL o aplica \texttt{LOWER()} a la columna antes de comparar: \texttt{LOWER(\sqlColumn{nombre\_estudiante}) LIKE 'm\%'}.
+}
+
+\ejemplo{Ejemplo 2 - Buscar cursos que contienen una palabra en su nombre}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlColumn{nombre_curso} \sqlClause{LIKE} \sqlString{'\%Base\%'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Acá el \texttt{\%} aparece en ambos extremos del patrón, lo que significa que buscamos cualquier \sqlColumn{nombre_curso} que contenga la palabra \sqlString{'Base'} en cualquier posición: encontraría "Base de Datos", "Fundamentos de Base" o "Administración y Base". En una empresa esto se usa para buscar productos o servicios que contengan cierta palabra clave en su descripción.
+¡IMPORTANTE! Colocar \texttt{\%} al inicio del patrón impide que el motor use índices de forma eficiente, lo que puede ser lento en tablas grandes. Si el rendimiento es crítico y la tabla tiene muchos registros, considera usar herramientas de búsqueda de texto completo en lugar de LIKE.
+}
+
+\ejemplo{Ejemplo 3 - Usar el comodín de un solo carácter}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{nombre_estudiante} \sqlClause{LIKE} \sqlString{'\_uan\%'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El guion bajo \texttt{\_} representa exactamente un carácter. Este patrón busca nombres con cualquier letra en la primera posición seguida de "uan" y luego cualquier cosa: encontraría "Juan", "Luan" o "Duan", pero no "Sebastián". En una empresa podrías usarlo para identificar códigos de producto que tengan exactamente cierto formato (por ejemplo, una letra seguida de cuatro dígitos fijos).
+¡OJO! Puedes combinar varios guiones bajos para representar una cantidad fija de caracteres. Por ejemplo, \texttt{'\_\_\_'} representa exactamente tres caracteres y no coincide con textos más cortos ni más largos. También puedes mezclar \texttt{\_} y \texttt{\%} en el mismo patrón según lo que necesites.
+}
+
+\lineaDivisoriaComando

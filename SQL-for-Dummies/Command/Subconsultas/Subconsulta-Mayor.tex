@@ -1,0 +1,60 @@
+% COMANDO: Subconsulta con > | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON >}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+Una subconsulta con el operador mayor que (\textgreater) retorna todas las filas de la consulta externa donde el valor de la columna comparada es SUPERIOR al resultado único que entrega la subconsulta interna. La subconsulta debe devolver exactamente un valor: si devuelve más de una fila, el motor genera un error al no poder comparar un escalar contra un conjunto con el operador \textgreater.
+Es el operador más utilizado en subconsultas de una sola fila. Permite encontrar registros que superan un umbral calculado dinámicamente: empleados que ganan más que el promedio, productos más caros que la media, pedidos más grandes que el pedido típico. Es mucho más útil que la igualdad porque en datos reales rara vez hay coincidencia exacta con el promedio.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Encontrar los empleados que ganan más que el salario promedio}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{salario}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{salario} \sqlClause{>} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{salario})\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{salario} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta calcula el salario promedio de toda la plantilla. La consulta externa devuelve solo los empleados con salario superior a ese promedio. El ORDER BY descendente muestra primero a los mejor pagados. Este es el ejemplo canónico del operador \textgreater con subconsultas: comparar cada registro contra un estadístico calculado sobre el mismo conjunto de datos.
+}
+
+\ejemplo{Ejemplo 2 - Listar los productos con precio mayor al promedio de su categoría}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p1.nombre\_producto}, \sqlColumn{p1.precio}, \sqlColumn{p1.categoria\_id}\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p1}\\
+\sqlKeyword{WHERE} \sqlColumn{p1.precio} \sqlClause{>} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{p2.precio})\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p2}\\
+\sqlKeyword{WHERE} \sqlColumn{p2.categoria\_id} \sqlClause{=} \sqlColumn{p1.categoria\_id}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{p1.categoria\_id};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este es un ejemplo de subconsulta correlacionada: la subconsulta interna hace referencia a \sqlColumn{p1.categoria\_id} de la consulta externa, lo que hace que se recalcule para cada fila. Por cada producto, la subconsulta calcula el promedio de precio SOLO dentro de su propia categoría. Así el filtro es relativo a cada categoría, no al promedio global de todos los productos.
+}
+
+\ejemplo{Ejemplo 3 - Mostrar los estudiantes con más asignaturas aprobadas que el promedio del curso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{asignaturas\_aprobadas}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{asignaturas\_aprobadas} \sqlClause{>} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{asignaturas\_aprobadas})\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{asignaturas\_aprobadas} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta calcula el promedio de asignaturas aprobadas del curso completo. La consulta externa devuelve los estudiantes que superan ese promedio. ORDER BY descendente muestra primero a los estudiantes con mejor rendimiento académico. Es un reporte útil para identificar a los alumnos destacados en una promoción.
+¡OJO! El operador \textgreater excluye los que son exactamente iguales al promedio. Si también quieres incluir a los que están exactamente en el promedio, usa \textgreater= en su lugar.
+}
+
+\lineaDivisoriaComando

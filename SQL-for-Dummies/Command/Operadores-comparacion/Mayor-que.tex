@@ -1,0 +1,51 @@
+% COMANDO: > (Mayor que) | Categoría: Operadores de Comparación
+
+\comandoSQL{(MAYOR QUE)}
+\categoriaSQL{Operadores de Comparación}
+
+\descripcionTeorica{
+El operador mayor que (>) compara dos valores y devuelve verdadero solo si el valor de la izquierda es estrictamente superior al de la derecha. Si ambos son iguales, la condición no se cumple.
+Se usa principalmente en el WHERE para filtrar filas, pero también puede aparecer en el HAVING para filtrar grupos o en cualquier expresión condicional de la consulta.
+En el trabajo lo vas a usar seguido: encontrar ventas que superaron la meta del mes, empleados con más antigüedad que un umbral, productos con precio sobre un mínimo. Es uno de los operadores más básicos y más usados de SQL.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Filtrar empleados con sueldo superior a un monto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{sueldo_base} \sqlClause{>} \sqlNumber{800000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Muestra solo los empleados cuyo \sqlColumn{sueldo_base} sea estrictamente mayor que \sqlNumber{800000}. Los empleados con exactamente \sqlNumber{800000} no aparecen porque el operador > excluye el valor límite.
+¡OJO! Si necesitas incluir también los registros que tienen exactamente el valor del límite, usa el operador >= en vez de >.
+}
+
+\ejemplo{Ejemplo 2 - Listar productos con stock por encima de un umbral}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{stock_disponible}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{stock_disponible} \sqlClause{>} \sqlNumber{50}\\
+\sqlClause{ORDER BY} \sqlColumn{stock_disponible} \sqlClause{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve los productos con más de \sqlNumber{50} unidades en stock, ordenados de mayor a menor. Combinarlo con \sqlClause{ORDER BY} \sqlClause{DESC} permite identificar rápidamente cuáles productos tienen mayor inventario disponible.
+Este patrón es muy útil en reportes de bodega o logística, donde necesitas ver qué productos están sobre el nivel mínimo de operación.
+}
+
+\ejemplo{Ejemplo 3 - Usar > en un UPDATE para aplicar descuento selectivo}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Productos}\\
+\sqlKeyword{SET} \sqlColumn{precio_unitario} \sqlClause{=} \sqlColumn{precio_unitario} \sqlClause{*} \sqlNumber{0.9}\\
+\sqlKeyword{WHERE} \sqlColumn{precio_unitario} \sqlClause{>} \sqlNumber{500000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aplica un descuento del 10\% solo a los productos cuyo \sqlColumn{precio_unitario} supere \sqlNumber{500000}. El operador > asegura que solo los productos más caros sean afectados por el UPDATE.
+¡CUIDADO! Antes de ejecutar un UPDATE en producción, prueba siempre la condición con un SELECT usando el mismo WHERE para confirmar exactamente qué registros serán modificados.
+}
+
+\lineaDivisoriaComando

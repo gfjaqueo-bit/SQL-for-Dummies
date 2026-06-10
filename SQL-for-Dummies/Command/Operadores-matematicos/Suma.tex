@@ -1,0 +1,48 @@
+% COMANDO: + (Suma) | Categoría: Operadores Matemáticos
+
+\comandoSQL{(SUMA)}
+\categoriaSQL{Operadores Matemáticos}
+
+\descripcionTeorica{
+El operador de suma (+) realiza adición entre valores numéricos directamente en una consulta SQL. Puedes usarlo para sumar dos columnas entre sí o para agregar un valor constante a toda una columna.
+A diferencia de la función SUM(), que acumula valores de varias filas en un solo resultado, el operador + trabaja fila por fila: calcula la suma de forma independiente para cada registro que devuelve la consulta.
+En el trabajo diario lo vas a usar para calcular totales, proyectar precios con recargos, ajustar sueldos o construir cualquier valor derivado que necesites mostrar sin modificar la tabla original.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Sumar dos columnas para obtener el precio total por producto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario} \sqlClause{+} \sqlColumn{costo_envio} \sqlKeyword{AS} \sqlColumn{precio_final}\\
+\sqlKeyword{FROM} \sqlTable{Productos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se suman \sqlColumn{precio_unitario} y \sqlColumn{costo_envio} para obtener \sqlColumn{precio_final}, una columna calculada que solo existe en el resultado de la consulta. La tabla \sqlTable{Productos} no se modifica en ningún momento.
+¡OJO! Si cualquiera de los dos valores es NULL, el resultado de la suma también será NULL. Cuando trabajes con columnas que pueden tener nulos, usa NVL() para reemplazarlos antes de operar, por ejemplo: \sqlCodeText{NVL(costo_envio, 0)}.
+}
+
+\ejemplo{Ejemplo 2 - Sumar un valor fijo para proyectar sueldos ajustados}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{sueldo_base} \sqlClause{+} \sqlNumber{50000} \sqlKeyword{AS} \sqlColumn{sueldo_proyectado}\\
+\sqlKeyword{FROM} \sqlTable{Empleados};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se agrega un bono fijo de \sqlNumber{50000} al \sqlColumn{sueldo_base} de cada empleado para ver cómo quedarían los sueldos si se aprueba el ajuste. Como es solo una consulta, los datos de \sqlTable{Empleados} no cambian.
+Este patrón es muy útil para presentar escenarios de ajuste a la jefatura antes de ejecutar el UPDATE definitivo. Primero consultas, confirmas que tiene sentido, y recién después modificas.
+}
+
+\ejemplo{Ejemplo 3 - Usar la suma como condición en el WHERE}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario}, \sqlColumn{costo_envio}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio_unitario} \sqlClause{+} \sqlColumn{costo_envio} \sqlClause{>} \sqlNumber{80000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Filtra solo los productos cuyo precio total (unitario más envío) supere \sqlNumber{80000}. El motor evalúa la suma para cada fila y luego compara el resultado con la condición.
+¡IMPORTANTE! Cuando usas una expresión calculada en el WHERE, no puedes referenciar el alias que definiste en el SELECT. Debes repetir la expresión completa, exactamente como aparece.
+}
+
+\lineaDivisoriaComando

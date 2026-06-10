@@ -1,0 +1,56 @@
+% COMANDO: NEXT_DAY | Categoría: Funciones de Fecha
+
+\comandoSQL{NEXT\_DAY()}
+\categoriaSQL{Funciones de Fecha}
+
+\descripcionTeorica{
+La función NEXT\_DAY() devuelve la fecha del próximo día de la semana especificado, a partir de una fecha dada.
+Su sintaxis es \texttt{NEXT\_DAY(fecha, 'nombre\_dia')}: el segundo argumento es el nombre del día en el idioma configurado en el servidor Oracle (en español: 'LUNES', 'MARTES', etc.; en inglés: 'MONDAY', 'TUESDAY', etc.).
+Si la fecha base ya es el día indicado, NEXT\_DAY devuelve la fecha del mismo día de la semana siguiente, no la fecha actual.
+El resultado es siempre entre 1 y 7 días después de la fecha base.
+En el trabajo se usa para calcular plazos que vencen el próximo día hábil específico, programar reuniones semanales, calcular fechas de corte que caen siempre un día fijo de la semana o determinar la próxima fecha de entrega.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Calcular el próximo viernes desde la fecha de inscripción}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlColumn{fecha_inscripcion},\\
+\sqlFunction{NEXT_DAY}(\sqlColumn{fecha_inscripcion}, \sqlString{'VIERNES'})\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{entrega_documentos}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, del documento de referencia del curso, calcula el próximo viernes después de cada \sqlColumn{fecha_inscripcion}: la fecha tope para entregar documentos. Si un estudiante se inscribió un miércoles 12/06/2024, el próximo viernes es 14/06/2024. En una empresa esto se usa para calcular plazos de entrega que siempre caen en un día específico de la semana, como el próximo lunes para iniciar un proceso o el próximo viernes para cerrar una solicitud.
+¡OJO! El nombre del día debe escribirse en el idioma configurado en el parámetro NLS\_DATE\_LANGUAGE de Oracle. Si el servidor está en inglés, usa 'FRIDAY' en vez de 'VIERNES'. Verifica la configuración de tu instancia Oracle para usar el idioma correcto.
+}
+
+\ejemplo{Ejemplo 2 - Calcular el próximo lunes desde hoy}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{NEXT_DAY}(\sqlFunction{SYSDATE}, \sqlString{'LUNES'})\\
+\sqlKeyword{AS} \sqlColumn{proximo_lunes}\\
+\sqlKeyword{FROM} \sqlTable{dual};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo calcula la fecha del próximo lunes a partir de hoy. Si hoy es miércoles 11/06/2026, el próximo lunes es 15/06/2026. Si hoy ya es lunes, NEXT\_DAY devuelve el lunes de la semana siguiente, no el de hoy. En la práctica laboral esto se usa para programar automáticamente reuniones semanales, calcular el primer día hábil de la próxima semana o definir fechas de inicio de procesos que arrancan siempre un lunes.
+¡IMPORTANTE! NEXT\_DAY nunca devuelve la misma fecha base, aunque esa fecha sea el día indicado. Si la fecha base es un lunes y pides el próximo lunes, obtienes el lunes de la semana siguiente.
+}
+
+\ejemplo{Ejemplo 3 - Calcular el próximo martes para entregas de cursos del semestre 1}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_curso},\\
+\sqlFunction{NEXT_DAY}(\sqlFunction{SYSDATE}, \sqlString{'MARTES'})\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{proxima_entrega}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlColumn{semestre} \sqlClause{=} \sqlNumber{1};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo genera para todos los cursos del semestre \sqlNumber{1} la fecha del próximo martes como fecha tentativa de entrega. Todos los registros tendrán la misma fecha (el próximo martes desde hoy), lo que refleja que es una fecha de corte global. En una empresa esto se aplica para calcular el próximo día de atención a clientes, la próxima fecha de revisión de inventario o la próxima sesión de capacitación semanal.
+¡OJO! También puedes pasar el número del día en vez del nombre: en Oracle, el número 1 = domingo, 2 = lunes, ..., 7 = sábado (según el parámetro NLS). Usar el nombre es más legible y menos propenso a errores por configuración regional.
+}
+
+\lineaDivisoriaComando

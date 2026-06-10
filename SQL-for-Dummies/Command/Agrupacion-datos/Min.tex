@@ -1,0 +1,47 @@
+% COMANDO: MIN | Categoría: Agrupación de Datos
+
+\comandoSQL{MIN}
+\categoriaSQL{Agrupación de Datos}
+
+\descripcionTeorica{
+MIN es una función de agregación que devuelve el valor mínimo de una columna dentro de un grupo. Funciona con columnas numéricas, de fecha y también con columnas de texto, donde devuelve el primer valor en orden alfabético ascendente.
+Al igual que las demás funciones de agregación, MIN ignora los valores NULL al buscar el mínimo. Si todos los registros de un grupo tienen NULL en la columna evaluada, MIN devuelve NULL para ese grupo.
+Combinada con GROUP BY permite encontrar el mínimo de cada subconjunto de datos: la nota más baja por carrera, el producto más barato por categoría o el empleado con la fecha de ingreso más antigua por departamento.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Encontrar el menor sueldo base en la empresa}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{MIN}(\sqlColumn{sueldo\_base}) \sqlKeyword{AS} \sqlColumn{sueldo\_minimo}\\
+\sqlKeyword{FROM} \sqlTable{Empleados};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve el valor más bajo de \sqlColumn{sueldo\_base} de toda la tabla \sqlTable{Empleados} en un único resultado. Sin GROUP BY, MIN busca el mínimo sobre todos los registros sin distinción de cargo ni departamento. Esta consulta es útil para verificar que ningún sueldo esté por debajo del mínimo legal permitido en la empresa.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar la fecha de matrícula más antigua por carrera}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{carrera}, \sqlFunction{MIN}(\sqlColumn{fecha\_matricula}) \sqlKeyword{AS} \sqlColumn{primera\_matricula}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{GROUP BY} \sqlColumn{carrera};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Agrupa a los estudiantes por \sqlColumn{carrera} y devuelve la fecha de matrícula más antigua de cada una, es decir, cuándo se matriculó el primer alumno en cada programa. MIN funciona perfectamente con fechas: la fecha más pequeña es la más antigua en el tiempo. Este tipo de consulta permite rastrear desde cuándo existe actividad en cada carrera.
+}
+
+\ejemplo{Ejemplo 3 - Primer apellido en orden alfabético por departamento}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlFunction{MIN}(\sqlColumn{apellido\_empleado}) \sqlKeyword{AS} \sqlColumn{primer\_apellido}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Cuando se aplica sobre una columna de texto, MIN devuelve el valor que aparecería primero en un ordenamiento alfabético ascendente. En este caso entrega el \sqlColumn{apellido\_empleado} que va primero en el abecedario para cada \sqlColumn{departamento}. Es equivalente a ordenar el listado de A a Z y quedarse con el primer apellido de cada área.
+¡OJO! MIN sobre texto es sensible a mayúsculas y minúsculas según la configuración de la base de datos. En la mayoría de los sistemas las mayúsculas tienen un valor menor que las minúsculas en el orden de caracteres, lo que puede producir resultados inesperados si los datos no tienen una capitalización consistente.
+}
+
+\lineaDivisoriaComando

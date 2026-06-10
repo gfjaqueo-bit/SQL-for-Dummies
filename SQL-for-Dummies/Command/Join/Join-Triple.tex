@@ -1,0 +1,57 @@
+% COMANDO: JOIN Triple | Categoría: JOINs
+
+\comandoSQL{JOIN TRIPLE}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+Un JOIN Triple encadena tres JOIN consecutivos para unir cuatro tablas en un solo resultado. Es la extensión natural del JOIN Doble: cada JOIN agrega una nueva tabla al resultado acumulado del anterior. La cadena puede ser lineal (A une B, B une C, C une D) o ramificada desde una tabla central que contiene múltiples claves foráneas.
+Este tipo de consulta es muy común en modelos de base de datos reales donde los datos están distribuidos en múltiples tablas normalizadas. Por ejemplo, para obtener el nombre del cliente, el nombre del producto y el nombre del empleado de una venta, es necesario unir al menos cuatro tablas: la de ventas, clientes, productos y empleados.
+Cada JOIN adicional puede ser INNER, LEFT u otro tipo según lo que se requiera mostrar en el resultado.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Clientes, productos comprados y cantidad, uniendo cuatro tablas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlColumn{prod.nombre\_producto}, \sqlColumn{pp.cantidad}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{cli}\\
+\sqlKeyword{JOIN} \sqlTable{Pedidos} \sqlColumn{ped} \sqlKeyword{ON} (\sqlColumn{cli.id\_cliente} \sqlClause{=} \sqlColumn{ped.id\_cliente})\\
+\sqlKeyword{JOIN} \sqlTable{Pedidos\_Productos} \sqlColumn{pp} \sqlKeyword{ON} (\sqlColumn{ped.id\_pedido} \sqlClause{=} \sqlColumn{pp.id\_pedido})\\
+\sqlKeyword{JOIN} \sqlTable{Productos} \sqlColumn{prod} \sqlKeyword{ON} (\sqlColumn{pp.id\_producto} \sqlClause{=} \sqlColumn{prod.id\_producto});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La tabla \sqlTable{Pedidos\_Productos} actúa como tabla intermedia (tabla de unión) entre \sqlTable{Pedidos} y \sqlTable{Productos}. La cadena de JOIN navega: cliente \sqlClause{→} pedido \sqlClause{→} detalle del pedido \sqlClause{→} producto. Cada fila del resultado representa un producto específico dentro de un pedido de un cliente.
+}
+
+\ejemplo{Ejemplo 2 - Empleados con departamento, cargo y ciudad de la sucursal}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{d.nombre\_departamento}, \sqlColumn{car.nombre\_cargo}, \sqlColumn{s.ciudad}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{JOIN} \sqlTable{Departamentos} \sqlColumn{d} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{d.id\_departamento})\\
+\sqlKeyword{JOIN} \sqlTable{Cargos} \sqlColumn{car} \sqlKeyword{ON} (\sqlColumn{e.id\_cargo} \sqlClause{=} \sqlColumn{car.id\_cargo})\\
+\sqlKeyword{JOIN} \sqlTable{Sucursales} \sqlColumn{s} \sqlKeyword{ON} (\sqlColumn{d.id\_sucursal} \sqlClause{=} \sqlColumn{s.id\_sucursal})\\
+\sqlKeyword{ORDER BY} \sqlColumn{d.nombre\_departamento};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí hay dos ramificaciones: \sqlTable{Empleados} se une con \sqlTable{Departamentos} y con \sqlTable{Cargos} directamente (empleado tiene FK a ambas tablas), y luego \sqlTable{Departamentos} se une con \sqlTable{Sucursales}. El resultado muestra el perfil completo del empleado en una sola fila. ORDER BY ordena por departamento para facilitar la lectura del reporte.
+}
+
+\ejemplo{Ejemplo 3 - Estudiantes con carrera, docente y asignatura}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{est.nombre} \sqlKeyword{AS} \sqlColumn{estudiante}, \sqlColumn{car.nombre\_carrera},\\
+\sqlColumn{doc.nombre} \sqlKeyword{AS} \sqlColumn{docente}, \sqlColumn{asig.nombre\_asignatura}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlColumn{est}\\
+\sqlKeyword{JOIN} \sqlTable{Carreras} \sqlColumn{car} \sqlKeyword{ON} (\sqlColumn{est.carrera\_id} \sqlClause{=} \sqlColumn{car.id\_carrera})\\
+\sqlKeyword{JOIN} \sqlTable{Inscripciones} \sqlColumn{ins} \sqlKeyword{ON} (\sqlColumn{est.id\_estudiante} \sqlClause{=} \sqlColumn{ins.id\_estudiante})\\
+\sqlKeyword{JOIN} \sqlTable{Asignaturas} \sqlColumn{asig} \sqlKeyword{ON} (\sqlColumn{ins.id\_asignatura} \sqlClause{=} \sqlColumn{asig.id\_asignatura})\\
+\sqlKeyword{JOIN} \sqlTable{Docentes} \sqlColumn{doc} \sqlKeyword{ON} (\sqlColumn{asig.id\_docente} \sqlClause{=} \sqlColumn{doc.id\_docente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo usa cuatro JOIN (JOIN Cuádruple) para navegar desde el estudiante hasta el docente que imparte cada asignatura en la que está inscrito. La tabla \sqlTable{Inscripciones} conecta estudiantes con asignaturas, y cada asignatura tiene un docente. El resultado muestra una fila por cada combinación de estudiante-asignatura-docente, reflejando fielmente la estructura académica del sistema.
+¡OJO! Al encadenar muchos JOIN, si el resultado tiene más filas de las esperadas, revisa si alguna tabla tiene relaciones uno a muchos que estén multiplicando los registros. Un estudiante con 5 asignaturas generará 5 filas, una por cada asignatura.
+}
+
+\lineaDivisoriaComando

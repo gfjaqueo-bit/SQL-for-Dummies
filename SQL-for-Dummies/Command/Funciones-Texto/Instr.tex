@@ -1,0 +1,52 @@
+% COMANDO: INSTR | Categoría: Funciones de Texto
+
+\comandoSQL{INSTR()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función INSTR() busca un texto dentro de una cadena y devuelve la posición numérica donde se encuentra por primera vez (o en la ocurrencia especificada).
+Su sintaxis completa es \texttt{INSTR(cadena, texto\_buscado, posicion\_inicio, ocurrencia)}, aunque los dos últimos parámetros son opcionales y por defecto valen 1.
+Si el texto buscado no se encuentra, INSTR devuelve 0, lo que permite usarlo en el WHERE para verificar si una cadena contiene o no un fragmento determinado.
+En Oracle es la función estándar para este propósito; en SQL Server el equivalente es CHARINDEX(), y en MySQL también existe INSTR() pero con parámetros en distinto orden.
+En el trabajo se usa para verificar si un campo contiene cierto texto, encontrar la posición de un separador antes de extraer con SUBSTR, o detectar patrones en cadenas de formato fijo.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Encontrar la posición de la primera 'a' en el nombre}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{INSTR}(\sqlColumn{nombre_estudiante}, \sqlString{'a'}) \sqlKeyword{AS} \sqlColumn{posicion_a}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo busca la primera aparición de la letra \sqlString{'a'} en cada \sqlColumn{nombre_estudiante}: "Armando" devuelve 1 (la 'a' es el primer carácter), "Sofía" devuelve 5, "Pedro" devuelve 0 (no tiene 'a'). Cuando el resultado es 0, el texto buscado no está en la cadena. En una empresa esto puede usarse para verificar si un código de producto contiene cierto carácter indicador.
+¡OJO! INSTR distingue mayúsculas y minúsculas por defecto: buscar \sqlString{'a'} no encontrará una 'A'. Si necesitas búsqueda insensible al caso, normaliza primero con LOWER o UPPER: \texttt{INSTR(LOWER(\sqlColumn{nombre\_estudiante}), 'a')}.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar estudiantes cuya carrera contiene una palabra}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{INSTR}(\sqlColumn{carrera_estudiante}, \sqlString{'Inform'}) \sqlClause{>} \sqlNumber{0};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Como INSTR devuelve 0 cuando no encuentra el texto, comparar su resultado con \sqlString{> 0} equivale a preguntar "¿contiene este texto?". Aquí encontramos todos los estudiantes cuya \sqlColumn{carrera_estudiante} contiene la palabra "Inform", lo que incluiría "Informática", "Informática Empresarial" o "Ingeniería Informática". Es una alternativa funcional a LIKE cuando necesitas además saber la posición exacta.
+¡IMPORTANTE! La diferencia entre INSTR y LIKE es que INSTR te da la posición exacta del texto encontrado, mientras que LIKE solo dice si coincide o no. Si solo necesitas verificar existencia, LIKE es más legible; si necesitas la posición para extraer con SUBSTR, usa INSTR.
+}
+
+\ejemplo{Ejemplo 3 - Encontrar la segunda ocurrencia de un carácter}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_curso},\\
+\sqlFunction{INSTR}(\sqlColumn{nombre_curso}, \sqlString{'a'}, \sqlNumber{1}, \sqlNumber{2}) \sqlKeyword{AS} \sqlColumn{pos_segunda_a}\\
+\sqlKeyword{FROM} \sqlTable{Cursos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El cuarto parámetro de INSTR especifica qué ocurrencia buscar: aquí buscamos la segunda aparición de \sqlString{'a'} en \sqlColumn{nombre_curso}, empezando desde la posición \sqlNumber{1}. Si el nombre es "Base de Datos", la primera 'a' está en posición 2 y la segunda en posición 9. Si no hay segunda ocurrencia, devuelve 0. En la práctica esto se usa para parsear cadenas con múltiples separadores del mismo tipo.
+¡OJO! Combinando INSTR con SUBSTR puedes extraer fragmentos entre separadores: \texttt{SUBSTR(cadena, 1, INSTR(cadena,\sqlString{'-'})-1)} extrae todo lo que está antes del primer guion. Este patrón es muy común para parsear códigos compuestos.
+}
+
+\lineaDivisoriaComando

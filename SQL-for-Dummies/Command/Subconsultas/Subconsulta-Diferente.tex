@@ -1,0 +1,65 @@
+% COMANDO: Subconsulta con <> | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON <>}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+Una subconsulta con el operador distinto de (\textless\textgreater) retorna todas las filas de la consulta externa cuyo valor en la columna comparada sea DIFERENTE al resultado único que entrega la subconsulta interna. Al igual que con el operador =, la subconsulta debe devolver exactamente un valor (una fila, una columna). Si retorna más de una fila, el motor genera un error.
+Se usa cuando necesitas excluir un registro específico calculado dinámicamente: todos los empleados que no están en el mismo departamento que uno en particular, todos los productos cuyo precio es distinto al promedio, o todos los pedidos que no son del último mes.
+El operador \textless\textgreater es equivalente al operador != en SQL. Ambas formas son válidas aunque \textless\textgreater es el estándar ANSI.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Listar los productos cuyo precio es distinto al precio promedio}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto}, \sqlColumn{precio}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio} \sqlClause{<>} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{precio})\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{precio};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta calcula el precio promedio de todos los productos. La consulta externa devuelve todos los productos cuyo precio no es exactamente ese promedio. En la práctica esto incluirá a casi todos los productos porque el promedio raramente coincide exactamente con el precio de un artículo específico. ORDER BY ordena de menor a mayor para ver los más baratos y los más caros juntos.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar empleados que no pertenecen al departamento más grande}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{id\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_departamento} \sqlClause{<>} (\\
+\sqlKeyword{SELECT} \sqlColumn{id\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{id\_departamento}\\
+\sqlKeyword{ORDER BY} \sqlFunction{COUNT}(*) \sqlKeyword{DESC}\\
+\sqlKeyword{FETCH FIRST} \sqlNumber{1} \sqlKeyword{ROWS ONLY}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta identifica cuál es el departamento con más empleados usando GROUP BY, COUNT y FETCH FIRST para asegurar que se retorna solo un valor. La consulta externa devuelve todos los empleados que NO pertenecen a ese departamento. Es un ejemplo de cómo \textless\textgreater permite excluir dinámicamente un grupo calculado sin necesidad de saber su ID de antemano.
+}
+
+\ejemplo{Ejemplo 3 - Mostrar los estudiantes de una carrera distinta a la carrera con más inscritos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{carrera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{carrera} \sqlClause{<>} (\\
+\sqlKeyword{SELECT} \sqlColumn{carrera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{GROUP BY} \sqlColumn{carrera}\\
+\sqlKeyword{ORDER BY} \sqlFunction{COUNT}(*) \sqlKeyword{DESC}\\
+\sqlKeyword{FETCH FIRST} \sqlNumber{1} \sqlKeyword{ROWS ONLY}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{carrera};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta detecta cuál es la carrera con más estudiantes inscritos. La consulta externa devuelve todos los estudiantes que estudian cualquier otra carrera distinta. El ORDER BY en la consulta externa agrupa el resultado por carrera para facilitar la lectura. Este patrón es útil para análisis de distribución donde interesa ver todo excepto el grupo dominante.
+¡OJO! Si la subconsulta puede retornar más de un valor (por ejemplo, si hay empate en el máximo y se elimina FETCH FIRST), el operador \textless\textgreater fallará con un error. En esos casos usa \sqlKeyword{NOT IN} en lugar de \textless\textgreater.
+}
+
+\lineaDivisoriaComando

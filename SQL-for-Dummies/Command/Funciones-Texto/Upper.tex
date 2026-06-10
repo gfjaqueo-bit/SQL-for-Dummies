@@ -1,0 +1,51 @@
+% COMANDO: UPPER | Categoría: Funciones de Texto
+
+\comandoSQL{UPPER()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función UPPER() convierte todos los caracteres de una cadena de texto a mayúsculas.
+Es especialmente útil para estandarizar datos antes de comparar o filtrar, ya que si los registros están almacenados de forma inconsistente —algunos en mayúscula, otros en minúscula— UPPER permite ignorar esas diferencias.
+Puedes usarla tanto en el SELECT para mostrar el texto convertido como en el WHERE para hacer comparaciones sin distinción de mayúsculas.
+No modifica los datos almacenados en la tabla: el cambio es solo visible en el resultado de la consulta.
+En el trabajo se usa para normalizar nombres de personas, ciudades, productos o cualquier columna de texto antes de comparar o generar reportes.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar nombres de estudiantes en mayúsculas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{UPPER}(\sqlColumn{nombre_estudiante}) \sqlKeyword{AS} \sqlColumn{nombre_mayusculas}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo convierte todos los valores de \sqlColumn{nombre_estudiante} a mayúsculas al momento de mostrarlos. Si en la tabla hay "María", "SOFIA" o "juan", todos aparecerán como "MARÍA", "SOFIA" y "JUAN" en el resultado. El dato original en la tabla no cambia.
+¡OJO! Si quieres guardar el cambio de forma permanente, combínalo con UPDATE: \texttt{UPDATE Estudiantes SET nombre\_estudiante = UPPER(nombre\_estudiante)}.
+}
+
+\ejemplo{Ejemplo 2 - Buscar estudiantes cuyo nombre empieza con una letra, ignorando mayúsculas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{UPPER}(\sqlColumn{nombre_estudiante}) \sqlClause{LIKE} \sqlString{'A\%'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí UPPER se aplica en el WHERE para buscar nombres que empiecen con "A" sin importar cómo están almacenados: encontrará "Ana", "ana" y "ANA" por igual. En una empresa esto evita perder registros por diferencias de capitalización al buscar clientes o productos.
+¡IMPORTANTE! Al aplicar UPPER() en el WHERE, el motor no puede usar índices sobre esa columna de forma eficiente. En tablas muy grandes considera crear un índice funcional sobre UPPER(\sqlColumn{nombre\_estudiante}).
+}
+
+\ejemplo{Ejemplo 3 - Comparar dos columnas normalizadas en mayúsculas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{UPPER}(\sqlColumn{carrera_estudiante}) \sqlClause{=} \sqlString{'INFORMATICA'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo busca todos los estudiantes de la carrera "Informática" sin importar cómo fue escrita al ingresar el dato: "informatica", "Informática", "INFORMATICA" o "Informática" con tilde todas coincidirán al normalizarse. En la práctica laboral esto es fundamental cuando distintos operadores han ingresado datos con criterios diferentes de capitalización.
+¡OJO! Si el valor que compares también puede tener variaciones, aplica UPPER a ambos lados: \texttt{UPPER(\sqlColumn{carrera\_estudiante}) = UPPER(\sqlString{'Informatica'})}.
+}
+
+\lineaDivisoriaComando

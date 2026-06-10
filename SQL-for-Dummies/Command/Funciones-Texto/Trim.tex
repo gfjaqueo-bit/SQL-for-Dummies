@@ -1,0 +1,51 @@
+% COMANDO: TRIM | Categoría: Funciones de Texto
+
+\comandoSQL{TRIM()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función TRIM() elimina los espacios en blanco del inicio y del final de una cadena de texto; si se especifica un carácter, elimina ese carácter en lugar de espacios.
+Su sintaxis básica es \texttt{TRIM(cadena)}, y su forma extendida es \texttt{TRIM(caracter FROM cadena)} para especificar qué carácter eliminar.
+TRIM solo elimina caracteres en los extremos, no dentro de la cadena; para eliminar espacios internos debes usar REPLACE.
+Es especialmente útil para limpiar datos ingresados por formularios o cargados desde archivos donde los usuarios suelen dejar espacios accidentales al inicio o al final.
+En el trabajo es una de las funciones de limpieza de datos más usadas, ya que los espacios invisibles al inicio o final son una fuente frecuente de errores en comparaciones y búsquedas.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Eliminar espacios del inicio y final del nombre}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{TRIM}(\sqlColumn{nombre_estudiante}) \sqlKeyword{AS} \sqlColumn{nombre_limpio}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina los espacios en blanco que pudieran existir antes y después del valor de \sqlColumn{nombre_estudiante}. Si en la tabla hay "  Ana  " (con espacios al inicio y al final), el resultado es "Ana". Los espacios internos, como en "Juan  Pérez" (doble espacio entre palabras), no se eliminan con TRIM.
+¡OJO! TRIM no modifica los datos almacenados. Para limpiar la tabla de forma permanente: \texttt{UPDATE Estudiantes SET nombre\_estudiante = TRIM(nombre\_estudiante)}.
+}
+
+\ejemplo{Ejemplo 2 - Eliminar un carácter específico del inicio de los nombres}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{TRIM}(\sqlString{'B'} \sqlKeyword{FROM} \sqlColumn{nombre_estudiante})\\
+\sqlKeyword{AS} \sqlColumn{nombre_sin_b}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Con la sintaxis extendida \texttt{TRIM(carácter FROM columna)}, eliminamos la letra \sqlString{'B'} de los extremos de cada nombre: "Benjamín" quedaría como "enjamín". Esto replica el ejemplo del documento de referencia del curso. En la práctica esta forma se usa para eliminar caracteres de relleno, ceros a la izquierda en códigos o marcadores al inicio de texto importado.
+¡IMPORTANTE! TRIM con carácter específico también elimina ese carácter del final de la cadena si está presente. "BJUANB" quedaría como "JUAN" al aplicar \texttt{TRIM(\sqlString{'B'} FROM columna)}.
+}
+
+\ejemplo{Ejemplo 3 - Eliminar un carácter numérico de los extremos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{TRIM}(\sqlNumber{1} \sqlKeyword{FROM} \sqlColumn{edad_estudiante})\\
+\sqlKeyword{AS} \sqlColumn{edad_sin_unos}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, directamente del documento de referencia, elimina el dígito 1 de los extremos de \sqlColumn{edad_estudiante}: si la edad es 15, el resultado es 5; si es 21, queda 2. Es un ejemplo didáctico que muestra que TRIM puede operar sobre caracteres numéricos al trabajar en modo texto. En la práctica esto no se aplica a edades, pero sí a códigos o identificadores donde ciertos prefijos numéricos deben eliminarse.
+¡OJO! Para eliminar caracteres solo del inicio usa LTRIM, y solo del final usa RTRIM. TRIM elimina de ambos extremos simultáneamente.
+}
+
+\lineaDivisoriaComando

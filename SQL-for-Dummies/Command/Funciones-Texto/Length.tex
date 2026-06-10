@@ -1,0 +1,54 @@
+% COMANDO: LENGTH | Categoría: Funciones de Texto
+
+\comandoSQL{LENGTH()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función LENGTH() devuelve el número de caracteres que contiene una cadena de texto, contando espacios y caracteres especiales incluidos.
+Es útil para validar datos ingresados, detectar registros con valores demasiado cortos o demasiado largos, o para cálculos que dependen del tamaño del texto.
+En Oracle y MySQL se llama LENGTH(); en SQL Server el equivalente es LEN(), que no cuenta espacios al final del texto.
+LENGTH devuelve NULL si la cadena que recibe es NULL, por lo que es conveniente combinarlo con IS NOT NULL cuando se trabaja con columnas opcionales.
+En el trabajo se usa para verificar que un campo cumpla una longitud mínima o máxima, detectar datos incompletos o formatear texto en reportes.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar el largo del nombre de cada estudiante}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{LENGTH}(\sqlColumn{nombre_estudiante}) \sqlKeyword{AS} \sqlColumn{largo_nombre}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrega una columna \sqlColumn{largo_nombre} que indica cuántos caracteres tiene cada \sqlColumn{nombre_estudiante}. "Ana" devolverá 3, "Juan Pérez" devolverá 10 (incluyendo el espacio). Esto es útil para detectar nombres demasiado cortos que podrían ser errores de ingreso de datos.
+¡OJO! LENGTH cuenta los espacios. "Ana " (con espacio al final) devuelve 4 en LENGTH(), no 3. Si quieres medir el largo sin espacios extremos, combínalo con TRIM: \texttt{LENGTH(TRIM(\sqlColumn{nombre\_estudiante}))}.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar estudiantes con nombre más largo que un umbral}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{LENGTH}(\sqlColumn{nombre_estudiante}) \sqlClause{>} \sqlNumber{10};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí usamos LENGTH en el WHERE para filtrar solo los estudiantes cuyo nombre tiene más de \sqlNumber{10} caracteres. Esto puede usarse para detectar registros sospechosos (nombres demasiado largos que podrían ser errores), validar campos antes de exportar datos o segmentar registros por longitud. En una empresa se aplica para verificar que ciertos códigos o identificadores tengan el largo correcto.
+¡IMPORTANTE! LENGTH también funciona con columnas numéricas al convertirlas implícitamente a texto en algunos motores. En Oracle, aplica primero TO\_CHAR si necesitas medir la longitud de la representación textual de un número.
+}
+
+\ejemplo{Ejemplo 3 - Comparar el largo del nombre del curso con un valor fijo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_curso},\\
+\sqlFunction{LENGTH}(\sqlColumn{nombre_curso}) \sqlKeyword{AS} \sqlColumn{caracteres}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlFunction{LENGTH}(\sqlColumn{nombre_curso}) \sqlClause{BETWEEN} \sqlNumber{5} \sqlClause{AND} \sqlNumber{20}\\
+\sqlKeyword{ORDER BY} \sqlFunction{LENGTH}(\sqlColumn{nombre_curso}) \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo combina LENGTH con BETWEEN y ORDER BY: muestra solo los cursos cuyo nombre tiene entre \sqlNumber{5} y \sqlNumber{20} caracteres, ordenados de mayor a menor largo. En la práctica laboral esto sirve para auditar nombres de productos o categorías que deben cumplir un estándar de longitud definido por el negocio.
+¡OJO! Puedes usar LENGTH en el ORDER BY para ordenar registros por el largo de sus valores de texto, no por su orden alfabético. Es una técnica útil para reportes donde primero se quieren mostrar las descripciones más largas o más cortas.
+}
+
+\lineaDivisoriaComando

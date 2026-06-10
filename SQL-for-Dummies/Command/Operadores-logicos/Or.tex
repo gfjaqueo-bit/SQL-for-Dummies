@@ -1,0 +1,53 @@
+% COMANDO: OR | Categoría: Operadores Lógicos
+
+\comandoSQL{OR}
+\categoriaSQL{Operadores Lógicos}
+
+\descripcionTeorica{
+El operador OR combina dos o más condiciones en un WHERE y devuelve verdadero cuando al menos una de ellas se cumple. A diferencia de AND, no exige que todas las condiciones sean verdaderas: basta con que una sola lo sea.
+Se usa cuando necesitas recuperar registros que correspondan a cualquiera de varios criterios posibles: empleados de un departamento u otro, productos de una categoría o de otra, registros que cumplan una condición o una alternativa.
+Una advertencia importante: OR amplía el resultado de la consulta, mientras AND lo reduce. Si combinas ambos en la misma consulta, usa paréntesis para controlar el orden de evaluación y evitar resultados inesperados.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Filtrar empleados de dos departamentos distintos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Ventas'}\\
+\sqlKeyword{OR} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Sistemas'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve todos los empleados que pertenecen al departamento \sqlString{'Ventas'} o al departamento \sqlString{'Sistemas'}. Un empleado de Ventas aparece, uno de Sistemas también, y uno de Administración no.
+¡OJO! Cuando necesitas filtrar por muchos valores posibles del mismo campo, el operador IN es una alternativa más limpia que encadenar varios OR sobre la misma columna.
+}
+
+\ejemplo{Ejemplo 2 - Combinar condiciones sobre distintas columnas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario}, \sqlColumn{stock_disponible}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio_unitario} \sqlClause{>} \sqlNumber{500000}\\
+\sqlKeyword{OR} \sqlColumn{stock_disponible} \sqlClause{<} \sqlNumber{10};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Muestra los productos que tienen precio superior a \sqlNumber{500000} o que tienen menos de \sqlNumber{10} unidades en stock. Un producto caro con mucho stock aparece, y también uno barato con poco stock. Solo quedan fuera los que no cumplen ninguna de las dos condiciones.
+Este patrón es útil para alertas de gestión: productos caros que requieren atención comercial o productos con stock crítico que requieren reabastecimiento.
+}
+
+\ejemplo{Ejemplo 3 - Usar OR y AND juntos con paréntesis para controlar el orden}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{departamento}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} (\sqlColumn{departamento} \sqlClause{=} \sqlString{'Ventas'} \sqlKeyword{OR} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Sistemas'})\\
+\sqlKeyword{AND} \sqlColumn{sueldo_base} \sqlClause{>} \sqlNumber{700000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Filtra empleados de Ventas o Sistemas que además tengan sueldo superior a \sqlNumber{700000}. Los paréntesis son fundamentales acá: le indican al motor que evalúe primero el OR y luego aplique el AND sobre el resultado combinado.
+¡IMPORTANTE! Sin los paréntesis, SQL evaluaría esto como: \sqlCodeText{departamento = 'Ventas' OR (departamento = 'Sistemas' AND sueldo > 700000)}, que devuelve resultados completamente distintos. Usa paréntesis siempre que combines OR y AND en la misma consulta.
+}
+
+\lineaDivisoriaComando

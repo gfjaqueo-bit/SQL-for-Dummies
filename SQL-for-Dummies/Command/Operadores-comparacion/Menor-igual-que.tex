@@ -1,0 +1,51 @@
+% COMANDO: <= (Menor o igual que) | Categoría: Operadores de Comparación
+
+\comandoSQL{(MENOR O IGUAL QUE)}
+\categoriaSQL{Operadores de Comparación}
+
+\descripcionTeorica{
+El operador menor o igual que (<=) compara dos valores y devuelve verdadero si el valor de la izquierda es menor que el de la derecha, o si ambos son iguales. A diferencia del operador <, este sí incluye el valor límite en los resultados.
+Es el complemento directo de >=: mientras >= define un piso (mínimo incluido), <= define un techo (máximo incluido).
+Se usa mucho para establecer límites superiores en filtros: edad máxima para un beneficio, precio tope de un presupuesto, antigüedad máxima en cierto rango de análisis o cualquier situación donde el valor límite también deba estar incluido.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Filtrar productos dentro de un presupuesto máximo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio_unitario} \sqlClause{<=} \sqlNumber{50000}\\
+\sqlClause{ORDER BY} \sqlColumn{precio_unitario} \sqlClause{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve todos los productos con \sqlColumn{precio_unitario} igual o inferior a \sqlNumber{50000}, ordenados de mayor a menor precio dentro de ese rango. Los productos con precio exactamente igual a \sqlNumber{50000} sí aparecen porque <= incluye el límite.
+En un sistema de cotizaciones o e-commerce, este tipo de filtro representa la clásica búsqueda de productos ``hasta cierto precio''.
+}
+
+\ejemplo{Ejemplo 2 - Identificar empleados con antigüedad dentro de un rango inicial}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{antiguedad_anios}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{antiguedad_anios} \sqlClause{<=} \sqlNumber{3};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Muestra los empleados con \sqlNumber{3} años o menos de antigüedad, lo que incluye exactamente a los que tienen \sqlNumber{3} años. En RRHH esto sirve para identificar a los trabajadores más nuevos que aún están en período de adaptación o tienen beneficios diferenciados.
+¡OJO! La diferencia entre < y <= puede significar incluir o excluir un grupo de personas. En aplicaciones de RRHH o legales, ese detalle puede ser crítico.
+}
+
+\ejemplo{Ejemplo 3 - Combinar <= con otro operador para definir un rango completo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{sueldo_base} \sqlClause{>=} \sqlNumber{500000} \sqlKeyword{AND} \sqlColumn{sueldo_base} \sqlClause{<=} \sqlNumber{900000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Filtra los empleados con \sqlColumn{sueldo_base} entre \sqlNumber{500000} y \sqlNumber{900000}, incluyendo ambos extremos. Este patrón con >= y <= combinados define un rango bilateral cerrado, equivalente a escribir \sqlCodeText{BETWEEN 500000 AND 900000}.
+Usar >= y <= explícitamente hace que la condición sea más fácil de ajustar de forma independiente para cada extremo del rango.
+}
+
+\lineaDivisoriaComando

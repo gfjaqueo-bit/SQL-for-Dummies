@@ -1,0 +1,62 @@
+% COMANDO: SAVEPOINT | Categoría: Control de Transacciones
+
+\comandoSQL{SAVEPOINT}
+\categoriaSQL{Control de Transacciones}
+
+\descripcionTeorica{
+SAVEPOINT define un punto de restauración nombrado dentro de una transacción activa. Con ROLLBACK TO SAVEPOINT puedes deshacer solo los cambios realizados después de ese punto, sin afectar todo lo que se ejecutó antes, lo que otorga un control mucho más granular que el ROLLBACK completo.
+Esto es especialmente útil en transacciones largas con múltiples operaciones: si una de las operaciones intermedias falla, puedes retroceder solo hasta el punto marcado y continuar la transacción desde ahí, sin tener que rehacer todo desde el principio.
+Para eliminar un punto de restauración sin hacer ROLLBACK puedes usar RELEASE SAVEPOINT, lo que libera ese marcador de la memoria de la transacción. Al ejecutar COMMIT, todos los SAVEPOINTs activos se eliminan automáticamente.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Revertir parcialmente una transacción con SAVEPOINT}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT INTO} \sqlTable{Estudiantes} (\sqlColumn{id\_estudiante}, \sqlColumn{nombre\_estudiante}, \sqlColumn{carrera})\\
+\sqlKeyword{VALUES} (\sqlNumber{601}, \sqlString{'Carla Díaz'}, \sqlString{'Ingeniería'});\\
+\\
+\sqlKeyword{SAVEPOINT} \sqlColumn{punto\_carla};\\
+\\
+\sqlKeyword{UPDATE} \sqlTable{Estudiantes}\\
+\sqlKeyword{SET} \sqlColumn{carrera} \sqlClause{=} \sqlString{'Derecho'}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_estudiante} \sqlClause{=} \sqlNumber{601};\\
+\\
+\sqlKeyword{ROLLBACK TO SAVEPOINT} \sqlColumn{punto\_carla};\\
+\\
+\sqlKeyword{COMMIT};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Primero se inserta a Carla Díaz con carrera \sqlString{'Ingeniería'} y se marca un SAVEPOINT. Luego se actualiza su carrera a \sqlString{'Derecho'} por error. Al ejecutar ROLLBACK TO SAVEPOINT \sqlColumn{punto\_carla}, solo se deshace el UPDATE y el INSERT original se mantiene intacto. El COMMIT final confirma la inserción con la carrera correcta.
+¡OJO! ROLLBACK TO SAVEPOINT no termina la transacción: solo retrocede hasta el punto indicado y te permite seguir operando desde ahí. Para cerrar la transacción definitivamente debes ejecutar un COMMIT o un ROLLBACK completo.
+}
+
+\ejemplo{Ejemplo 2 - Usar múltiples SAVEPOINTs para control por etapas}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT INTO} \sqlTable{Empleados} (\sqlColumn{id\_empleado}, \sqlColumn{nombre\_empleado}, \sqlColumn{departamento})\\
+\sqlKeyword{VALUES} (\sqlNumber{201}, \sqlString{'Marco Silva'}, \sqlString{'Logística'});\\
+\\
+\sqlKeyword{SAVEPOINT} \sqlColumn{sp\_insercion};\\
+\\
+\sqlKeyword{UPDATE} \sqlTable{Empleados}\\
+\sqlKeyword{SET} \sqlColumn{sueldo\_base} \sqlClause{=} \sqlNumber{750000}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_empleado} \sqlClause{=} \sqlNumber{201};\\
+\\
+\sqlKeyword{SAVEPOINT} \sqlColumn{sp\_sueldo};\\
+\\
+\sqlKeyword{UPDATE} \sqlTable{Empleados}\\
+\sqlKeyword{SET} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Ventas'}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_empleado} \sqlClause{=} \sqlNumber{201};\\
+\\
+\sqlKeyword{ROLLBACK TO SAVEPOINT} \sqlColumn{sp\_sueldo};\\
+\\
+\sqlKeyword{COMMIT};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Esta transacción tiene dos SAVEPOINTs: \sqlColumn{sp\_insercion} después del INSERT y \sqlColumn{sp\_sueldo} después de asignar el sueldo. El último UPDATE cambia el departamento a Ventas por error, así que se hace ROLLBACK TO SAVEPOINT \sqlColumn{sp\_sueldo} para deshacerlo. El INSERT y el primer UPDATE se mantienen, y el COMMIT los confirma. Así queda grabado Marco Silva en Logística con sueldo \sqlNumber{750000}, que era la intención original.
+¡IMPORTANTE! Si haces ROLLBACK TO SAVEPOINT a un punto anterior, los SAVEPOINTs definidos después de ese punto se eliminan automáticamente. En este ejemplo, si hubieras hecho ROLLBACK TO SAVEPOINT \sqlColumn{sp\_insercion}, el \sqlColumn{sp\_sueldo} dejaría de existir y no podrías volver a usarlo.
+}
+
+\lineaDivisoriaComando

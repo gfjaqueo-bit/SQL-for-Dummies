@@ -1,0 +1,49 @@
+% COMANDO: SUM | Categoría: Agrupación de Datos
+
+\comandoSQL{SUM}
+\categoriaSQL{Agrupación de Datos}
+
+\descripcionTeorica{
+SUM es una función de agregación que suma todos los valores numéricos de una columna dentro de un grupo. Solo acepta columnas de tipo numérico y descarta automáticamente los valores NULL al calcular el total.
+Sin GROUP BY, SUM devuelve la suma de todos los registros de la tabla como un único resultado. Combinada con GROUP BY calcula un subtotal independiente para cada grupo, lo que la hace ideal para generar resúmenes financieros, de inventario o de cualquier dato cuantitativo.
+Si una columna tiene muchos valores NULL y necesitas tratarlos como cero en la suma, puedes envolver la columna con COALESCE(columna, 0) antes de pasarla a SUM, así te aseguras de que los NULL no distorsionen el resultado.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Sumar la masa salarial total de la empresa}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{SUM}(\sqlColumn{sueldo\_base}) \sqlKeyword{AS} \sqlColumn{masa\_salarial\_total}\\
+\sqlKeyword{FROM} \sqlTable{Empleados};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve la suma de todos los valores de \sqlColumn{sueldo\_base} de la tabla \sqlTable{Empleados} en un único resultado. Sin GROUP BY, SUM opera sobre la totalidad de los registros sin distinguir por cargo ni departamento. Este tipo de consulta es común en reportes financieros para obtener el costo total de nómina de toda la empresa de un solo vistazo.
+}
+
+\ejemplo{Ejemplo 2 - Calcular el total de ventas por producto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto}, \sqlFunction{SUM}(\sqlColumn{monto\_total}) \sqlKeyword{AS} \sqlColumn{ventas\_totales}\\
+\sqlKeyword{FROM} \sqlTable{Ventas}\\
+\sqlKeyword{GROUP BY} \sqlColumn{nombre\_producto}\\
+\sqlKeyword{ORDER BY} \sqlColumn{ventas\_totales} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Agrupa las ventas por \sqlColumn{nombre\_producto} y suma el \sqlColumn{monto\_total} de cada uno, ordenando el resultado de mayor a menor. Esto genera un ranking de productos según su facturación total. En un contexto comercial esta consulta es clave para identificar cuáles son los productos estrella y cuáles tienen bajo rendimiento de ventas.
+}
+
+\ejemplo{Ejemplo 3 - Filtrar departamentos por masa salarial con HAVING}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlFunction{SUM}(\sqlColumn{sueldo\_base}) \sqlKeyword{AS} \sqlColumn{total\_sueldos}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento}\\
+\sqlKeyword{HAVING} \sqlFunction{SUM}(\sqlColumn{sueldo\_base}) \sqlClause{>} \sqlNumber{5000000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Suma los sueldos por departamento y luego HAVING filtra para mostrar solo los departamentos cuya masa salarial total supera \sqlNumber{5000000}. Los departamentos con suma inferior quedan excluidos del resultado. Esta combinación de SUM con HAVING es muy común en auditorías de presupuesto para identificar áreas que superan ciertos límites de gasto.
+¡OJO! SUM ignora los NULL: si un empleado tiene NULL en \sqlColumn{sueldo\_base}, ese registro no aporta nada a la suma. Si ese comportamiento no es el esperado, usa COALESCE(\sqlColumn{sueldo\_base}, \sqlNumber{0}) para reemplazar los NULL con cero antes de sumar.
+}
+
+\lineaDivisoriaComando

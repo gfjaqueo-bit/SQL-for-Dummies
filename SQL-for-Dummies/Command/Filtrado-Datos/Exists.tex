@@ -1,0 +1,65 @@
+% COMANDO: EXISTS | Categoría: Filtrado de Datos
+
+\comandoSQL{EXISTS}
+\categoriaSQL{Filtrado de Datos}
+
+\descripcionTeorica{
+El operador EXISTS evalúa si una subconsulta devuelve al menos un registro: si es así, la condición es verdadera; si la subconsulta no devuelve nada, es falsa.
+A diferencia de IN, EXISTS no trabaja con los valores devueltos por la subconsulta, sino solo con el hecho de que existan o no registros.
+Por eso, en el SELECT de la subconsulta de EXISTS habitualmente se escribe \texttt{SELECT 1} o \texttt{SELECT *}, ya que los valores específicos no importan para la evaluación.
+Su contraparte, NOT EXISTS, verifica que la subconsulta no devuelva ningún registro, lo que permite encontrar registros que no tienen correspondencia en otra tabla.
+En el trabajo EXISTS es muy eficiente cuando necesitas verificar la existencia de datos relacionados sin traerlos al resultado principal, como comprobar si un cliente tiene pedidos antes de mostrarlo en un reporte.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Buscar estudiantes que tienen al menos una inscripción}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlKeyword{AS} \sqlTable{e}\\
+\sqlKeyword{WHERE} \sqlClause{EXISTS} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlNumber{1}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Inscripciones} \sqlKeyword{AS} \sqlTable{i}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlTable{i}.\sqlColumn{id_estudiante} \sqlClause{=} \sqlTable{e}.\sqlColumn{id_estudiante}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo lista los estudiantes que tienen al menos una fila en \sqlTable{Inscripciones}. La subconsulta se ejecuta una vez por cada estudiante y EXISTS verifica si encontró algo. Se usan alias \sqlTable{e} e \sqlTable{i} para diferenciar las dos tablas dentro de la consulta. En una empresa podrías usar esto para mostrar solo los clientes que tienen al menos un pedido registrado.
+¡OJO! En la subconsulta se escribe \texttt{SELECT 1} porque el valor no importa: EXISTS solo necesita saber si hay al menos una fila. Escribir SELECT * también funciona, pero SELECT 1 es una convención que deja claro que no te interesan los datos, solo la existencia.
+}
+
+\ejemplo{Ejemplo 2 - Buscar estudiantes sin ninguna inscripción (NOT EXISTS)}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlKeyword{AS} \sqlTable{e}\\
+\sqlKeyword{WHERE} \sqlClause{NOT} \sqlClause{EXISTS} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlNumber{1}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Inscripciones} \sqlKeyword{AS} \sqlTable{i}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlTable{i}.\sqlColumn{id_estudiante} \sqlClause{=} \sqlTable{e}.\sqlColumn{id_estudiante}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+NOT EXISTS invierte la lógica: devuelve los estudiantes para los que la subconsulta no encontró ninguna fila en \sqlTable{Inscripciones}, es decir, estudiantes que aún no se han inscrito en ningún curso. En el mundo laboral esto es clave para detectar registros sin correspondencia: clientes sin compras, empleados sin asignación o productos sin movimiento en inventario.
+¡IMPORTANTE! NOT EXISTS es más robusto que NOT IN cuando la subconsulta puede contener valores NULL. Con NOT IN y un NULL en la lista, toda la consulta devuelve vacío de forma silenciosa. NOT EXISTS no tiene ese problema, por eso se prefiere en consultas críticas.
+}
+
+\ejemplo{Ejemplo 3 - Buscar cursos del semestre 3 que tienen inscritos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos} \sqlKeyword{AS} \sqlTable{c}\\
+\sqlKeyword{WHERE} \sqlColumn{semestre} \sqlClause{=} \sqlNumber{3}\\
+\sqlClause{AND} \sqlClause{EXISTS} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlNumber{1}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Inscripciones} \sqlKeyword{AS} \sqlTable{i}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlTable{i}.\sqlColumn{id_curso} \sqlClause{=} \sqlTable{c}.\sqlColumn{id_curso}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo combina EXISTS con otra condición en el WHERE: busca los cursos del semestre \sqlNumber{3} que tienen al menos un estudiante inscrito. El AND permite unir ambas condiciones de forma natural. En una empresa podrías usar esto para mostrar solo los departamentos con empleados activos en un período determinado, combinando un filtro de fecha con EXISTS.
+¡OJO! EXISTS es especialmente eficiente en tablas grandes porque el motor puede detenerse en cuanto encuentra la primera coincidencia en la subconsulta, sin necesidad de recorrerla completa. Esto lo hace más rápido que IN cuando la tabla relacionada tiene muchos registros.
+}
+
+\lineaDivisoriaComando

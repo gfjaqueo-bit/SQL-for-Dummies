@@ -1,0 +1,51 @@
+% COMANDO: TO_DATE | Categoría: Conversión de Datos
+
+\comandoSQL{TO\_DATE}
+\categoriaSQL{Conversión de Datos}
+
+\descripcionTeorica{
+TO\_DATE convierte una cadena de texto a un valor de tipo DATE. Recibe dos argumentos: el texto que representa la fecha y la máscara de formato que le indica a Oracle cómo interpretar ese texto. Sin la máscara, Oracle intenta interpretar el texto con el formato de fecha por defecto de la sesión, lo que puede generar errores si el texto no coincide con ese formato.
+Es fundamental usarla cuando se insertan o comparan fechas escritas como texto en el código SQL. Por ejemplo, si escribes \sqlString{'15/03/2024'} directamente en una condición WHERE para una columna de tipo DATE, Oracle puede no reconocerlo como fecha. Con TO\_DATE conviertes ese texto en un valor DATE real que puede compararse, sumarse o restarse con otras fechas.
+La máscara debe coincidir EXACTAMENTE con el formato del texto ingresado: si el texto es \sqlString{'15-03-2024'}, la máscara debe ser \sqlString{'DD-MM-YYYY'} y no \sqlString{'DD/MM/YYYY'}.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Insertar un registro con una fecha usando TO\_DATE}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT INTO} \sqlTable{Empleados} (\sqlColumn{id\_empleado}, \sqlColumn{nombre}, \sqlColumn{fecha\_contratacion})\\
+\sqlKeyword{VALUES} (\sqlNumber{205}, \sqlString{'Pedro Soto'},\\
+\sqlFunction{TO\_DATE}(\sqlString{'15/03/2024'}, \sqlString{'DD/MM/YYYY'}));
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+TO\_DATE convierte el texto \sqlString{'15/03/2024'} al tipo DATE usando la máscara \sqlString{'DD/MM/YYYY'}. Oracle almacena la fecha como un valor binario interno; el texto es solo la forma en que el programador la escribe en el código. Si se omitiera TO\_DATE y se pusiera el texto directamente, Oracle podría rechazarlo o interpretarlo como mes 15 y día 3, dependiendo de la configuración del servidor.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar pedidos realizados en un rango de fechas específico}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id\_pedido}, \sqlColumn{id\_cliente}, \sqlColumn{total}, \sqlColumn{fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos}\\
+\sqlKeyword{WHERE} \sqlColumn{fecha\_pedido} \sqlClause{BETWEEN} \sqlFunction{TO\_DATE}(\sqlString{'01/01/2024'}, \sqlString{'DD/MM/YYYY'})\\
+\sqlKeyword{AND} \sqlFunction{TO\_DATE}(\sqlString{'31/03/2024'}, \sqlString{'DD/MM/YYYY'})\\
+\sqlKeyword{ORDER BY} \sqlColumn{fecha\_pedido};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se usan dos TO\_DATE para convertir los textos de las fechas límite del rango a tipo DATE real. BETWEEN compara la \sqlColumn{fecha\_pedido} de cada pedido contra esas fechas. Sin TO\_DATE, Oracle podría lanzar un error del tipo \textit{invalid date} porque no puede comparar directamente un DATE con un texto. Usar TO\_DATE con máscara explícita garantiza que la comparación funcione independientemente de la configuración regional del servidor.
+}
+
+\ejemplo{Ejemplo 3 - Actualizar la fecha de vencimiento de registros usando TO\_DATE}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Contratos}\\
+\sqlKeyword{SET} \sqlColumn{fecha\_vencimiento} \sqlClause{=} \sqlFunction{TO\_DATE}(\sqlString{'31/12/2025'}, \sqlString{'DD/MM/YYYY'})\\
+\sqlKeyword{WHERE} \sqlColumn{estado\_contrato} \sqlClause{=} \sqlString{'Renovado'}\\
+\sqlKeyword{AND} \sqlColumn{fecha\_vencimiento} \sqlClause{<} \sqlFunction{TO\_DATE}(\sqlString{'31/12/2024'}, \sqlString{'DD/MM/YYYY'});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se actualizan todos los contratos renovados cuya fecha de vencimiento es anterior al 31/12/2024, extendiéndolos hasta el 31/12/2025. Ambas fechas se convierten con TO\_DATE usando la misma máscara. Esto asegura que la comparación en el WHERE y la asignación en el SET trabajen con valores DATE reales y no con textos, lo que haría el UPDATE impredecible.
+¡IMPORTANTE! Siempre especifica la máscara en TO\_DATE. Si omites la máscara, Oracle usa el parámetro NLS\_DATE\_FORMAT de la sesión, que puede variar entre servidores y entornos. Un query que funciona en desarrollo puede fallar en producción si los servidores tienen configuraciones diferentes. La máscara explícita elimina esa dependencia.
+}
+
+\lineaDivisoriaComando

@@ -1,0 +1,51 @@
+% COMANDO: SYSDATE | Categoría: Funciones de Fecha
+
+\comandoSQL{SYSDATE}
+\categoriaSQL{Funciones de Fecha}
+
+\descripcionTeorica{
+SYSDATE es una función Oracle SQL que devuelve la fecha y hora actuales del servidor de base de datos en el momento exacto en que se ejecuta la consulta.
+No necesita paréntesis ni argumentos: se escribe directamente como \texttt{SYSDATE}.
+Devuelve un valor de tipo DATE que incluye tanto la fecha (día, mes, año) como la hora (hora, minutos, segundos) del sistema.
+Se puede usar en aritmética de fechas directamente: sumar o restar un número entero a SYSDATE agrega o quita días.
+En el trabajo es la función de referencia temporal más usada en Oracle: se usa para registrar la fecha de creación de un registro, calcular cuántos días han pasado desde un evento, filtrar por fechas cercanas a hoy o generar timestamps automáticos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar la fecha y hora actuales del sistema}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{SYSDATE} \sqlKeyword{FROM} \sqlTable{dual};\\
+\sqlComment{Muestra la fecha y hora actual del servidor}
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, directamente del documento de referencia, muestra la fecha y hora del servidor en el momento de ejecutar la consulta. La tabla \sqlTable{dual} es una tabla auxiliar de Oracle de una sola fila usada para evaluar expresiones y funciones sin requerir una tabla real. En la práctica, SYSDATE se usa constantemente para insertar timestamps: \texttt{INSERT INTO Logs VALUES (SYSDATE, 'evento')}.
+¡OJO! SYSDATE devuelve la hora del servidor, no la hora del cliente. Si el servidor está en otra zona horaria, el resultado puede no coincidir con la hora local. Para obtener la hora con información de zona horaria, Oracle ofrece \texttt{SYSTIMESTAMP}.
+}
+
+\ejemplo{Ejemplo 2 - Agregar la fecha de consulta a un SELECT}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante},\\
+\sqlFunction{SYSDATE} \sqlKeyword{AS} \sqlColumn{fecha_consulta}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrega una columna \sqlColumn{fecha_consulta} con la fecha y hora actual a cada fila del resultado. Aunque todos los registros muestran el mismo timestamp (el del momento de la consulta), esto es útil para dejar registro de cuándo se generó el reporte. En una empresa los reportes exportados a Excel o PDF suelen incluir la fecha de generación como columna o encabezado.
+¡IMPORTANTE! Si quieres solo la fecha sin la hora, usa \texttt{TRUNC(SYSDATE)}: esto trunca la parte de tiempo y devuelve la fecha con hora 00:00:00, lo que facilita las comparaciones por fecha sin preocuparte por la hora exacta.
+}
+
+\ejemplo{Ejemplo 3 - Filtrar inscripciones de los últimos 30 días}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{fecha_inscripcion}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{fecha_inscripcion} \sqlClause{>=} \sqlFunction{SYSDATE} \sqlClause{-} \sqlNumber{30};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo usa la aritmética de fechas de Oracle: restar \sqlNumber{30} a SYSDATE da la fecha de hace 30 días. Así filtramos las inscripciones realizadas en el último mes. Sumar un número agrega días; restar lo quita. En la práctica laboral esto se usa para reportes de actividad reciente: ventas de la última semana, pedidos de los últimos 7 días o usuarios activos en los últimos 90 días.
+¡OJO! En Oracle la aritmética con fechas trabaja en días. Para sumar meses usa ADD\_MONTHS; para sumar horas, suma fracciones de día: \texttt{SYSDATE + 1/24} suma una hora, \texttt{SYSDATE + 30/1440} suma 30 minutos.
+}
+
+\lineaDivisoriaComando

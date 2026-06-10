@@ -1,0 +1,52 @@
+% COMANDO: RIGHT OUTER JOIN | Categoría: JOINs
+
+\comandoSQL{RIGHT OUTER JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+RIGHT OUTER JOIN retorna TODAS las filas de la tabla derecha más las filas coincidentes de la tabla izquierda. Cuando una fila de la tabla derecha no tiene correspondencia en la izquierda, las columnas de la tabla izquierda aparecen como NULL. La palabra OUTER enfatiza que el JOIN incluye filas sin coincidencia del lado derecho.
+Funcionalmente es idéntico a RIGHT JOIN. La diferencia es solo de escritura: RIGHT OUTER JOIN es la sintaxis formal completa, mientras que RIGHT JOIN es la abreviación. En Oracle SQL, ambas formas son igualmente válidas.
+En la práctica, cualquier RIGHT OUTER JOIN puede reescribirse como LEFT OUTER JOIN simplemente invirtiendo el orden de las tablas. Muchos equipos prefieren estandarizar el uso de LEFT OUTER JOIN para mantener uniformidad en el código.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Todos los pedidos con datos del cliente, aunque el cliente haya sido eliminado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{ped.id\_pedido}, \sqlColumn{cli.nombre}, \sqlColumn{ped.fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{ped}\\
+\sqlKeyword{RIGHT OUTER JOIN} \sqlTable{Clientes} \sqlColumn{cli} \sqlKeyword{ON} (\sqlColumn{ped.id\_cliente} \sqlClause{=} \sqlColumn{cli.id\_cliente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Con \sqlTable{Clientes} en la posición derecha, todos los clientes aparecen en el resultado. Si existen pedidos cuyo cliente ya fue eliminado de la tabla, esos pedidos mostrarán NULL en las columnas de \sqlTable{Clientes}. Es útil para verificar la integridad referencial de los datos históricos de una tienda o sistema de ventas.
+}
+
+\ejemplo{Ejemplo 2 - Todos los productos con sus ventas del mes, incluyendo los sin ventas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p.nombre\_producto}, \sqlColumn{p.precio}, \sqlFunction{SUM}(\sqlColumn{v.cantidad}) \sqlKeyword{AS} \sqlColumn{cantidad\_vendida}\\
+\sqlKeyword{FROM} \sqlTable{Ventas} \sqlColumn{v}\\
+\sqlKeyword{RIGHT OUTER JOIN} \sqlTable{Productos} \sqlColumn{p} \sqlKeyword{ON} (\sqlColumn{v.id\_producto} \sqlClause{=} \sqlColumn{p.id\_producto})\\
+\sqlKeyword{GROUP BY} \sqlColumn{p.nombre\_producto}, \sqlColumn{p.precio}\\
+\sqlKeyword{HAVING} \sqlFunction{SUM}(\sqlColumn{v.cantidad}) \sqlKeyword{IS NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se unen las ventas con los productos usando RIGHT OUTER JOIN para conservar todos los productos. GROUP BY y SUM calculan la cantidad vendida por producto. El filtro HAVING IS NULL deja solo los productos que nunca tuvieron ventas. Es un reporte útil para detectar productos del catálogo que no están generando movimiento comercial.
+}
+
+\ejemplo{Ejemplo 3 - Todos los departamentos con el conteo de empleados, incluyendo los vacíos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{dep.nombre\_departamento}, \sqlFunction{COUNT}(\sqlColumn{e.id\_empleado}) \sqlKeyword{AS} \sqlColumn{total\_empleados}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{RIGHT OUTER JOIN} \sqlTable{Departamentos} \sqlColumn{dep} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{dep.id\_departamento})\\
+\sqlKeyword{GROUP BY} \sqlColumn{dep.nombre\_departamento}\\
+\sqlKeyword{ORDER BY} \sqlColumn{total\_empleados} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Con \sqlTable{Departamentos} a la derecha, todos los departamentos aparecen aunque no tengan empleados. COUNT cuenta los empleados por departamento. Los departamentos sin empleados mostrarán \sqlNumber{0} en \sqlColumn{total\_empleados} porque COUNT(\sqlColumn{columna}) ignora los NULL, a diferencia de COUNT(*). El ORDER BY ordena de mayor a menor para ver de inmediato cuáles departamentos tienen más personal.
+¡OJO! COUNT(\sqlColumn{e.id\_empleado}) devuelve \sqlNumber{0} para departamentos vacíos porque ignora los NULLs. Si usaras COUNT(*), devolvería \sqlNumber{1} porque contaría la fila NULL generada por el RIGHT OUTER JOIN, lo que sería incorrecto.
+}
+
+\lineaDivisoriaComando

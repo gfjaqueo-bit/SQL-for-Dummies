@@ -1,0 +1,57 @@
+% COMANDO: MONTHS_BETWEEN | Categoría: Funciones de Fecha
+
+\comandoSQL{MONTHS\_BETWEEN()}
+\categoriaSQL{Funciones de Fecha}
+
+\descripcionTeorica{
+La función MONTHS\_BETWEEN() calcula el número de meses que hay entre dos fechas, incluyendo la fracción de mes si las fechas no coinciden exactamente en el mismo día del mes.
+Su sintaxis es \texttt{MONTHS\_BETWEEN(fecha1, fecha2)}: devuelve un número positivo si \texttt{fecha1} es posterior a \texttt{fecha2}, y negativo si es anterior.
+El resultado puede ser un número decimal: por ejemplo, si hay un mes y 15 días de diferencia, puede devolver aproximadamente 1.5.
+Se puede combinar con ROUND o TRUNC para obtener un resultado sin decimales cuando se necesitan meses completos.
+En el trabajo es la función estándar de Oracle para calcular la antigüedad de un empleado, la duración de un contrato, la edad en meses de un estudiante o el tiempo transcurrido entre dos eventos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Calcular la edad en meses y años de los estudiantes}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{MONTHS_BETWEEN}(\sqlFunction{SYSDATE}, \sqlColumn{fecha_nacimiento})\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{edad_en_meses},\\
+\sqlFunction{MONTHS_BETWEEN}(\sqlFunction{SYSDATE}, \sqlColumn{fecha_nacimiento}) \sqlClause{/} \sqlNumber{12}\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{edad_en_anios}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, del documento de referencia, calcula la edad dos veces: en meses directamente, y en años dividiendo por 12. Si un estudiante nació hace 252 meses, la edad en años es 21. En la práctica laboral esto se usa para calcular la antigüedad de empleados, el tiempo de vigencia de un contrato o si un cliente cumple con una cantidad mínima de meses como cliente antes de acceder a un beneficio.
+¡OJO! El resultado de MONTHS\_BETWEEN puede ser decimal. Combínalo con TRUNC para obtener solo los meses o años completos: \texttt{TRUNC(MONTHS\_BETWEEN(SYSDATE, fecha\_nacimiento) / 12)} da la edad en años enteros.
+}
+
+\ejemplo{Ejemplo 2 - Calcular meses entre la inscripción y hoy}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{fecha_inscripcion},\\
+\sqlFunction{ROUND}(\sqlFunction{MONTHS_BETWEEN}(\sqlFunction{SYSDATE}, \sqlColumn{fecha_inscripcion}), \sqlNumber{1})\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{meses_transcurridos}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí calculamos cuántos meses han pasado desde cada \sqlColumn{fecha_inscripcion} hasta hoy, redondeando a 1 decimal con ROUND. Una inscripción de hace 45 días mostraría aproximadamente 1.5 meses. En una empresa esto se usa para calcular el tiempo de vigencia de contratos, cuánto tiempo lleva activo un servicio o cuántos meses han pasado desde la última renovación.
+¡IMPORTANTE! MONTHS\_BETWEEN calcula meses exactos basándose en el día del mes. Si \texttt{fecha1} y \texttt{fecha2} son el mismo día del mes (por ejemplo, el 15), el resultado es siempre un número entero. Si son días diferentes, el resultado tiene fracción decimal.
+}
+
+\ejemplo{Ejemplo 3 - Filtrar inscripciones de más de 6 meses de antigüedad}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{fecha_inscripcion}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlFunction{MONTHS_BETWEEN}(\sqlFunction{SYSDATE}, \sqlColumn{fecha_inscripcion})\\
+\hspace*{1em}\sqlClause{>} \sqlNumber{6};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo filtra solo las inscripciones que tienen más de \sqlNumber{6} meses de antigüedad contados desde hoy. En la práctica laboral esto se usa para identificar contratos vencidos, clientes inactivos hace más de ciertos meses o suscripciones que requieren renovación. Es mucho más preciso que restar días (180 días no es exactamente 6 meses en todos los casos).
+¡OJO! Para filtrar los más recientes, invierte la condición: \texttt{MONTHS\_BETWEEN(SYSDATE, fecha\_inscripcion) <= 6}. Para un rango, combina con AND: \texttt{MONTHS\_BETWEEN(...) BETWEEN 3 AND 6}.
+}
+
+\lineaDivisoriaComando

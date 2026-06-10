@@ -1,0 +1,50 @@
+% COMANDO: = (Igual a) | Categoría: Operadores de Comparación
+
+\comandoSQL{(IGUAL A)}
+\categoriaSQL{Operadores de Comparación}
+
+\descripcionTeorica{
+El operador igual a (=) compara dos valores y devuelve verdadero solo si son exactamente iguales. Funciona con números, texto y fechas, adaptándose al tipo de dato de la columna.
+Es el operador de comparación más usado en SQL: casi toda consulta con un WHERE de búsqueda puntual usa =. Lo verás en filtros por ID, por categoría, por estado de un registro, por nombre exacto o por cualquier valor de referencia específico.
+Una advertencia importante: en SQL no se puede usar = para comparar con NULL. Para verificar si un valor es nulo, se usa IS NULL, no \sqlCodeText{columna = NULL}.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Buscar un registro por su identificador único}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{departamento}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{id_empleado} \sqlClause{=} \sqlNumber{12};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Busca el empleado cuyo \sqlColumn{id_empleado} sea exactamente \sqlNumber{12}. Como el ID es un valor único, esta consulta siempre devolverá un solo registro o ninguno.
+Este es el uso más habitual del operador =: buscar un registro específico por su llave primaria, lo que es extremadamente frecuente en sistemas de consulta o edición de datos.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar registros por una categoría de texto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario}, \sqlColumn{stock_disponible}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlClause{=} \sqlString{'Electrónica'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve todos los productos de la categoría \sqlString{'Electrónica'}. El valor de texto debe ir entre comillas simples y debe coincidir exactamente con lo que está almacenado en la base de datos, incluyendo mayúsculas, minúsculas y tildes.
+¡IMPORTANTE! Si el valor está guardado como \sqlString{'electronica'} en minúsculas y buscas \sqlString{'Electrónica'} con mayúscula, no obtendrás resultados. Verifica siempre cómo están almacenados los datos antes de aplicar un filtro de texto exacto.
+}
+
+\ejemplo{Ejemplo 3 - Usar = dentro de un UPDATE para modificar un registro puntual}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Empleados}\\
+\sqlKeyword{SET} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Sistemas'}\\
+\sqlKeyword{WHERE} \sqlColumn{id_empleado} \sqlClause{=} \sqlNumber{7};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Cambia el \sqlColumn{departamento} del empleado con \sqlColumn{id_empleado} igual a \sqlNumber{7} a \sqlString{'Sistemas'}. El operador = en el WHERE garantiza que solo ese registro específico será modificado.
+¡CUIDADO! Nunca ejecutes un UPDATE sin un WHERE. Sin esa condición, el cambio se aplicaría a todos los registros de la tabla, lo que en producción puede ser un error muy difícil de revertir.
+}
+
+\lineaDivisoriaComando

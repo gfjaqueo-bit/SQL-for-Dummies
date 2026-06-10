@@ -1,0 +1,50 @@
+% COMANDO: CROSS JOIN | Categoría: JOINs
+
+\comandoSQL{CROSS JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+CROSS JOIN produce el producto cartesiano de dos tablas: combina CADA fila de la primera tabla con CADA fila de la segunda. Si la tabla A tiene M filas y la tabla B tiene N filas, el resultado tendrá M por N filas. No se usa ninguna condición ON porque el objetivo es generar todas las combinaciones posibles, sin filtrar por ninguna relación entre las tablas.
+A diferencia de los demás JOIN que buscan correspondencias, CROSS JOIN combina todo con todo. Es útil para generar combinaciones de datos como horarios, mallas de productos con tallas y colores, o escenarios de prueba con datos sintéticos.
+Debe usarse con precaución en tablas grandes: cruzar dos tablas de mil filas cada una genera un millón de registros en el resultado. Un uso inadvertido en producción puede colapsar el rendimiento del sistema.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Generar todas las combinaciones posibles entre tallas y colores}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{t.talla}, \sqlColumn{c.color}\\
+\sqlKeyword{FROM} \sqlTable{Tallas} \sqlColumn{t}\\
+\sqlKeyword{CROSS JOIN} \sqlTable{Colores} \sqlColumn{c};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Si \sqlTable{Tallas} tiene \sqlNumber{4} filas (S, M, L, XL) y \sqlTable{Colores} tiene \sqlNumber{3} filas (rojo, azul, verde), el resultado tendrá \sqlNumber{12} filas con todas las combinaciones posibles: S-rojo, S-azul, S-verde, M-rojo, M-azul, M-verde, etc. Este tipo de producto cartesiano es típico para generar catálogos de variantes de productos.
+}
+
+\ejemplo{Ejemplo 2 - Cruzar vendedores con regiones para generar una malla de asignaciones}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{v.nombre\_vendedor}, \sqlColumn{r.nombre\_region}\\
+\sqlKeyword{FROM} \sqlTable{Vendedores} \sqlColumn{v}\\
+\sqlKeyword{CROSS JOIN} \sqlTable{Regiones} \sqlColumn{r}\\
+\sqlKeyword{ORDER BY} \sqlColumn{v.nombre\_vendedor}, \sqlColumn{r.nombre\_region};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se genera una malla con todas las combinaciones de vendedores y regiones, útil como plantilla inicial para asignar territorios de venta. Si hay \sqlNumber{5} vendedores y \sqlNumber{4} regiones, el resultado tiene \sqlNumber{20} filas. Con ORDER BY se organiza el resultado por vendedor para facilitar la revisión y posterior asignación de territorios.
+}
+
+\ejemplo{Ejemplo 3 - Generar un horario base combinando días y bloques horarios}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{d.nombre\_dia}, \sqlColumn{b.hora\_inicio}, \sqlColumn{b.hora\_fin}\\
+\sqlKeyword{FROM} \sqlTable{Dias} \sqlColumn{d}\\
+\sqlKeyword{CROSS JOIN} \sqlTable{Bloques\_Horarios} \sqlColumn{b}\\
+\sqlKeyword{ORDER BY} \sqlColumn{d.orden\_dia}, \sqlColumn{b.hora\_inicio};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se combina cada día de la semana con cada bloque horario para generar la estructura vacía de un horario. Si hay \sqlNumber{5} días (lunes a viernes) y \sqlNumber{8} bloques horarios, el resultado tiene \sqlNumber{40} filas representando todos los posibles slots del horario semanal. Desde ahí se pueden asignar clases, reuniones o eventos.
+¡OJO! En tablas con muchos registros, CROSS JOIN puede generar resultados de millones de filas y agotar los recursos del servidor. Siempre verifica el tamaño de las tablas antes de ejecutarlo en un entorno de producción.
+}
+
+\lineaDivisoriaComando

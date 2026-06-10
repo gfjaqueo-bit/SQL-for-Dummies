@@ -1,0 +1,50 @@
+% COMANDO: MAX | Categoría: Agrupación de Datos
+
+\comandoSQL{MAX}
+\categoriaSQL{Agrupación de Datos}
+
+\descripcionTeorica{
+MAX es una función de agregación que devuelve el valor máximo de una columna dentro de un grupo. Funciona con columnas numéricas, de fecha y también con columnas de texto, donde devuelve el último valor en orden alfabético ascendente, es decir, el que va más lejos en el abecedario.
+Al igual que MIN, MAX ignora completamente los valores NULL. Si todos los registros de un grupo son NULL, el resultado para ese grupo también es NULL.
+Combinada con GROUP BY permite obtener el máximo de cada subgrupo: el producto más caro por categoría, la venta más alta por mes o el empleado con la fecha de ingreso más reciente por departamento.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Encontrar el sueldo más alto por departamento}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlFunction{MAX}(\sqlColumn{sueldo\_base}) \sqlKeyword{AS} \sqlColumn{sueldo\_maximo}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento}\\
+\sqlKeyword{ORDER BY} \sqlColumn{sueldo\_maximo} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Agrupa a los empleados por \sqlColumn{departamento} y devuelve el sueldo más alto de cada uno, ordenando de mayor a menor. Esto permite identificar rápidamente qué departamento tiene al empleado mejor pagado. MAX con GROUP BY es una de las consultas más habituales en gestión de recursos humanos para analizar bandas salariales por área.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar la venta más reciente por producto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto}, \sqlFunction{MAX}(\sqlColumn{fecha\_venta}) \sqlKeyword{AS} \sqlColumn{ultima\_venta}\\
+\sqlKeyword{FROM} \sqlTable{Ventas}\\
+\sqlKeyword{GROUP BY} \sqlColumn{nombre\_producto};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Con fechas, MAX devuelve la más reciente porque una fecha más tardía tiene un valor mayor. Esta consulta obtiene la última vez que se vendió cada producto. En un negocio esta información es clave para detectar productos con mucho tiempo sin venderse, lo que puede indicar bajo stock, desinterés del cliente o que el producto está descontinuado.
+}
+
+\ejemplo{Ejemplo 3 - Filtrar categorías con precio máximo elevado usando HAVING}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{categoria}, \sqlFunction{MAX}(\sqlColumn{precio\_unitario}) \sqlKeyword{AS} \sqlColumn{precio\_maximo}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{GROUP BY} \sqlColumn{categoria}\\
+\sqlKeyword{HAVING} \sqlFunction{MAX}(\sqlColumn{precio\_unitario}) \sqlClause{>} \sqlNumber{100000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Agrupa los productos por \sqlColumn{categoria}, calcula el precio máximo de cada una y luego HAVING filtra para mostrar solo las categorías que tienen al menos un producto con precio superior a \sqlNumber{100000}. Esta consulta identifica qué líneas de productos incluyen artículos de alto valor, lo que puede orientar decisiones de marketing o de seguridad en bodega.
+¡OJO! MAX te entrega solo el valor máximo, no el nombre del producto que tiene ese precio. Para obtener todos los datos del producto con el precio más alto necesitas una subconsulta o un JOIN, técnicas que se verán en capítulos posteriores de esta guía.
+}
+
+\lineaDivisoriaComando

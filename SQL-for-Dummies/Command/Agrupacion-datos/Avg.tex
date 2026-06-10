@@ -1,0 +1,50 @@
+% COMANDO: AVG | Categoría: Agrupación de Datos
+
+\comandoSQL{AVG}
+\categoriaSQL{Agrupación de Datos}
+
+\descripcionTeorica{
+AVG es una función de agregación que calcula el promedio aritmético de todos los valores numéricos de una columna dentro de un grupo. Solo funciona con columnas numéricas y descarta automáticamente los valores NULL al calcular el promedio.
+Que AVG ignore los NULL es un detalle importante: si una columna tiene 10 filas y 3 de ellas son NULL, AVG divide la suma entre 7 y no entre 10. Esto puede hacer que el promedio sea más alto de lo esperado si los NULL representan valores que debieran ser cero.
+Combinada con GROUP BY y HAVING, AVG es una herramienta potente para comparar grupos y filtrar los que estén por encima o por debajo de un umbral determinado.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Calcular la nota promedio general de todos los estudiantes}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{nota\_promedio}) \sqlKeyword{AS} \sqlColumn{promedio\_general}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve el promedio de \sqlColumn{nota\_promedio} de todos los estudiantes de la tabla en un único resultado. Sin GROUP BY, AVG opera sobre la totalidad de los registros. Es la consulta más directa para obtener el rendimiento académico general de toda la institución sin desagregar por carrera ni por ningún otro criterio.
+}
+
+\ejemplo{Ejemplo 2 - Comparar el promedio de notas por carrera}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{carrera}, \sqlFunction{AVG}(\sqlColumn{nota\_promedio}) \sqlKeyword{AS} \sqlColumn{promedio\_carrera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{GROUP BY} \sqlColumn{carrera}\\
+\sqlKeyword{ORDER BY} \sqlColumn{promedio\_carrera} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Calcula el promedio de \sqlColumn{nota\_promedio} para cada \sqlColumn{carrera} y ordena de mayor a menor. Esto permite comparar de forma inmediata el rendimiento académico entre todos los programas disponibles. En un contexto institucional esta información es valiosa para detectar carreras con bajo rendimiento y tomar medidas de apoyo académico a tiempo.
+}
+
+\ejemplo{Ejemplo 3 - Identificar departamentos con sueldo promedio bajo usando HAVING}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlFunction{AVG}(\sqlColumn{sueldo\_base}) \sqlKeyword{AS} \sqlColumn{sueldo\_promedio}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{cargo} \sqlClause{<>} \sqlString{'Gerente'}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento}\\
+\sqlKeyword{HAVING} \sqlFunction{AVG}(\sqlColumn{sueldo\_base}) \sqlClause{<} \sqlNumber{800000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Combina WHERE, GROUP BY y HAVING: primero excluye a los gerentes del cálculo, luego agrupa por \sqlColumn{departamento} y calcula el promedio salarial de cada uno, y finalmente HAVING retiene solo los departamentos cuyo promedio es inferior a \sqlNumber{800000}. Esta consulta ayuda a identificar áreas donde el sueldo promedio podría requerir revisión o ajuste salarial.
+¡OJO! Como AVG ignora los NULL, si hay empleados sin sueldo registrado el promedio se calcula solo sobre los que sí tienen valor. Si necesitas que los NULL se traten como cero, usa COALESCE(\sqlColumn{sueldo\_base}, \sqlNumber{0}) dentro de la función AVG.
+}
+
+\lineaDivisoriaComando

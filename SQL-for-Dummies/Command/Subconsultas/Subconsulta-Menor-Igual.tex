@@ -1,0 +1,61 @@
+% COMANDO: Subconsulta con <= | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON <=}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+Una subconsulta con el operador menor o igual que (\textless=) retorna todas las filas de la consulta externa donde el valor de la columna comparada es IGUAL O INFERIOR al resultado único de la subconsulta interna. Es la versión incluyente del operador \textless: no excluye los registros que están exactamente en el umbral calculado por la subconsulta.
+Se usa para encontrar registros que están dentro o por debajo de un límite calculado dinámicamente: productos cuyo precio es igual o inferior al precio máximo permitido, empleados con antigüedad igual o menor a cierto umbral, pedidos cuyo monto no supera el límite de crédito del cliente. Es el complemento natural de \textgreater= para definir rangos incluyentes.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Encontrar productos con precio igual o inferior al promedio del catálogo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto}, \sqlColumn{precio}, \sqlColumn{stock}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio} \sqlClause{<=} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{precio})\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{precio} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta calcula el precio promedio de todos los productos del catálogo. La consulta externa devuelve los productos con precio igual o menor a ese promedio. Estos son los productos más accesibles del catálogo. A diferencia de usar \textless, aquí se incluyen los productos que cuestan exactamente el promedio. ORDER BY descendente muestra los más cercanos al promedio primero.
+}
+
+\ejemplo{Ejemplo 2 - Listar empleados con antigüedad igual o menor a la del empleado más nuevo del área de TI}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{anios\_antiguedad}, \sqlColumn{departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{anios\_antiguedad} \sqlClause{<=} (\\
+\sqlKeyword{SELECT} \sqlFunction{MIN}(\sqlColumn{anios\_antiguedad})\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Tecnología'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{anios\_antiguedad} \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta obtiene la menor antigüedad dentro del departamento de Tecnología (el empleado más nuevo del área). La consulta externa devuelve todos los empleados de cualquier área que tienen esa antigüedad o menos. El resultado incluye a los más nuevos de toda la empresa que llevan igual o menos tiempo que el más reciente en TI. Es útil para onboarding y gestión de talento junior.
+}
+
+\ejemplo{Ejemplo 3 - Pedidos cuyo total es igual o inferior al límite de crédito del cliente}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p.id\_pedido}, \sqlColumn{p.total}, \sqlColumn{c.nombre}, \sqlColumn{c.limite\_credito}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{p}\\
+\sqlKeyword{JOIN} \sqlTable{Clientes} \sqlColumn{c} \sqlKeyword{ON} (\sqlColumn{p.id\_cliente} \sqlClause{=} \sqlColumn{c.id\_cliente})\\
+\sqlKeyword{WHERE} \sqlColumn{p.total} \sqlClause{<=} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{limite\_credito})\\
+\sqlKeyword{FROM} \sqlTable{Clientes}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{p.total} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta calcula el límite de crédito promedio de todos los clientes. La consulta externa devuelve solo los pedidos cuyo total no supera ese promedio, combinando la información del pedido con el nombre del cliente mediante un JOIN. Este reporte identifica los pedidos que estarían dentro del límite de crédito estándar, lo que es útil para el área de finanzas y cobranza.
+¡OJO! Usar \textless= en lugar de \textless puede parecer un cambio pequeño, pero en contextos de negocios como límites de crédito o rangos de aprobación, incluir o excluir el valor exacto del umbral puede ser la diferencia entre aprobar o rechazar una operación. Define el criterio con el área de negocio antes de escribir el query.
+}
+
+\lineaDivisoriaComando

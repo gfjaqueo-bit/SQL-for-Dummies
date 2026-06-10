@@ -1,0 +1,40 @@
+% COMANDO: ROLLBACK | Categoría: Control de Transacciones
+
+\comandoSQL{ROLLBACK}
+\categoriaSQL{Control de Transacciones}
+
+\descripcionTeorica{
+ROLLBACK deshace todos los cambios realizados durante la transacción activa, devolviendo la base de datos al estado en que se encontraba en el último COMMIT ejecutado o al inicio de la sesión si nunca se ejecutó un COMMIT.
+ROLLBACK revierte cualquier instrucción DML que se haya ejecutado y no confirmado: INSERT, UPDATE y DELETE quedan cancelados como si nunca se hubieran ejecutado. Es la herramienta de seguridad más directa ante un error detectado a tiempo, antes de confirmar la transacción.
+Una vez ejecutado COMMIT, ROLLBACK ya no puede deshacer esos cambios. Por eso el orden correcto de trabajo es: ejecutar las operaciones, verificar con un SELECT que el resultado es el esperado y luego decidir entre COMMIT o ROLLBACK.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Deshacer una inserción con datos incorrectos}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT INTO} \sqlTable{Estudiantes} (\sqlColumn{id\_estudiante}, \sqlColumn{nombre\_estudiante}, \sqlColumn{carrera}, \sqlColumn{nota\_promedio})\\
+\sqlKeyword{VALUES} (\sqlNumber{501}, \sqlString{'Pedro Fuentes'}, \sqlString{'Informática'}, \sqlNumber{9.5});\\
+\\
+\sqlKeyword{ROLLBACK};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se intenta insertar a Pedro Fuentes con una \sqlColumn{nota\_promedio} de \sqlNumber{9.5}, valor que está fuera del rango válido para una escala de 1 a 7. Al detectar el error, ROLLBACK cancela la inserción y deja la tabla \sqlTable{Estudiantes} exactamente como estaba antes de ejecutar el INSERT. El registro de Pedro Fuentes nunca queda grabado en la base de datos.
+}
+
+\ejemplo{Ejemplo 2 - Revertir un UPDATE que afectó filas incorrectas}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Empleados}\\
+\sqlKeyword{SET} \sqlColumn{sueldo\_base} \sqlClause{=} \sqlNumber{0}\\
+\sqlKeyword{WHERE} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Ventas'};\\
+\\
+\sqlKeyword{ROLLBACK};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este UPDATE deja en cero el \sqlColumn{sueldo\_base} de todos los empleados del departamento de Ventas, lo cual es un error grave. Al ejecutar ROLLBACK inmediatamente después, todos los sueldos vuelven a sus valores originales como si el UPDATE nunca se hubiera ejecutado. Este escenario ilustra para qué existe ROLLBACK: protegerte de errores humanos antes de que se vuelvan permanentes.
+¡CUIDADO! ROLLBACK solo funciona si no ejecutaste un COMMIT después de la operación incorrecta. Si ya hiciste COMMIT, los cambios son permanentes y deberás corregirlos manualmente con otro UPDATE. Verifica siempre con un SELECT antes de confirmar una modificación masiva.
+}
+
+\lineaDivisoriaComando

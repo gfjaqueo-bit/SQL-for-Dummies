@@ -1,0 +1,63 @@
+% COMANDO: Subconsulta con >= | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON >=}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+Una subconsulta con el operador mayor o igual que (\textgreater=) retorna todas las filas de la consulta externa donde el valor de la columna comparada es IGUAL O SUPERIOR al resultado único de la subconsulta interna. Incluye tanto los registros que superan el umbral como los que están exactamente en él. La subconsulta debe devolver un único valor.
+Es la versión incluyente del operador \textgreater. Se usa cuando el umbral de referencia también forma parte del resultado esperado: empleados que ganan igual o más que el salario mínimo del rango alto, productos cuyo precio es igual o mayor al precio de referencia, pedidos realizados a partir de cierta fecha.
+La diferencia clave con \textgreater es que \textgreater= no excluye los valores exactamente iguales al resultado de la subconsulta.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Empleados que ganan igual o más que el salario del cargo más alto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{salario}, \sqlColumn{cargo}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{salario} \sqlClause{>=} (\\
+\sqlKeyword{SELECT} \sqlFunction{MIN}(\sqlColumn{salario\_minimo})\\
+\sqlKeyword{FROM} \sqlTable{Rangos\_Salariales}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlClause{=} \sqlString{'Directivo'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{salario} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta obtiene el salario mínimo del rango de categoría \sqlString{'Directivo'}. La consulta externa devuelve todos los empleados que ganan ese monto o más. Al usar \textgreater= se incluyen los que ganan exactamente el mínimo del rango directivo, lo que sería excluido con solo \textgreater. ORDER BY descendente muestra los mejor pagados primero.
+}
+
+\ejemplo{Ejemplo 2 - Listar pedidos realizados en la fecha del primer pedido o después}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id\_pedido}, \sqlColumn{id\_cliente}, \sqlColumn{fecha\_pedido}, \sqlColumn{total}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos}\\
+\sqlKeyword{WHERE} \sqlColumn{fecha\_pedido} \sqlClause{>=} (\\
+\sqlKeyword{SELECT} \sqlFunction{MIN}(\sqlColumn{fecha\_pedido})\\
+\sqlKeyword{FROM} \sqlTable{Pedidos}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_cliente} \sqlClause{=} \sqlNumber{50}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{fecha\_pedido} \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta obtiene la fecha del primer pedido del cliente con ID \sqlNumber{50}. La consulta externa devuelve todos los pedidos realizados desde esa fecha en adelante, incluyendo el primer pedido mismo (por el \textgreater=). Sin el \textgreater= y usando solo \textgreater, el primer pedido quedaría excluido del resultado. ORDER BY ASC muestra la línea de tiempo de pedidos de más antiguo a más reciente.
+}
+
+\ejemplo{Ejemplo 3 - Estudiantes con promedio igual o superior al mínimo para distinción}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{promedio\_notas}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{promedio\_notas} \sqlClause{>=} (\\
+\sqlKeyword{SELECT} \sqlColumn{nota\_minima}\\
+\sqlKeyword{FROM} \sqlTable{Criterios\_Distincion}\\
+\sqlKeyword{WHERE} \sqlColumn{tipo} \sqlClause{=} \sqlString{'distincion'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{promedio\_notas} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta recupera la nota mínima requerida para distinción desde la tabla de criterios. La consulta externa devuelve todos los estudiantes que alcanzan o superan esa nota. Al usar \textgreater= se incluyen exactamente los estudiantes que están en el límite mínimo de la distinción, que son tan válidos como los que superan la nota. ORDER BY muestra primero a los de mejor promedio.
+¡IMPORTANTE! La diferencia entre \textgreater y \textgreater= parece mínima pero en procesos formales como calificaciones o umbrales de beneficios, incluir o excluir el valor exacto del límite puede cambiar quiénes califican. Siempre revisa cuál es el criterio correcto antes de escribir el operador.
+}
+
+\lineaDivisoriaComando

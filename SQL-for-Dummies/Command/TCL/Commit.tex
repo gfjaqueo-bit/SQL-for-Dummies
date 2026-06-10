@@ -1,0 +1,44 @@
+% COMANDO: COMMIT | Categoría: Control de Transacciones
+
+\comandoSQL{COMMIT}
+\categoriaSQL{Control de Transacciones}
+
+\descripcionTeorica{
+COMMIT confirma de forma permanente todos los cambios realizados durante la transacción activa, escribiéndolos definitivamente en la base de datos. Una vez ejecutado COMMIT, esos cambios son visibles para todos los usuarios del sistema y ya no es posible deshacerlos con ROLLBACK.
+Una transacción puede incluir múltiples instrucciones DML (INSERT, UPDATE, DELETE) y COMMIT las confirma todas en bloque: no solo la última instrucción, sino todo lo que se haya ejecutado desde el inicio de la sesión o desde el último COMMIT anterior.
+En la mayoría de los sistemas de gestión de bases de datos, los cambios no se guardan automáticamente. Si cierras la sesión sin ejecutar COMMIT, los cambios pendientes se pierden. Confirmar explícitamente las transacciones es un hábito fundamental en el trabajo con bases de datos en producción.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Confirmar la inserción de un nuevo empleado}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT INTO} \sqlTable{Empleados} (\sqlColumn{id\_empleado}, \sqlColumn{nombre\_empleado}, \sqlColumn{departamento}, \sqlColumn{sueldo\_base})\\
+\sqlKeyword{VALUES} (\sqlNumber{101}, \sqlString{'Ana Torres'}, \sqlString{'Tecnología'}, \sqlNumber{950000});\\
+\\
+\sqlKeyword{COMMIT};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El INSERT agrega el registro de Ana Torres a la tabla \sqlTable{Empleados}, pero ese cambio existe solo en la memoria de la sesión actual hasta que se ejecuta COMMIT. Al ejecutar COMMIT el registro queda grabado definitivamente en la base de datos y es visible para cualquier otro usuario o aplicación que consulte la tabla.
+¡IMPORTANTE! Una vez ejecutado el COMMIT ya no puedes usar ROLLBACK para deshacer este INSERT. Si cometiste un error, deberás corregirlo con un UPDATE o eliminarlo con un DELETE. No hay vuelta atrás una vez confirmada la transacción.
+}
+
+\ejemplo{Ejemplo 2 - Confirmar múltiples operaciones en una sola transacción}{
+\begin{entornoSQL}
+\sqlKeyword{INSERT INTO} \sqlTable{Empleados} (\sqlColumn{id\_empleado}, \sqlColumn{nombre\_empleado}, \sqlColumn{departamento}, \sqlColumn{sueldo\_base})\\
+\sqlKeyword{VALUES} (\sqlNumber{102}, \sqlString{'Luis Mora'}, \sqlString{'Finanzas'}, \sqlNumber{880000});\\
+\\
+\sqlKeyword{UPDATE} \sqlTable{Empleados}\\
+\sqlKeyword{SET} \sqlColumn{sueldo\_base} \sqlClause{=} \sqlNumber{920000}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_empleado} \sqlClause{=} \sqlNumber{102};\\
+\\
+\sqlKeyword{COMMIT};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra una transacción con dos operaciones: primero se inserta a Luis Mora con un sueldo inicial y luego se actualiza ese mismo sueldo antes de confirmar. Al ejecutar COMMIT, ambos cambios quedan grabados juntos como una unidad. Esto es el comportamiento esperado de una transacción: todas las operaciones se confirman o revierten en bloque, nunca a medias.
+¡OJO! COMMIT guarda todos los cambios acumulados desde el inicio de la sesión o desde el último COMMIT ejecutado, no solo la instrucción inmediatamente anterior. Asegúrate de revisar todo lo que has modificado antes de confirmar.
+}
+
+\lineaDivisoriaComando

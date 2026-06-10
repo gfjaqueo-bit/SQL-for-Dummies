@@ -1,0 +1,54 @@
+% COMANDO: INITCAP | Categoría: Funciones de Texto
+
+\comandoSQL{INITCAP()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función INITCAP() convierte la primera letra de cada palabra en una cadena a mayúscula y el resto a minúsculas, produciendo el formato conocido como "Title Case" o capitalización de título.
+Es ideal para presentar nombres de personas, títulos de cursos o descripciones de forma visualmente limpia, sin importar cómo estén almacenados los datos originalmente.
+INITCAP considera como inicio de palabra cualquier carácter no alfabético: espacios, guiones, puntos y comas actúan como separadores.
+Esta función es específica de Oracle SQL y PL/SQL; en otros motores como PostgreSQL existe como \texttt{INITCAP()} también, pero en MySQL no existe y debe simularse.
+En el trabajo se usa para formatear nombres completos en reportes, tarjetas de identificación o correos automáticos donde se requiere presentación formal.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar nombres de estudiantes con capitalización correcta}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{INITCAP}(\sqlColumn{nombre_estudiante}) \sqlKeyword{AS} \sqlColumn{nombre_formato}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo convierte los valores de \sqlColumn{nombre_estudiante} al formato Title Case: "JUAN PÉREZ" se mostrará como "Juan Pérez", "ana GARCÍA" como "Ana García" y "PEDRO" como "Pedro". Es especialmente útil cuando los datos vienen de formularios donde los usuarios escriben todo en mayúsculas o todo en minúsculas.
+¡OJO! INITCAP convierte a minúsculas todo lo que no es la primera letra de cada palabra. Así, "JAVIER" queda como "Javier" y no "JAVIER". Si necesitas conservar ciertas mayúsculas internas (como en siglas), INITCAP no es la función adecuada.
+}
+
+\ejemplo{Ejemplo 2 - Concatenar nombre y carrera con formato capitalizado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{CONCAT}(\sqlFunction{INITCAP}(\sqlColumn{nombre_estudiante}),\\
+\hspace*{1em}\sqlString{' - '}, \sqlFunction{INITCAP}(\sqlColumn{carrera_estudiante}))\\
+\sqlKeyword{AS} \sqlColumn{ficha_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí anidamos INITCAP dentro de CONCAT para generar una columna \sqlColumn{ficha_estudiante} con el formato "Juan Pérez - Informática". Este tipo de resultado se usa directamente en reportes PDF, correos automáticos o credenciales donde el texto debe verse presentable sin importar cómo estaba almacenado. Anidar funciones de texto es una práctica común en SQL.
+¡IMPORTANTE! Puedes anidar INITCAP con UPPER, LOWER, TRIM y otras funciones de texto. El orden de evaluación es de adentro hacia afuera: primero se evalúa la función más interna y su resultado alimenta la función externa.
+}
+
+\ejemplo{Ejemplo 3 - Formatear nombres de cursos en el resultado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso},\\
+\sqlFunction{INITCAP}(\sqlColumn{nombre_curso}) \sqlKeyword{AS} \sqlColumn{nombre_presentacion},\\
+\sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlColumn{semestre} \sqlClause{=} \sqlNumber{1};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo muestra los cursos del semestre \sqlNumber{1} con sus nombres en formato capitalizado, independientemente de cómo estén almacenados en la tabla. En una empresa esto se aplica cuando los datos provienen de migraciones o sistemas legacy donde el texto no sigue una convención de capitalización uniforme.
+¡OJO! Si el nombre del curso tiene siglas como "SQL" o "DBA", INITCAP las convertirá a "Sql" y "Dba". Para preservar siglas, tendrías que hacer una corrección posterior con REPLACE o manejar el formato al momento de insertar los datos.
+}
+
+\lineaDivisoriaComando

@@ -1,0 +1,51 @@
+% COMANDO: <> (Diferente a) | Categoría: Operadores de Comparación
+
+\comandoSQL{(DIFERENTE A)}
+\categoriaSQL{Operadores de Comparación}
+
+\descripcionTeorica{
+El operador diferente a (<>) compara dos valores y devuelve verdadero cuando son distintos entre sí. Es el operador opuesto al igual a (=): donde = incluye los que coinciden, <> incluye los que no coinciden.
+En SQL existe también la variante != para expresar lo mismo. Ambas funcionan de igual forma, pero <> es el símbolo definido por el estándar SQL, por lo que es más portable entre distintos motores de base de datos.
+Lo usarás para excluir categorías específicas de un resultado, filtrar registros que no tienen un estado determinado, o eliminar un valor puntual de un conjunto de datos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Excluir registros de un departamento específico}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{departamento}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{departamento} \sqlClause{<>} \sqlString{'Administración'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve todos los empleados que no pertenecen al departamento \sqlString{'Administración'}. El operador <> excluye del resultado exactamente los registros donde la columna coincide con el valor indicado.
+¡OJO! Al igual que con =, el texto debe coincidir exactamente, incluyendo mayúsculas y minúsculas. Si el departamento está guardado como \sqlString{'administración'} en minúsculas, la comparación con \sqlString{'Administración'} no funcionará como esperas.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar productos que no son de una categoría concreta}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{categoria}, \sqlColumn{precio_unitario}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlClause{<>} \sqlString{'Electrónica'}\\
+\sqlClause{ORDER BY} \sqlColumn{categoria} \sqlClause{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Muestra todos los productos excepto los de la categoría \sqlString{'Electrónica'}, ordenados por categoría de forma ascendente. Este tipo de exclusión es muy útil cuando es más fácil definir qué no quieres ver que enumerar todo lo que sí quieres.
+Cuando necesitas excluir más de un valor a la vez, considera usar \sqlCodeText{NOT IN} en vez de varias condiciones con <> combinadas con AND.
+}
+
+\ejemplo{Ejemplo 3 - Excluir un registro puntual por ID en un DELETE}{
+\begin{entornoSQL}
+\sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlClause{=} \sqlString{'Descontinuado'}\\
+\sqlKeyword{AND} \sqlColumn{id_producto} \sqlClause{<>} \sqlNumber{99};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Elimina todos los productos de la categoría \sqlString{'Descontinuado'} excepto el que tiene \sqlColumn{id_producto} igual a \sqlNumber{99}, que se preserva de forma explícita. Combinar = y <> en el mismo WHERE permite construir exclusiones quirúrgicas muy precisas.
+¡CUIDADO! Un DELETE mal formulado puede borrar registros que no debían eliminarse. Prueba siempre la condición con SELECT antes de ejecutar el DELETE definitivo.
+}
+
+\lineaDivisoriaComando

@@ -1,0 +1,52 @@
+% COMANDO: LAST_DAY | Categoría: Funciones de Fecha
+
+\comandoSQL{LAST\_DAY()}
+\categoriaSQL{Funciones de Fecha}
+
+\descripcionTeorica{
+La función LAST\_DAY() devuelve el último día del mes de la fecha que se le pasa como argumento.
+Su sintaxis es \texttt{LAST\_DAY(fecha)}: no importa qué día del mes sea la fecha ingresada, LAST\_DAY siempre devuelve el último día de ese mismo mes.
+Maneja automáticamente los meses con diferente cantidad de días (28, 29, 30 o 31) y los años bisiestos.
+Es especialmente útil para calcular fechas de cierre de mes, vencimientos al final del período o para saber cuántos días quedan hasta que termine el mes.
+En el trabajo se usa para calcular la fecha de corte mensual, el último día hábil del mes, fechas de vencimiento de facturas al fin de mes o para agrupar registros por período de cierre.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Obtener el último día del mes de una fecha específica}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{LAST_DAY}(\sqlString{'23/11/2023'}) \sqlKeyword{AS} \sqlColumn{ultimo_dia}\\
+\sqlKeyword{FROM} \sqlTable{dual};\\
+\sqlComment{Resultado: 30/11/2023}
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, directamente del documento de referencia del curso, muestra que el último día de noviembre de 2023 es el 30. LAST\_DAY sabe automáticamente que noviembre tiene 30 días. Si el mes fuera febrero de un año bisiesto, devolvería el 29; en un año normal, el 28. Esto evita tener que memorizar cuántos días tiene cada mes al construir consultas.
+¡OJO! La tabla \sqlTable{dual} es la tabla auxiliar de Oracle para evaluar expresiones sin una tabla real. LAST\_DAY se usa normalmente con columnas de fecha de una tabla, no con literales como en este ejemplo didáctico.
+}
+
+\ejemplo{Ejemplo 2 - Calcular el último día del mes de cada inscripción}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{fecha_inscripcion},\\
+\sqlFunction{LAST_DAY}(\sqlColumn{fecha_inscripcion}) \sqlKeyword{AS} \sqlColumn{cierre_mes}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo calcula la fecha de cierre del mes para cada inscripción: si un estudiante se inscribió el 15/03/2024, la fecha de cierre del mes es 31/03/2024. En una empresa esto se usa para calcular la fecha límite de procesamiento de cada registro dentro de su período mensual, o para asignar una fecha de corte de facturación a cada transacción.
+¡IMPORTANTE! Puedes restarle LAST\_DAY a la fecha actual para saber cuántos días quedan para el fin de mes: \texttt{LAST\_DAY(SYSDATE) - SYSDATE} devuelve el número de días restantes del mes actual.
+}
+
+\ejemplo{Ejemplo 3 - Filtrar inscripciones realizadas el último día del mes}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{fecha_inscripcion}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{fecha_inscripcion} \sqlClause{=} \sqlFunction{LAST_DAY}(\sqlColumn{fecha_inscripcion});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo filtra solo las inscripciones cuya \sqlColumn{fecha_inscripcion} coincide con el último día de su propio mes. Cuando LAST\_DAY de una fecha es igual a esa misma fecha, significa que la fecha es el último día del mes. En la práctica esto se usa para detectar transacciones de cierre de período, pagos realizados el último día del mes o eventos que ocurren al vencimiento del período.
+¡OJO! Si \sqlColumn{fecha\_inscripcion} incluye componente de tiempo (hora:minutos:segundos), la comparación con \texttt{=} puede fallar. En ese caso usa TRUNC primero: \texttt{TRUNC(\sqlColumn{fecha\_inscripcion}) = LAST\_DAY(\sqlColumn{fecha\_inscripcion})}.
+}
+
+\lineaDivisoriaComando

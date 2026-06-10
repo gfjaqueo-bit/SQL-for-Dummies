@@ -1,0 +1,53 @@
+% COMANDO: LPAD | Categoría: Funciones de Texto
+
+\comandoSQL{LPAD()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función LPAD() rellena una cadena de texto por la izquierda (al inicio) con un carácter especificado hasta que alcance una longitud total indicada.
+Su sintaxis es \texttt{LPAD(cadena, longitud\_total, caracter\_relleno)}: si la cadena ya es igual o más larga que la longitud indicada, LPAD la trunca desde la derecha.
+Es la función principal para formatear texto con alineación a la derecha o para rellenar códigos con ceros a la izquierda hasta un ancho fijo.
+Si la cadena original es más larga que la longitud indicada, LPAD la trunca devolviendo solo los primeros caracteres que quepan.
+En el trabajo se usa para generar códigos con ancho fijo, formatear números de factura o póliza, alinear columnas de texto en reportes o crear identificadores con ceros de relleno.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Rellenar nombres con asteriscos a la izquierda}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{LPAD}(\sqlColumn{nombre_estudiante}, \sqlNumber{15}, \sqlString{'*'})\\
+\sqlKeyword{AS} \sqlColumn{nombre_formateado}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo genera una columna de exactamente \sqlNumber{15} caracteres: si \sqlColumn{nombre_estudiante} es "Sofia" (5 caracteres), el resultado es "**********Sofia" (10 asteriscos más "Sofia"). Si el nombre ya tiene 15 o más caracteres, LPAD lo trunca. Esto reproduce el ejemplo del documento de referencia del curso y muestra cómo alinear texto a la derecha en columnas de ancho fijo.
+¡OJO! Si la cadena original es más larga que la longitud indicada, LPAD la recorta. "Alejandro García" (16 caracteres) con \texttt{LPAD(nombre, 15, \sqlString{'*'})} devolvería "Alejandro Garcí" (truncado sin aviso).
+}
+
+\ejemplo{Ejemplo 2 - Rellenar el ID del estudiante con ceros a la izquierda}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{LPAD}(\sqlColumn{id_estudiante}, \sqlNumber{6}, \sqlString{'0'})\\
+\sqlKeyword{AS} \sqlColumn{id_formateado}, \sqlColumn{nombre_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este es el uso más frecuente de LPAD en la práctica: generar identificadores numéricos con ancho fijo rellenando con ceros. El ID 1 aparece como "000001", el 42 como "000042" y el 9999 como "009999". En una empresa esto se usa para generar folios de facturas, pólizas, órdenes de trabajo o cualquier numeración que deba tener siempre el mismo ancho.
+¡IMPORTANTE! LPAD trabaja con texto, no con números. Si \sqlColumn{id\_estudiante} es de tipo NUMBER, Oracle lo convierte implícitamente a texto antes de rellenar. Para mayor control, usa TO\_CHAR primero: \texttt{LPAD(TO\_CHAR(\sqlColumn{id\_estudiante}), 6, \sqlString{'0'})}.
+}
+
+\ejemplo{Ejemplo 3 - Formatear semestres con guion de relleno para reportes}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{LPAD}(\sqlColumn{nombre_curso}, \sqlNumber{25}, \sqlString{'-'})\\
+\sqlKeyword{AS} \sqlColumn{curso_alineado}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{ORDER BY} \sqlColumn{semestre};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo alinea los nombres de los cursos a la derecha dentro de una columna de \sqlNumber{25} caracteres rellenando con guiones: "---Base de Datos I" o "------Fundamentos SQL". En reportes de texto plano o listados tabulares, esta alineación hace más fácil comparar los nombres visualmente. En la práctica laboral se usa para exportar reportes a formatos de texto fijo que requieren columnas alineadas.
+¡OJO! Para alineación a la izquierda (que es la más común para texto), usa RPAD. LPAD alinea a la derecha y se usa principalmente para números formateados como texto o identificadores con relleno al inicio.
+}
+
+\lineaDivisoriaComando

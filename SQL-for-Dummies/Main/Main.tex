@@ -21,6 +21,9 @@
 \chapter{Introducción a SQL}
 \section{Conceptos iniciales}
 
+%%========================================================================
+%% COMANDOS DDL
+%%========================================================================
 \chapter{Comandos DDL}
 \input{../Command/DDL/Create}
 \input{../Command/DDL/Alter}
@@ -29,6 +32,9 @@
 \input{../Command/DDL/Truncate}
 \input{../Command/DDL/Comment}
 
+%%========================================================================
+%% COMANDOS DML
+%%========================================================================
 \chapter{Comandos DML}
 \input{../Command/DML/Select}
 \input{../Command/DML/Insert}
@@ -38,16 +44,28 @@
 
 %%\input{../Command/DML/Call}
 %%\input{../Command/DML/Explain}
-
 %%\input{../Command/DML/Lock}
 %%\input{../Command/DML/Release}
 
-
+%%========================================================================
+%% COMANDOS DCL
+%%========================================================================
 \chapter{Comandos DCL}
 \input{../Command/DCL/Grant}
 \input{../Command/DCL/Revoke}
 \input{../Command/DCL/Deny}
 
+%%========================================================================
+%%COMANDOS TCL
+%%========================================================================
+\chapter{Comandos TCL}
+\input{../Command/TCL/Commit}
+\input{../Command/TCL/Rollback}
+\input{../Command/TCL/Savepoint}
+
+%%========================================================================
+%% CLAUSULAS
+%%========================================================================
 \chapter{Cláusulas}
 \input{../Command/Clausulas/From}
 \input{../Command/Clausulas/Where}
@@ -62,31 +80,49 @@
 \input{../Command/Clausulas/As}
 \input{../Command/Clausulas/Set}
 
-
-
-
+%%========================================================================
+%% OPERADORES MATEMATICOS
+%%========================================================================
 \chapter{Operadores Matemáticos}
+\input{../Command/Operadores-matematicos/Suma}
+\input{../Command/Operadores-matematicos/Resta}
+\input{../Command/Operadores-matematicos/Multiplicacion}
+\input{../Command/Operadores-matematicos/Division}
 
+%%========================================================================
+%% OPERADORES LOGICOS
+%%========================================================================
 \chapter{Operadores Lógicos}
+\input{../Command/Operadores-logicos/And}
+\input{../Command/Operadores-logicos/Or}
+\input{../Command/Operadores-logicos/Not}
 
+%%========================================================================
+%% OPERADORES DE COMPARACIÓN
+%%========================================================================
 \chapter{Operadores de Comparación}
+\input{../Command/Operadores-comparacion/Mayor-que}
+\input{../Command/Operadores-comparacion/Mayor-igual-que}
+\input{../Command/Operadores-comparacion/Menor-que}
+\input{../Command/Operadores-comparacion/Menor-igual-que}
+\input{../Command/Operadores-comparacion/igual-a}
+\input{../Command/Operadores-comparacion/diferente-a}
 
-
+%%========================================================================
+%% FILTRADO DE DATOS
+%%========================================================================
 \chapter{Filtrado de Datos}
-%\input{../Command/Filtrado/And}
-%\input{../Command/Filtrado/Or}
-%\input{../Command/Filtrado/Not}
-%\input{../Command/Filtrado/In}
-%\input{../Command/Filtrado/Between}
-%\input{../Command/Filtrado/Like}
-%\input{../Command/Filtrado/IsNull}
-%\input{../Command/Filtrado/Exists}
-%\input{../Command/Filtrado/Any}
-%\input{../Command/Filtrado/All}
+\input{../Command/Filtrado-Datos/Between}
+\input{../Command/Filtrado-Datos/In}
+\input{../Command/Filtrado-Datos/Case}
+\input{../Command/Filtrado-Datos/Like}
+\input{../Command/Filtrado-Datos/Is-Null}
+\input{../Command/Filtrado-Datos/Exists}
+\input{../Command/Filtrado-Datos/Any}
+\input{../Command/Filtrado-Datos/All}
+
 %\input{../Command/Filtrado/Some}
 %\input{../Command/Filtrado/Unique}
-%\input{../Command/Filtrado/GroupBy}
-%\input{../Command/Filtrado/Having}
 %\input{../Command/Filtrado/WithRollup}
 %\input{../Command/Filtrado/WithCube}
 %\input{../Command/Filtrado/WithGroupingSets}
@@ -106,14 +142,13 @@
 %\input{../Command/Filtrado/Lag}
 %\input{../Command/Filtrado/Lead}
 %\input{../Command/Filtrado/Fetch}
-%\input{../Command/Filtrado/Offset}
 %\input{../Command/Filtrado/RowCount}
 %\input{../Command/Filtrado/WithTies}
 %\input{../Command/Filtrado/WithoutTies}
 
-\input{../Command/Filtrado-Datos/Between}
-\input{../Command/Filtrado-Datos/In}
-
+%%========================================================================
+%% AGRUPACION DE DATOS
+%%========================================================================
 \chapter{Agrupación de Datos}
 \input{../Command/Agrupacion-datos/Group-by}
 \input{../Command/Agrupacion-datos/Having}
@@ -123,21 +158,86 @@
 \input{../Command/Agrupacion-datos/Max}
 \input{../Command/Agrupacion-datos/Min}
 
-\chapter{Control de Transacciones}
-
+%%========================================================================
+%% FUNCIONES DE TEXTO
+%%========================================================================
 \chapter{Funciones de Texto}
+\input{../Command/Funciones-Texto/Upper}
+\input{../Command/Funciones-Texto/Lower}
+\input{../Command/Funciones-Texto/Initcap}
+\input{../Command/Funciones-Texto/Length}
+\input{../Command/Funciones-Texto/Substr}
+\input{../Command/Funciones-Texto/Instr}
+\input{../Command/Funciones-Texto/Concat}
+\input{../Command/Funciones-Texto/Replace}
+\input{../Command/Funciones-Texto/Trim}
+\input{../Command/Funciones-Texto/Ltrim}
+\input{../Command/Funciones-Texto/Rtrim}
+\input{../Command/Funciones-Texto/Lpad}
+\input{../Command/Funciones-Texto/Rpad}
 
+%%========================================================================
+%% FUNCIONES NUMERICAS
+%%========================================================================
 \chapter{Funciones Numéricas}
+\input{../Command/Funciones-Numericas/Round}
+\input{../Command/Funciones-Numericas/Trunc}
+\input{../Command/Funciones-Numericas/Mod}
 
+%%========================================================================
+%% FUNCIONES DE FECHA
+%%========================================================================
 \chapter{Funciones de Fecha}
+\input{../Command/Funciones-Fechas/Sysdate}
+\input{../Command/Funciones-Fechas/Months-Between}
+\input{../Command/Funciones-Fechas/Add-Months}
+\input{../Command/Funciones-Fechas/Last-Day}
+\input{../Command/Funciones-Fechas/Next-Day}
+\input{../Command/Funciones-Fechas/Extract}
 
 \chapter{Otros Comandos}
 
+%%========================================================================
+%% CONVERSION DE DATOS
+%%========================================================================
 \chapter{Conversión de Datos}
+\input{../Command/Conversion/To-Char}
+\input{../Command/Conversion/To-Date}
+\input{../Command/Conversion/To-Number}
 
-\chapter{JOINs}
+%%========================================================================
+%% JOIN
+%%========================================================================
+\chapter{JOIN}
+\input{../Command/Join/Inner-join}
+\input{../Command/Join/Left-join}
+\input{../Command/Join/Left-Outer-join}
+\input{../Command/Join/Right-join}
+\input{../Command/Join/Right-Outer-join}
+\input{../Command/Join/Full-join}
+\input{../Command/Join/Full-Outer-join}
+\input{../Command/Join/Cross-join}
+\input{../Command/Join/Nonequi-join}
+\input{../Command/Join/Self-join}
+\input{../Command/Join/Join-doble}
+\input{../Command/Join/Join-doble-pk}
+\input{../Command/Join/Join-Triple}
+\input{../Command/Join/Join-Triple-pk}
 
+%%========================================================================
+%% SUBCONSULTAS
+%%========================================================================
 \chapter{Subconsultas}
+\input{../Command/Subconsultas/Subconsulta-Igual}
+\input{../Command/Subconsultas/Subconsulta-Diferente}
+\input{../Command/Subconsultas/Subconsulta-Mayor}
+\input{../Command/Subconsultas/Subconsulta-Menor}
+\input{../Command/Subconsultas/Subconsulta-Mayor-Igual}
+\input{../Command/Subconsultas/Subconsulta-Menor-Igual}
+\input{../Command/Subconsultas/Subconsulta-In}
+\input{../Command/Subconsultas/Subconsulta-All}
+\input{../Command/Subconsultas/Subconsulta-Any}
+\input{../Command/Subconsultas/Subconsulta-Exists}
 
 \chapter{Operadores SET}
 

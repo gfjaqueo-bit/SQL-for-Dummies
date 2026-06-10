@@ -1,0 +1,52 @@
+% COMANDO: LOWER | Categoría: Funciones de Texto
+
+\comandoSQL{LOWER()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función LOWER() convierte todos los caracteres de una cadena de texto a minúsculas.
+Al igual que UPPER, es muy útil para estandarizar datos antes de comparar o filtrar cuando no se puede controlar cómo fueron ingresados originalmente.
+Se puede usar en el SELECT para mostrar el texto en minúsculas o en el WHERE para hacer comparaciones insensibles al caso.
+La diferencia práctica con UPPER es de convención: algunos sistemas normalizan todo a minúsculas, otros a mayúsculas; lo importante es ser consistente.
+En el trabajo se usa frecuentemente para normalizar correos electrónicos, nombres de usuario o cualquier campo donde el case sensitive pueda causar duplicados o errores de búsqueda.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar carreras en minúsculas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{LOWER}(\sqlColumn{carrera_estudiante}) \sqlKeyword{AS} \sqlColumn{carrera_minusculas}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo genera una columna \sqlColumn{carrera_minusculas} que muestra el valor de \sqlColumn{carrera_estudiante} en minúsculas, sin modificar el dato original. Si la tabla tiene "INFORMÁTICA", "Informática" e "informática", todos aparecerán como "informática" en el resultado.
+¡OJO! Como en UPPER, LOWER no modifica la tabla. Solo transforma la presentación en el resultado de la consulta.
+}
+
+\ejemplo{Ejemplo 2 - Contar estudiantes de una carrera ignorando el case sensitive}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{COUNT}(*) \sqlKeyword{AS} \sqlColumn{total_estudiantes}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{LOWER}(\sqlColumn{carrera_estudiante}) \sqlClause{=} \sqlString{'informatica'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí LOWER garantiza que el conteo incluya todos los registros sin importar cómo fue ingresada la carrera. Si no se usa LOWER y la tabla tiene "Informática", "INFORMATICA" e "informatica", la comparación exacta con \sqlString{'informatica'} perdería los otros dos. En una empresa esto evita subtotales incorrectos en reportes de datos mal estandarizados.
+¡IMPORTANTE! En PostgreSQL la función equivalente para búsquedas insensibles al caso es ILIKE. En SQL Server se puede usar COLLATE para comparaciones sin distinción. LOWER() es la solución estándar que funciona en todos los motores.
+}
+
+\ejemplo{Ejemplo 3 - Normalizar email para comparación}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{email_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{LOWER}(\sqlColumn{email_estudiante}) \sqlClause{LIKE} \sqlString{'\%@duoc.cl'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo busca todos los estudiantes cuyo correo pertenece al dominio @duoc.cl, sin importar si el dominio fue escrito como "@DUOC.CL", "@Duoc.Cl" o "@duoc.cl". En la práctica laboral los correos deben siempre compararse en minúsculas porque técnicamente el dominio es insensible al caso pero los datos pueden estar ingresados de formas distintas.
+¡OJO! LOWER y UPPER tienen costo de procesamiento. Si el rendimiento es crítico y la tabla es grande, considera almacenar el correo normalizado directamente en minúsculas al momento de insertar el registro, en lugar de normalizar en cada consulta.
+}
+
+\lineaDivisoriaComando

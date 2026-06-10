@@ -1,0 +1,48 @@
+% COMANDO: INNER JOIN | Categoría: JOINs
+
+\comandoSQL{INNER JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+INNER JOIN retorna únicamente las filas que tienen una coincidencia en AMBAS tablas según la condición definida en la cláusula ON. Si un registro de la tabla izquierda no tiene un equivalente en la tabla derecha, ese registro se excluye del resultado. Lo mismo ocurre al revés. Es el JOIN más común y el punto de partida para entender todos los demás.
+La condición ON especifica cuál es la columna que relaciona a ambas tablas, normalmente una clave primaria de una tabla con una clave foránea de la otra. Se puede escribir como JOIN a secas (sin la palabra INNER) y el resultado es exactamente el mismo, ya que INNER es el comportamiento por defecto cuando no se especifica tipo.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Obtener el nombre del estudiante junto con el nombre de su carrera}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.apellido}, \sqlColumn{c.nombre\_carrera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlColumn{e}\\
+\sqlKeyword{INNER JOIN} \sqlTable{Carreras} \sqlColumn{c} \sqlKeyword{ON} (\sqlColumn{e.carrera\_id} \sqlClause{=} \sqlColumn{c.id\_carrera});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La tabla \sqlTable{Estudiantes} tiene una columna \sqlColumn{carrera\_id} que referencia la clave primaria \sqlColumn{id\_carrera} de la tabla \sqlTable{Carreras}. INNER JOIN cruza ambas tablas y entrega solo los estudiantes que tienen una carrera registrada. Si un estudiante tiene \sqlColumn{carrera\_id} en NULL o con un valor que no existe en \sqlTable{Carreras}, no aparece en el resultado.
+}
+
+\ejemplo{Ejemplo 2 - Listar los clientes que han realizado al menos un pedido}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlColumn{p.fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{INNER JOIN} \sqlTable{Pedidos} \sqlColumn{p} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{p.id\_cliente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este query une \sqlTable{Clientes} con \sqlTable{Pedidos} y devuelve solo los clientes que tienen al menos un pedido registrado. Los clientes sin pedidos no aparecen. Un mismo cliente puede aparecer múltiples veces en el resultado si tiene más de un pedido, una fila por cada pedido. Esto es útil para generar informes de actividad comercial.
+}
+
+\ejemplo{Ejemplo 3 - Mostrar productos junto con el nombre de su categoría}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p.nombre\_producto}, \sqlColumn{p.precio}, \sqlColumn{cat.nombre\_categoria}\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p}\\
+\sqlKeyword{INNER JOIN} \sqlTable{Categorias} \sqlColumn{cat} \sqlKeyword{ON} (\sqlColumn{p.categoria\_id} \sqlClause{=} \sqlColumn{cat.id\_categoria})\\
+\sqlKeyword{ORDER BY} \sqlColumn{cat.nombre\_categoria} \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se obtiene el nombre y precio de cada producto junto con la categoría a la que pertenece, ordenado alfabéticamente por categoría. Los productos sin categoría asignada no aparecen en el resultado debido a la naturaleza del INNER JOIN. Agregar ORDER BY facilita la lectura del catálogo agrupado visualmente por tipo de producto.
+¡OJO! Aunque puedes escribir solo JOIN (sin INNER), es buena práctica escribir INNER JOIN explícitamente para dejar en claro tu intención y distinguirlo de un LEFT JOIN o RIGHT JOIN a simple vista.
+}
+
+\lineaDivisoriaComando

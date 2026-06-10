@@ -1,0 +1,57 @@
+% COMANDO: EXTRACT | Categoría: Funciones de Fecha
+
+\comandoSQL{EXTRACT()}
+\categoriaSQL{Funciones de Fecha}
+
+\descripcionTeorica{
+La función EXTRACT() extrae una parte específica de una fecha o timestamp: el año, mes, día, hora, minutos o segundos.
+Su sintaxis es \texttt{EXTRACT(parte FROM fecha)}, donde \texttt{parte} puede ser YEAR, MONTH, DAY, HOUR, MINUTE o SECOND.
+Devuelve un número entero, lo que permite usarlo directamente en comparaciones numéricas, cálculos o agrupaciones.
+Es la forma estándar SQL de obtener componentes de una fecha, compatible con Oracle, PostgreSQL y en versiones recientes de MySQL (para otros motores existe YEAR(), MONTH(), DAY() como funciones separadas).
+En el trabajo se usa constantemente para filtrar por año, agrupar por mes, extraer el día para reportes diarios, o construir condiciones temporales sin necesitar comparar fechas completas.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Extraer el año de nacimiento de los estudiantes}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{EXTRACT}(\sqlKeyword{YEAR} \sqlKeyword{FROM} \sqlColumn{fecha_inscripcion})\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{anio_inscripcion}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo extrae el año de \sqlColumn{fecha_inscripcion} para cada inscripción. Si la fecha es '15/03/2024', el resultado es 2024. Esto permite agrupar inscripciones por año o filtrar solo un período específico. En la práctica laboral se usa para generar reportes anuales, calcular el año de ingreso de empleados o verificar el año de una transacción sin comparar fechas completas.
+¡OJO! EXTRACT devuelve un número entero, no una fecha. Puedes usarlo directamente en comparaciones numéricas: \texttt{EXTRACT(YEAR FROM fecha) = 2024} es más claro que comparar fechas con BETWEEN para todo un año.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar inscripciones de estudiantes nacidos en un mes específico}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{fecha_inscripcion}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlFunction{EXTRACT}(\sqlKeyword{MONTH} \sqlKeyword{FROM} \sqlColumn{fecha_inscripcion})\\
+\hspace*{1em}\sqlClause{=} \sqlNumber{3};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo filtra solo las inscripciones del mes \sqlNumber{3} (marzo), de cualquier año. EXTRACT(MONTH FROM fecha) devuelve un número entre 1 y 12. Esto es mucho más limpio que usar BETWEEN con fechas para capturar todos los registros de un mes en particular. En una empresa se usa para comparar ventas del mismo mes entre distintos años o generar reportes mensuales consolidados.
+¡IMPORTANTE! EXTRACT(MONTH FROM fecha) devuelve el número del mes (1=enero, 12=diciembre), no el nombre. Si necesitas el nombre, combínalo con TO\_CHAR: \texttt{TO\_CHAR(\sqlColumn{fecha\_inscripcion}, 'MONTH')}.
+}
+
+\ejemplo{Ejemplo 3 - Extraer el día para analizar patrones de inscripción}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{EXTRACT}(\sqlKeyword{DAY} \sqlKeyword{FROM} \sqlColumn{fecha_inscripcion})\\
+\hspace*{1em}\sqlKeyword{AS} \sqlColumn{dia_inscripcion},\\
+\sqlFunction{COUNT}(*) \sqlKeyword{AS} \sqlColumn{total_inscripciones}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{GROUP BY} \sqlFunction{EXTRACT}(\sqlKeyword{DAY} \sqlKeyword{FROM} \sqlColumn{fecha_inscripcion})\\
+\sqlKeyword{ORDER BY} \sqlColumn{dia_inscripcion};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo agrupa las inscripciones por día del mes (del 1 al 31) para ver en qué días se inscriben más estudiantes. Si el día 1 tiene 50 inscripciones y el día 15 tiene 3, se puede identificar que los inicios de mes son los más activos. En la práctica laboral este tipo de análisis revela patrones de comportamiento: días de mayor venta, días de mayor tráfico o picos de actividad en un sistema.
+¡OJO! EXTRACT puede usarse tanto en el SELECT como en el WHERE y el GROUP BY. En el GROUP BY, repite la expresión completa: \texttt{GROUP BY EXTRACT(DAY FROM \sqlColumn{fecha\_inscripcion})}, ya que no puedes usar el alias definido en el SELECT dentro del GROUP BY en Oracle.
+}
+
+\lineaDivisoriaComando

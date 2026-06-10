@@ -1,0 +1,49 @@
+% COMANDO: - (Resta) | Categoría: Operadores Matemáticos
+
+\comandoSQL{(RESTA)}
+\categoriaSQL{Operadores Matemáticos}
+
+\descripcionTeorica{
+El operador de resta (-) realiza sustracción entre valores numéricos en una consulta SQL. Puedes usarlo para calcular diferencias entre columnas, descontar valores fijos o medir variaciones entre dos campos numéricos.
+Al igual que el operador +, trabaja fila por fila y entrega el resultado como una columna calculada sin modificar los datos originales de la tabla.
+En el trabajo lo vas a ver seguido en cálculos de descuentos, márgenes de ganancia, diferencias de stock o cualquier escenario donde necesites restar un valor a otro para obtener un resultado derivado.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Calcular el precio neto después de aplicar un descuento}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario} \sqlClause{-} \sqlColumn{descuento_aplicado} \sqlKeyword{AS} \sqlColumn{precio_neto}\\
+\sqlKeyword{FROM} \sqlTable{Productos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se resta el \sqlCodeText{descuento_aplicado} al \sqlCodeText{precio_unitario} de cada producto para obtener el \sqlCodeText{precio_neto}, que es lo que realmente se cobra al cliente. El resultado es una columna calculada que no existe físicamente en la tabla.
+¡OJO! Si el descuento es mayor que el precio unitario, el resultado será negativo. Siempre valida que los datos tengan sentido de negocio antes de presentar un resultado calculado a un usuario o sistema externo.
+}
+
+\ejemplo{Ejemplo 2 - Restar un costo fijo para estimar el margen de ganancia}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario} \sqlClause{-} \sqlNumber{15000} \sqlKeyword{AS} \sqlColumn{margen_estimado}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio_unitario} \sqlClause{>} \sqlNumber{15000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Calcula el margen estimado descontando un costo fijo de \sqlNumber{15000} a cada producto, pero solo incluye los que tienen precio superior al costo para evitar resultados negativos desde el origen.
+Combinar el operador - con un WHERE bien pensado es una práctica útil para asegurar que los cálculos devuelvan valores válidos y con sentido antes de procesar la información.
+}
+
+\ejemplo{Ejemplo 3 - Usar la resta dentro de un UPDATE para actualizar stock}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Productos}\\
+\sqlKeyword{SET} \sqlColumn{stock_disponible} \sqlClause{=} \sqlColumn{stock_disponible} \sqlClause{-} \sqlNumber{10}\\
+\sqlKeyword{WHERE} \sqlColumn{id_producto} \sqlClause{=} \sqlNumber{5};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Descuenta \sqlNumber{10} unidades del \sqlCodeText{stock_disponible} del producto con \sqlCodeText{id_producto} igual a \sqlNumber{5}. Este patrón es habitual en sistemas de inventario cuando se registra una venta o salida de mercadería.
+¡CUIDADO! Antes de ejecutar un UPDATE en producción, prueba primero con un SELECT usando el mismo WHERE para confirmar exactamente qué registros serán afectados. Un UPDATE sin WHERE correcto puede modificar toda la tabla.
+}
+
+\lineaDivisoriaComando

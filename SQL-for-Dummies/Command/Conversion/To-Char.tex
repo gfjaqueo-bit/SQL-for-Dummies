@@ -1,0 +1,51 @@
+% COMANDO: TO_CHAR | Categoría: Conversión de Datos
+
+\comandoSQL{TO\_CHAR}
+\categoriaSQL{Conversión de Datos}
+
+\descripcionTeorica{
+TO\_CHAR convierte un valor numérico o de fecha a una cadena de texto con formato específico. Es la función de conversión más utilizada en Oracle SQL porque permite presentar números y fechas exactamente como se necesitan en un reporte, sin modificar los datos almacenados en la base de datos.
+Para números, TO\_CHAR acepta máscaras de formato como \texttt{9,999.99} (con separadores de miles y decimales) o \texttt{L99,999} (con símbolo de moneda local). Para fechas, acepta máscaras como \texttt{DD/MM/YYYY}, \texttt{DD-MON-YYYY}, \texttt{YYYY} o incluso \texttt{DAY} para obtener el nombre del día de la semana.
+La función toma dos argumentos: el valor a convertir y la máscara de formato. Si se omite la máscara, Oracle aplica el formato por defecto del sistema, que puede variar entre instalaciones.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Mostrar salarios con formato de moneda y separador de miles}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido},\\
+\sqlFunction{TO\_CHAR}(\sqlColumn{salario}, \sqlString{'99,999,999'}) \sqlKeyword{AS} \sqlColumn{salario\_formato}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{ORDER BY} \sqlColumn{salario} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La máscara \sqlString{'99,999,999'} formatea el número con separadores de miles usando coma. Si un empleado tiene salario \sqlNumber{950000}, TO\_CHAR lo convierte al texto \sqlString{'950,000'}. El resultado de TO\_CHAR es un VARCHAR (texto), no un número, por lo que ya no se puede usar en cálculos matemáticos directamente. Su propósito es exclusivamente de presentación en reportes.
+}
+
+\ejemplo{Ejemplo 2 - Formatear fechas para mostrarlas en formato legible DD/MM/YYYY}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido},\\
+\sqlFunction{TO\_CHAR}(\sqlColumn{fecha\_contratacion}, \sqlString{'DD/MM/YYYY'}) \sqlKeyword{AS} \sqlColumn{fecha\_formato},\\
+\sqlFunction{TO\_CHAR}(\sqlColumn{fecha\_contratacion}, \sqlString{'DAY'}) \sqlKeyword{AS} \sqlColumn{dia\_semana}\\
+\sqlKeyword{FROM} \sqlTable{Empleados};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se aplican dos TO\_CHAR sobre la misma columna \sqlColumn{fecha\_contratacion}: la primera usa la máscara \sqlString{'DD/MM/YYYY'} para mostrar la fecha en formato chileno estándar, y la segunda usa \sqlString{'DAY'} para obtener el nombre del día de la semana en que fue contratado el empleado. Ambas columnas de resultado son texto. Esta doble conversión en una sola consulta es muy útil para reportes de recursos humanos.
+}
+
+\ejemplo{Ejemplo 3 - Generar un reporte combinando texto y fecha formateada en una sola columna}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre} \sqlClause{||} \sqlString{' fue contratado el '} \sqlClause{||} \sqlFunction{TO\_CHAR}(\sqlColumn{fecha\_contratacion}, \sqlString{'DD'})\\
+\sqlClause{||} \sqlString{' de '} \sqlClause{||} \sqlFunction{TO\_CHAR}(\sqlColumn{fecha\_contratacion}, \sqlString{'MONTH'})\\
+\sqlClause{||} \sqlString{' del '} \sqlClause{||} \sqlFunction{TO\_CHAR}(\sqlColumn{fecha\_contratacion}, \sqlString{'YYYY'}) \sqlKeyword{AS} \sqlColumn{descripcion}\\
+\sqlKeyword{FROM} \sqlTable{Empleados};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+TO\_CHAR se usa tres veces para extraer partes distintas de la misma fecha: el día con \sqlString{'DD'}, el mes con \sqlString{'MONTH'} y el año con \sqlString{'YYYY'}. El operador de concatenación \texttt{||} une los fragmentos con texto fijo para generar una oración descriptiva completa como \sqlString{'Ana Torres fue contratado el 15 de MARZO del 2022'}. Es una técnica muy usada para generar reportes con texto narrativo a partir de datos estructurados.
+¡OJO! TO\_CHAR es específica de Oracle SQL. En MySQL se usa DATE\_FORMAT y en SQL Server se usa FORMAT o CONVERT. Si tu proyecto debe ser compatible con múltiples motores, considera estandarizar en CAST o en el estándar ANSI.
+}
+
+\lineaDivisoriaComando

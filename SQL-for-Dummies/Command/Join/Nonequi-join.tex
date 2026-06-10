@@ -1,0 +1,54 @@
+% COMANDO: NONEQUIJOIN | Categoría: JOINs
+
+\comandoSQL{NONEQUIJOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+Un NONEQUIJOIN (JOIN de no igualdad) es un JOIN donde la condición de unión usa operadores de comparación distintos al signo igual: mayor que (\textgreater), menor que (\textless), mayor o igual que (\textgreater=), menor o igual que (\textless=) o BETWEEN. A diferencia de los JOINs tradicionales que unen filas con valores idénticos en las columnas de unión, aquí las filas se unen cuando cumplen una condición de rango o desigualdad.
+Es muy útil cuando los datos de una tabla deben clasificarse según rangos definidos en otra tabla, como asignar una categoría salarial a cada empleado según un rango de salarios, o clasificar ventas por tramos de fecha definidos en un calendario.
+No es un tipo de JOIN separado en la sintaxis de SQL: se escribe igual que un INNER JOIN o LEFT JOIN, pero cambiando el operador en la cláusula ON.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Clasificar a cada empleado según su rango salarial}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.salario}, \sqlColumn{r.categoria\_salarial}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{JOIN} \sqlTable{Rangos\_Salariales} \sqlColumn{r}\\
+\sqlKeyword{ON} (\sqlColumn{e.salario} \sqlClause{BETWEEN} \sqlColumn{r.salario\_minimo} \sqlKeyword{AND} \sqlColumn{r.salario\_maximo})\\
+\sqlKeyword{ORDER BY} \sqlColumn{e.salario} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Cada empleado se une con el rango salarial cuyo mínimo y máximo contiene su salario. La condición BETWEEN establece que el salario del empleado debe estar dentro del intervalo definido en \sqlTable{Rangos\_Salariales}. Esta estructura evita tener que actualizar manualmente la categoría de cada empleado cuando cambia su sueldo.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar empleados con salario superior al mínimo del rango alto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.salario}, \sqlColumn{r.salario\_minimo}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{JOIN} \sqlTable{Rangos\_Salariales} \sqlColumn{r}\\
+\sqlKeyword{ON} (\sqlColumn{e.salario} \sqlClause{>} \sqlColumn{r.salario\_minimo})\\
+\sqlKeyword{WHERE} \sqlColumn{r.id\_rango} \sqlClause{=} \sqlString{'alto'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La condición ON usa el operador mayor que en lugar de igualdad. Solo se unen los empleados cuyo salario supera el salario mínimo del rango definido como \sqlString{'alto'} en la tabla \sqlTable{Rangos\_Salariales}. El filtro WHERE refina la unión al rango específico que interesa. Es útil para identificar empleados que califican para ciertos beneficios o bonificaciones por nivel de renta.
+}
+
+\ejemplo{Ejemplo 3 - Identificar pedidos realizados dentro de un periodo de campaña comercial}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p.id\_pedido}, \sqlColumn{p.fecha\_pedido}, \sqlColumn{camp.nombre\_campania}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{p}\\
+\sqlKeyword{JOIN} \sqlTable{Campanias} \sqlColumn{camp}\\
+\sqlKeyword{ON} (\sqlColumn{p.fecha\_pedido} \sqlClause{BETWEEN} \sqlColumn{camp.fecha\_inicio} \sqlKeyword{AND} \sqlColumn{camp.fecha\_fin})\\
+\sqlKeyword{ORDER BY} \sqlColumn{camp.nombre\_campania};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Cada pedido se asocia con la campaña comercial vigente en su fecha. La condición ON verifica si la \sqlColumn{fecha\_pedido} está dentro del rango definido por \sqlColumn{fecha\_inicio} y \sqlColumn{fecha\_fin} de la tabla \sqlTable{Campanias}. Si un pedido cae en fechas donde se solapan dos campañas, aparecerá una vez por cada campaña que lo cubra.
+¡OJO! Si las campañas tienen fechas solapadas, un pedido puede unirse con más de una campaña y aparecer varias veces en el resultado. Diseña los rangos de la tabla de referencia sin solapamientos para evitar duplicados no deseados.
+}
+
+\lineaDivisoriaComando

@@ -1,0 +1,64 @@
+% COMANDO: Subconsulta con ANY | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON ANY}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+El operador ANY en una subconsulta de múltiples filas compara un valor contra el conjunto de resultados de la subconsulta y devuelve verdadero si la condición se cumple con AL MENOS UNO de los valores del conjunto. Es suficiente con que la comparación sea verdadera para un solo elemento de la lista para que la fila quede incluida en el resultado.
+Se usa combinado con operadores: \textgreater ANY (mayor que al menos uno), \textless ANY (menor que al menos uno), \textgreater= ANY, \textless= ANY, = ANY (equivalente a IN). Funciona como un OR encadenado: columna \textgreater valor1 OR columna \textgreater valor2 OR columna \textgreater valor3.
+La equivalencia práctica más útil: columna \textgreater ANY(subconsulta) es idéntico a columna \textgreater MIN(subconsulta). Si el conjunto es \{100, 200, 300\}, \textgreater ANY equivale a \textgreater 100, que es el filtro más amplio posible.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Pedidos realizados después de al menos una fecha de pedido de clientes en Valparaíso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id\_pedido}, \sqlColumn{id\_cliente}, \sqlColumn{fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos}\\
+\sqlKeyword{WHERE} \sqlColumn{fecha\_pedido} \sqlClause{>} \sqlKeyword{ANY} (\\
+\sqlKeyword{SELECT} \sqlColumn{fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{p}\\
+\sqlKeyword{JOIN} \sqlTable{Clientes} \sqlColumn{c} \sqlKeyword{ON} (\sqlColumn{p.id\_cliente} \sqlClause{=} \sqlColumn{c.id\_cliente})\\
+\sqlKeyword{WHERE} \sqlColumn{c.ciudad} \sqlClause{=} \sqlString{'Valparaíso'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{fecha\_pedido};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta devuelve todas las fechas de pedido de clientes de Valparaíso. La consulta externa devuelve los pedidos con fecha posterior a AL MENOS UNA de esas fechas. Como ANY actúa como MIN, esto equivale a ser posterior al pedido más antiguo de Valparaíso. El resultado es amplio: cualquier pedido más reciente que el más viejo de Valparaíso aparece, sin importar cuán reciente sea.
+}
+
+\ejemplo{Ejemplo 2 - Productos cuyo precio es menor que el precio de al menos un producto premium}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto}, \sqlColumn{precio}, \sqlColumn{categoria}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio} \sqlClause{<} \sqlKeyword{ANY} (\\
+\sqlKeyword{SELECT} \sqlColumn{precio}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlClause{=} \sqlString{'Premium'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{precio} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta devuelve los precios de todos los productos Premium. La consulta externa devuelve los productos cuyo precio es menor que al menos uno de esos precios Premium. Como ANY equivale a MIN, esto incluye todos los productos más baratos que el producto Premium más económico. En la práctica, si el producto Premium más barato vale \$50.000, aparecen todos los productos con menos de \$50.000.
+}
+
+\ejemplo{Ejemplo 3 - Empleados que ganan más que al menos uno de los practicantes}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{salario}, \sqlColumn{cargo}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{salario} \sqlClause{>} \sqlKeyword{ANY} (\\
+\sqlKeyword{SELECT} \sqlColumn{salario}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{cargo} \sqlClause{=} \sqlString{'Practicante'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{salario} \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta devuelve los salarios de todos los practicantes. La consulta externa devuelve los empleados que ganan más que AL MENOS UNO de los practicantes. Como ANY actúa como MIN, esto incluye a todos los que superan al practicante con menor salario. Comparado con ALL (que exigiría superar al practicante mejor pagado), ANY es un filtro mucho más permisivo e inclusivo.
+¡OJO! La diferencia entre ANY y ALL es fundamental: ANY es OR (basta con superar a uno), ALL es AND (hay que superar a todos). Elegir el operador incorrecto puede cambiar radicalmente el conjunto de filas retornadas.
+}
+
+\lineaDivisoriaComando

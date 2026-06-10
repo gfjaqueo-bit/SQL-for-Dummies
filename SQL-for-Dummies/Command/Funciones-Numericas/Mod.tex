@@ -1,0 +1,53 @@
+% COMANDO: MOD | Categoría: Funciones Numéricas
+
+\comandoSQL{MOD()}
+\categoriaSQL{Funciones Numéricas}
+
+\descripcionTeorica{
+La función MOD() devuelve el resto (residuo) de la división entera entre dos números: \texttt{MOD(dividendo, divisor)}.
+Es el equivalente SQL del operador módulo (\texttt{\%}) que existe en la mayoría de los lenguajes de programación.
+Si el residuo es 0, el dividendo es divisible exactamente por el divisor; si no lo es, el residuo indica cuánto sobra después de la división entera.
+Un uso muy común es verificar si un número es par (si \texttt{MOD(n, 2) = 0}) o impar (si \texttt{MOD(n, 2) = 1}).
+En el trabajo se usa para filtrar registros según posición (cada N filas), verificar divisibilidad, detectar patrones periódicos en datos o calcular residuos en procesos de distribución.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Detectar si la edad de un estudiante es par o impar}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante},\\
+\sqlFunction{MOD}(\sqlColumn{edad_estudiante}, \sqlNumber{2}) \sqlKeyword{AS} \sqlColumn{residuo}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, directamente del documento de referencia del curso, calcula \texttt{MOD(edad, 2)} para cada estudiante: si el resultado es 0 la edad es par, si es 1 la edad es impar. "18 → 0 (par)", "21 → 1 (impar)". En la práctica este mismo patrón se usa para distinguir registros en posiciones pares e impares, alternar colores en reportes o identificar filas según su paridad.
+¡OJO! MOD con un divisor negativo puede dar resultados distintos según el motor. En Oracle, el signo del resultado de MOD sigue el signo del dividendo: \texttt{MOD(-7, 2)} = -1. Para evitar sorpresas, usa siempre divisores positivos en aplicaciones de negocio.
+}
+
+\ejemplo{Ejemplo 2 - Filtrar solo los estudiantes con ID par}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_estudiante}, \sqlColumn{nombre_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{MOD}(\sqlColumn{id_estudiante}, \sqlNumber{2}) \sqlClause{=} \sqlNumber{0};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí usamos MOD en el WHERE para filtrar solo los estudiantes con \sqlColumn{id_estudiante} par. Esto es útil para dividir una tabla en dos grupos de igual tamaño, por ejemplo, para asignar grupos de trabajo A y B de forma alternada. En una empresa se usa para distribuir registros entre servidores, asignar cargas de trabajo o seleccionar una muestra alternada de datos para pruebas.
+¡IMPORTANTE! Para filtrar los impares: \texttt{MOD(\sqlColumn{id\_estudiante}, 2) = 1}. Para seleccionar cada tercera fila: \texttt{MOD(\sqlColumn{id\_estudiante}, 3) = 0}. El patrón generaliza a cualquier período de muestreo.
+}
+
+\ejemplo{Ejemplo 3 - Calcular el residuo de repartir notas en grupos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{nota_final},\\
+\sqlFunction{MOD}(\sqlColumn{nota_final}, \sqlNumber{3}) \sqlKeyword{AS} \sqlColumn{residuo_grupo}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{nota_final} \sqlClause{IS NOT NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo calcula el residuo de dividir \sqlColumn{nota_final} entre \sqlNumber{3}: las notas que son múltiplos de 3 (3, 6, 9) dan residuo 0; las demás dan 1 o 2. Esto permite agrupar registros en 3 categorías según el residuo. En la práctica laboral, distribuir registros entre N grupos usando MOD es una técnica estándar para balancear cargas, asignar tareas rotativas o crear particiones de datos.
+¡OJO! \texttt{MOD(numero, 0)} genera un error de división por cero. Siempre verifica que el divisor no sea cero antes de usar MOD, especialmente si el divisor viene de una columna cuyos valores pueden ser 0.
+}
+
+\lineaDivisoriaComando

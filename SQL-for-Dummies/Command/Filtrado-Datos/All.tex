@@ -1,0 +1,70 @@
+% COMANDO: ALL | Categoría: Filtrado de Datos
+
+\comandoSQL{ALL}
+\categoriaSQL{Filtrado de Datos}
+
+\descripcionTeorica{
+El operador ALL compara un valor con cada uno de los resultados devueltos por una subconsulta, y la condición solo se cumple si la comparación es verdadera para todos y cada uno de esos valores sin excepción.
+Al igual que ANY, se usa siempre junto a un operador de comparación: \texttt{> ALL}, \texttt{< ALL}, \texttt{= ALL}, \texttt{>= ALL}, etc.
+Sus formas más comunes son \texttt{> ALL} —que equivale a "mayor que el máximo del conjunto"— y \texttt{< ALL} —que equivale a "menor que el mínimo del conjunto".
+Si la subconsulta devuelve un conjunto vacío, la condición con ALL se considera verdadera para todos los registros de la consulta principal, comportamiento opuesto al de ANY con conjunto vacío.
+En el trabajo se usa para encontrar registros que superen o estén por debajo de todos los valores de un grupo de referencia, como el empleado con el salario más alto de toda la empresa comparado con otro departamento.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Estudiantes mayores que todos los inscritos en un curso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{edad_estudiante} \sqlClause{>} \sqlClause{ALL} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlColumn{edad_estudiante}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlColumn{id_estudiante} \sqlClause{IN} (\\
+\hspace*{2em}\sqlKeyword{SELECT} \sqlColumn{id_estudiante}\\
+\hspace*{2em}\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\hspace*{2em}\sqlKeyword{WHERE} \sqlColumn{id_curso} \sqlClause{=} \sqlNumber{101}\\
+\hspace*{1em})\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo devuelve los estudiantes cuya \sqlColumn{edad_estudiante} supera la de absolutamente todos los inscritos en el curso \sqlNumber{101}. \texttt{> ALL} es verdadero solo si el valor es mayor que el máximo del conjunto: si hay un estudiante de 30 años en el curso, solo pasarán los que tengan más de 30. En una empresa, esto encontraría al empleado cuyo salario supera a todos los de un departamento específico.
+¡OJO! \texttt{> ALL(subconsulta)} es equivalente a \texttt{> MAX(subconsulta)}. Puedes usar cualquiera de las dos formas, pero ALL expresa la intención de forma más explícita cuando la subconsulta es dinámica y no quieres calcular el máximo manualmente.
+}
+
+\ejemplo{Ejemplo 2 - Cursos con semestre menor que el de todos los cursos avanzados}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlColumn{semestre} \sqlClause{<} \sqlClause{ALL} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlColumn{semestre}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlColumn{nombre_curso} \sqlClause{LIKE} \sqlString{'\%Avanzado\%'}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Acá buscamos cursos cuyo \sqlColumn{semestre} sea menor que el semestre de todos los cursos con "Avanzado" en el nombre. \texttt{< ALL} equivale a "menor que el mínimo del conjunto": si los cursos avanzados están en semestres 6, 7 y 8, este filtro devuelve los cursos de semestres 1 al 5. En una empresa podrías usarlo para encontrar proveedores cuyo precio esté por debajo de todos los precios de un rango premium.
+¡IMPORTANTE! Si la subconsulta de ALL devuelve un conjunto vacío (ningún curso tiene "Avanzado" en el nombre), ALL considera la condición como verdadera y devolvería todos los registros. Este comportamiento es opuesto al de ANY con conjunto vacío, donde no se devolvería ningún registro. Tenlo siempre en mente al diseñar la consulta.
+}
+
+\ejemplo{Ejemplo 3 - Inscripciones del curso 303 con nota sobre todas las del curso 202}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{nota_final}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{id_curso} \sqlClause{=} \sqlNumber{303}\\
+\sqlClause{AND} \sqlColumn{nota_final} \sqlClause{>} \sqlClause{ALL} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlColumn{nota_final}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlColumn{id_curso} \sqlClause{=} \sqlNumber{202}\\
+\hspace*{1em}\sqlClause{AND} \sqlColumn{nota_final} \sqlClause{IS NOT NULL}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo busca las inscripciones del curso \sqlNumber{303} cuya \sqlColumn{nota_final} supera a todas las notas registradas en el curso \sqlNumber{202}. Solo aparecen los estudiantes del curso 303 que superaron incluso al mejor calificado del curso 202. En la práctica laboral esto sirve para comparar el rendimiento entre grupos, períodos o sucursales de una empresa.
+¡CUIDADO! Si la subconsulta incluye valores NULL, la comparación con ALL puede devolver un resultado vacío de forma inesperada, porque ningún valor puede ser "mayor que NULL". Por eso es obligatorio filtrar los NULL con IS NOT NULL en la subconsulta cuando uses ALL con operadores de comparación numérica.
+}
+
+\lineaDivisoriaComando

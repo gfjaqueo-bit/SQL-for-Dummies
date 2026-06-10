@@ -1,0 +1,51 @@
+% COMANDO: TO_NUMBER | Categoría: Conversión de Datos
+
+\comandoSQL{TO\_NUMBER}
+\categoriaSQL{Conversión de Datos}
+
+\descripcionTeorica{
+TO\_NUMBER convierte una cadena de texto a un valor numérico. Recibe el texto a convertir y opcionalmente una máscara de formato que describe cómo está estructurado el número en ese texto (por ejemplo, si tiene separador de miles, punto decimal, símbolo de moneda, etc.). Sin máscara, Oracle intenta convertir el texto directamente asumiendo que es un número en formato simple.
+Es necesaria cuando los datos numéricos están almacenados como texto (VARCHAR) en la base de datos, o cuando se recibe un número formateado como cadena desde una interfaz o sistema externo y necesitas operar matemáticamente con él. No se puede sumar, restar o comparar numéricamente un texto aunque ese texto contenga solo dígitos.
+Si el texto no puede interpretarse como un número válido con la máscara indicada, Oracle genera un error ORA-01722 (invalid number). Por eso es importante validar los datos antes de aplicar TO\_NUMBER en producción.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Convertir un precio almacenado como texto para realizar operaciones matemáticas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto},\\
+\sqlFunction{TO\_NUMBER}(\sqlColumn{precio\_texto}) \sqlClause{*} \sqlNumber{1.19} \sqlKeyword{AS} \sqlColumn{precio\_con\_iva}\\
+\sqlKeyword{FROM} \sqlTable{Productos\_Importados}\\
+\sqlKeyword{WHERE} \sqlFunction{TO\_NUMBER}(\sqlColumn{precio\_texto}) \sqlClause{>} \sqlNumber{50000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La columna \sqlColumn{precio\_texto} contiene números almacenados como texto (VARCHAR). TO\_NUMBER los convierte a tipo numérico, permitiendo multiplicarlos por \sqlNumber{1.19} para agregar IVA y usar el resultado en una comparación en el WHERE. Sin TO\_NUMBER, la operación aritmética y la comparación fallarían porque Oracle no puede hacer matemáticas directamente con cadenas de texto.
+}
+
+\ejemplo{Ejemplo 2 - Convertir un número con formato de miles para actualizar registros}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Empleados}\\
+\sqlKeyword{SET} \sqlColumn{salario} \sqlClause{=} \sqlFunction{TO\_NUMBER}(\sqlString{'1,250,000'}, \sqlString{'9,999,999'})\\
+\sqlKeyword{WHERE} \sqlColumn{id\_empleado} \sqlClause{=} \sqlNumber{108};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El texto \sqlString{'1,250,000'} tiene separadores de miles que Oracle no puede convertir a número sin una máscara. La máscara \sqlString{'9,999,999'} indica exactamente dónde están las comas y cuántos dígitos hay. Con esto, TO\_NUMBER devuelve el valor numérico \sqlNumber{1250000} que se asigna como nuevo salario del empleado. Sin la máscara, Oracle generaría un error ORA-01722 al encontrar las comas.
+}
+
+\ejemplo{Ejemplo 3 - Ordenar registros numéricamente cuando la columna está almacenada como texto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{codigo\_producto}, \sqlColumn{descripcion},\\
+\sqlFunction{TO\_NUMBER}(\sqlColumn{codigo\_producto}) \sqlKeyword{AS} \sqlColumn{codigo\_numerico}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlFunction{TO\_NUMBER}(\sqlColumn{codigo\_producto}) \sqlClause{BETWEEN} \sqlNumber{100} \sqlKeyword{AND} \sqlNumber{500}\\
+\sqlKeyword{ORDER BY} \sqlFunction{TO\_NUMBER}(\sqlColumn{codigo\_producto}) \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Cuando los códigos están en una columna VARCHAR, ordenarlos con ORDER BY directamente daría un orden alfabético incorrecto: \sqlString{'10'}, \sqlString{'100'}, \sqlString{'2'}, \sqlString{'20'}. Al aplicar TO\_NUMBER en el ORDER BY, el orden es el numérico correcto: \sqlNumber{2}, \sqlNumber{10}, \sqlNumber{20}, \sqlNumber{100}. Lo mismo ocurre con el filtro BETWEEN en el WHERE: sin TO\_NUMBER compararía texto contra texto, con resultados impredecibles.
+¡OJO! TO\_NUMBER falla con error si el texto contiene caracteres no numéricos no declarados en la máscara. Antes de usarla en producción con datos de origen externo (formularios, importaciones de Excel), filtra o valida que los valores sean realmente convertibles, o usa CASE para manejar los casos inválidos.
+}
+
+\lineaDivisoriaComando

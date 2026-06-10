@@ -1,0 +1,60 @@
+% COMANDO: Subconsulta con < | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON <}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+Una subconsulta con el operador menor que (\textless) retorna todas las filas de la consulta externa donde el valor de la columna comparada es INFERIOR al resultado único que entrega la subconsulta interna. Como los demás operadores de una sola fila, la subconsulta debe retornar exactamente un valor; si devuelve más de una fila, el motor genera un error.
+Se utiliza para encontrar registros que están por debajo de un umbral calculado dinámicamente: empleados con salario inferior al promedio, productos con stock menor al mínimo requerido, estudiantes con menos asignaturas aprobadas que la media. Es especialmente útil en análisis de rendimiento o para detectar casos que requieren atención.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Listar los empleados con salario inferior al promedio general}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{salario}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{salario} \sqlClause{<} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{salario})\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{salario} \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta calcula el salario promedio. La consulta externa devuelve solo los empleados que ganan menos que ese promedio. ORDER BY ascendente muestra primero a los empleados con el salario más bajo. Es la consulta simétrica al ejemplo con \textgreater: juntos permiten segmentar la nómina en empleados sobre y bajo el promedio.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar productos con stock menor al stock promedio del catálogo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto}, \sqlColumn{stock}, \sqlColumn{precio}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{stock} \sqlClause{<} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{stock})\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{stock} \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se identifican los productos con stock por debajo del promedio del catálogo, ordenados de menor a mayor. Los primeros en la lista son los que tienen más riesgo de quedarse sin existencias. Este reporte es útil para el área de logística o bodega para priorizar los pedidos de reposición. ORDER BY ASC muestra primero los productos más críticos.
+}
+
+\ejemplo{Ejemplo 3 - Identificar estudiantes con promedio de notas inferior al promedio del curso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{promedio\_notas}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{promedio\_notas} \sqlClause{<} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{promedio\_notas})\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{carrera} \sqlClause{=} \sqlString{'Analista Programador'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{promedio\_notas} \sqlKeyword{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta calcula el promedio de notas del grupo de Analista Programador específicamente, no del total de la institución. La consulta externa devuelve los estudiantes con promedio inferior a ese valor. El filtro de carrera en la subconsulta hace la comparación más relevante y contextualizada. Es un reporte de apoyo académico que permite identificar estudiantes que necesitan refuerzo.
+¡OJO! El operador \textless excluye los estudiantes exactamente en el promedio. Si necesitas incluirlos, usa \textless= en su lugar. La diferencia entre \textless y \textless= puede cambiar significativamente el número de filas retornadas cuando varios registros tienen exactamente el valor del umbral.
+}
+
+\lineaDivisoriaComando

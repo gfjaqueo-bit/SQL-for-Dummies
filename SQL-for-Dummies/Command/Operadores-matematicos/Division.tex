@@ -1,0 +1,49 @@
+% COMANDO: / (División) | Categoría: Operadores Matemáticos
+
+\comandoSQL{/ (División)}
+\categoriaSQL{Operadores Matemáticos}
+
+\descripcionTeorica{
+El operador de división (/) divide un valor numérico por otro en una consulta SQL. Se usa para calcular promedios manuales, porcentajes, tasas de conversión o cualquier relación proporcional entre dos valores numéricos.
+Al igual que en matemáticas, dividir por cero genera un error de ejecución que detiene la consulta por completo. Siempre que el divisor pueda contener cero, debes proteger la expresión filtrando con un WHERE o usando NULLIF() para que el motor devuelva NULL en vez de lanzar el error.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Calcular el costo promedio por unidad de stock disponible}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario} \sqlClause{/} \sqlColumn{stock_disponible} \sqlKeyword{AS} \sqlColumn{costo_por_unidad}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{stock_disponible} \sqlClause{>} \sqlNumber{0};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Divide el \sqlColumn{precio_unitario} por el \sqlColumn{stock_disponible} para obtener cuánto vale cada unidad de inventario disponible. El WHERE asegura que no se intente dividir por cero, lo que evita un error de ejecución.
+¡OJO! Este WHERE es una protección obligatoria cuando el divisor es una columna que puede contener cero. En bases de datos reales, siempre filtra o convierte los ceros antes de dividir.
+}
+
+\ejemplo{Ejemplo 2 - Calcular el porcentaje de comisión sobre el sueldo base}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{comision} \sqlClause{/} \sqlColumn{sueldo_base} \sqlClause{*} \sqlNumber{100} \sqlKeyword{AS} \sqlColumn{porcentaje_comision}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{sueldo_base} \sqlClause{>} \sqlNumber{0};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Calcula qué porcentaje representa la \sqlCodeText{comision} respecto al \sqlCodeText{sueldo_base} de cada empleado, multiplicando el cociente por \sqlNumber{100} para expresarlo como porcentaje legible.
+En SQL, los operadores * y / tienen igual precedencia y se evalúan de izquierda a derecha. Si necesitas forzar un orden de evaluación distinto, usa paréntesis, por ejemplo: \sqlCodeText{(comision / sueldo_base) * 100}.
+}
+
+\ejemplo{Ejemplo 3 - Dividir para expresar precios en miles y ordenar el resultado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{precio_unitario} \sqlClause{/} \sqlNumber{1000} \sqlKeyword{AS} \sqlColumn{precio_en_miles}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlClause{ORDER BY} \sqlColumn{precio_en_miles} \sqlClause{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Convierte el \sqlCodeText{precio_unitario} a miles dividiéndolo por \sqlNumber{1000}, una presentación más limpia cuando los precios tienen muchos dígitos. Los resultados se ordenan de mayor a menor usando \sqlClause{ORDER BY} con \sqlClause{DESC}.
+¡IMPORTANTE! Si divides dos valores enteros y necesitas obtener decimales en el resultado, asegúrate de que al menos uno de los operandos sea decimal. Por ejemplo, usa \sqlNumber{1000.0} en vez de \sqlNumber{1000} para forzar que el motor devuelva el valor con decimales.
+}
+
+\lineaDivisoriaComando

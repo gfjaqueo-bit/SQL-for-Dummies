@@ -1,0 +1,51 @@
+% COMANDO: LTRIM | Categoría: Funciones de Texto
+
+\comandoSQL{LTRIM()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función LTRIM() elimina los espacios en blanco (o un carácter especificado) desde el inicio de una cadena, es decir, desde la izquierda.
+A diferencia de TRIM que actúa en ambos extremos, LTRIM actúa solo en el extremo izquierdo, dejando intacto el lado derecho de la cadena.
+Su sintaxis es \texttt{LTRIM(cadena)} para eliminar espacios o \texttt{LTRIM(cadena, caracter)} para eliminar un carácter específico.
+Es útil cuando los datos tienen espacios o caracteres solo al inicio, y no se quiere modificar el final del texto.
+En el trabajo se usa para limpiar datos importados desde archivos de texto o sistemas externos donde los valores vienen con relleno al inicio.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Eliminar espacios del inicio del nombre}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{LTRIM}(\sqlColumn{nombre_estudiante}) \sqlKeyword{AS} \sqlColumn{nombre_limpio}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina los espacios del inicio de \sqlColumn{nombre_estudiante}. Si hay "  Ana" (dos espacios antes), el resultado es "Ana". Si hay "Ana  " (espacios al final), esos se conservan. En una empresa esto es útil para limpiar datos que vienen de formularios donde el usuario puede haber presionado la barra de espacio antes de escribir su nombre.
+¡OJO! Si el dato tiene espacios tanto al inicio como al final, LTRIM solo elimina los del inicio. Para limpiar ambos extremos usa TRIM; para limpiar solo el final usa RTRIM.
+}
+
+\ejemplo{Ejemplo 2 - Eliminar ceros a la izquierda de un código}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso},\\
+\sqlFunction{LTRIM}(\sqlColumn{nombre_curso}, \sqlString{'0'}) \sqlKeyword{AS} \sqlColumn{codigo_sin_ceros}\\
+\sqlKeyword{FROM} \sqlTable{Cursos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí usamos LTRIM para eliminar los ceros a la izquierda del \sqlColumn{nombre_curso}, en el caso de que esté almacenado como texto con relleno: "0042-Base de Datos" → "42-Base de Datos". En la práctica laboral esto es muy común al migrar datos de sistemas legacy que almacenan códigos con ceros de relleno a la izquierda para mantener un ancho fijo.
+¡IMPORTANTE! LTRIM con carácter específico elimina ese carácter mientras siga siendo el carácter del extremo izquierdo: "0042" quedaría "42" porque ambos ceros están al inicio. Si el carácter aparece más adentro de la cadena, no se elimina.
+}
+
+\ejemplo{Ejemplo 3 - Usar LTRIM en el WHERE para comparar valores con espacios}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{carrera_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlFunction{LTRIM}(\sqlColumn{carrera_estudiante}) \sqlClause{=} \sqlString{'Informática'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo aplica LTRIM en el WHERE para asegurarse de que la comparación no falle por espacios al inicio del valor almacenado. Si \sqlColumn{carrera_estudiante} tiene " Informática" (con espacio inicial), sin LTRIM no coincidiría con \sqlString{'Informática'}. En la práctica esto evita errores silenciosos en consultas que filtran por texto cuando los datos no están perfectamente limpios.
+¡OJO! Para una limpieza más robusta, combina LTRIM con RTRIM (o simplemente usa TRIM) en el WHERE: \texttt{TRIM(\sqlColumn{carrera\_estudiante}) = \sqlString{'Informática'}}.
+}
+
+\lineaDivisoriaComando

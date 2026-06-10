@@ -1,0 +1,54 @@
+% COMANDO: RPAD | Categoría: Funciones de Texto
+
+\comandoSQL{RPAD()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función RPAD() rellena una cadena de texto por la derecha (al final) con un carácter especificado hasta que alcance una longitud total indicada.
+Su sintaxis es \texttt{RPAD(cadena, longitud\_total, caracter\_relleno)}: es la contraparte directa de LPAD, actuando al final en vez del inicio.
+RPAD es ideal para alinear texto a la izquierda en columnas de ancho fijo, donde el relleno al final completa el espacio vacío sin alterar el texto original.
+Al igual que LPAD, si la cadena original es más larga que la longitud indicada, RPAD la trunca.
+En el trabajo se usa para generar reportes de texto plano con columnas alineadas, rellenar campos hasta un ancho estándar o preparar datos para exportación a formatos de ancho fijo.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Rellenar nombres con + hasta una longitud fija}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{RPAD}(\sqlColumn{nombre_estudiante}, \sqlNumber{20}, \sqlString{'+'})\\
+\sqlKeyword{AS} \sqlColumn{nombre_formateado}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo genera una columna de exactamente \sqlNumber{20} caracteres: si \sqlColumn{nombre_estudiante} es "Sofia" (5 caracteres), el resultado es "Sofia+++++++++++++++" (15 signos más). Reproduce el ejemplo del documento de referencia del curso. En reportes de texto plano, este tipo de relleno al final permite que todas las columnas tengan el mismo ancho y el texto quede perfectamente alineado.
+¡OJO! RPAD alinea el texto a la izquierda, que es el comportamiento natural para columnas de nombres y descripciones. LPAD alinea a la derecha, más apropiado para números y códigos.
+}
+
+\ejemplo{Ejemplo 2 - Crear una barra de progreso visual para notas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion},\\
+\sqlFunction{RPAD}(\sqlString{'*'}, \sqlColumn{nota_final}, \sqlString{'*'}) \sqlKeyword{AS} \sqlColumn{barra_nota}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{nota_final} \sqlClause{IS NOT NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí usamos la \sqlColumn{nota_final} como la longitud de relleno, generando una barra visual de asteriscos proporcional a la nota: si la nota es 6, aparecen 6 asteriscos; si es 10, aparecen 10. En la práctica laboral esto se usa en reportes de texto para representar visualmente métricas como porcentajes, niveles de inventario o calificaciones sin necesidad de gráficos.
+¡IMPORTANTE! La longitud en RPAD puede ser una columna numérica, no solo un literal. Oracle convierte el número automáticamente. Asegúrate de que los valores sean positivos y razonables antes de usarlos como longitud, ya que valores muy grandes generarían cadenas enormes.
+}
+
+\ejemplo{Ejemplo 3 - Alinear nombres de cursos en un reporte tabular}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{RPAD}(\sqlColumn{nombre_curso}, \sqlNumber{30}, \sqlString{' '})\\
+\hspace*{1em}|| \sqlFunction{LPAD}(\sqlColumn{semestre}, \sqlNumber{5}, \sqlString{' '}) \sqlKeyword{AS} \sqlColumn{linea_reporte}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{ORDER BY} \sqlColumn{semestre};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo combina RPAD y LPAD con el operador \texttt{||} para crear una línea de reporte formateada: el nombre del curso alineado a la izquierda en 30 caracteres, seguido del semestre alineado a la derecha en 5 caracteres. El resultado es una tabla de texto perfectamente columnar. En la práctica esto se usa para generar reportes exportables a .txt o para enviar datos a sistemas legacy que requieren formato de ancho fijo.
+¡OJO! En este ejemplo se usa espacio \sqlString{' '} como carácter de relleno en ambas funciones, que es el comportamiento de "relleno invisible". El resultado parece una tabla alineada cuando se muestra en una fuente monoespaciada.
+}
+
+\lineaDivisoriaComando

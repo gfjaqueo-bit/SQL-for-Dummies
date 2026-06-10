@@ -1,0 +1,63 @@
+% COMANDO: Subconsulta con IN | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON IN}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+Una subconsulta con IN se usa en subconsultas de múltiples filas: la subconsulta interna puede devolver varios valores, y la consulta externa filtra las filas cuyo valor en la columna comparada coincide con ALGUNO de esos valores. IN funciona como una lista dinámica generada por la subconsulta, equivalente a escribir valor = resultado1 OR valor = resultado2 OR valor = resultado3 pero de forma mucho más compacta y flexible.
+Es el operador de múltiples filas más utilizado. Se usa para filtrar registros que pertenecen a un conjunto calculado: empleados que trabajan en ciertos departamentos, clientes que compraron productos de una categoría específica, estudiantes inscritos en asignaturas de un docente determinado.
+NOT IN es su complemento: devuelve las filas cuyos valores NO están en el conjunto retornado por la subconsulta.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Listar empleados que trabajan en departamentos de la ciudad de Santiago}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{id\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_departamento} \sqlKeyword{IN} (\\
+\sqlKeyword{SELECT} \sqlColumn{id\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Departamentos}\\
+\sqlKeyword{WHERE} \sqlColumn{ciudad} \sqlClause{=} \sqlString{'Santiago'}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta devuelve todos los \sqlColumn{id\_departamento} ubicados en Santiago, que pueden ser varios. La consulta externa usa IN para filtrar los empleados cuyos \sqlColumn{id\_departamento} estén en esa lista. Si usaras = en lugar de IN, el motor fallaría porque = no acepta múltiples valores. IN maneja la lista de resultados de la subconsulta sin importar cuántos valores tenga.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar los clientes que han comprado productos de la categoría Electrónica}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{email}\\
+\sqlKeyword{FROM} \sqlTable{Clientes}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_cliente} \sqlKeyword{IN} (\\
+\sqlKeyword{SELECT} \sqlColumn{p.id\_cliente}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{p}\\
+\sqlKeyword{JOIN} \sqlTable{Detalles\_Pedido} \sqlColumn{dp} \sqlKeyword{ON} (\sqlColumn{p.id\_pedido} \sqlClause{=} \sqlColumn{dp.id\_pedido})\\
+\sqlKeyword{JOIN} \sqlTable{Productos} \sqlColumn{pr} \sqlKeyword{ON} (\sqlColumn{dp.id\_producto} \sqlClause{=} \sqlColumn{pr.id\_producto})\\
+\sqlKeyword{WHERE} \sqlColumn{pr.categoria} \sqlClause{=} \sqlString{'Electrónica'}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta navega tres tablas con JOIN para identificar los \sqlColumn{id\_cliente} que compraron al menos un producto de Electrónica. Esa lista puede tener varios IDs. La consulta externa filtra los clientes con IN y devuelve sus datos de contacto. Nota que un cliente que compró múltiples productos electrónicos aparecerá solo UNA vez en el resultado porque IN elimina duplicados implícitamente.
+}
+
+\ejemplo{Ejemplo 3 - Mostrar los estudiantes que NO están inscritos en ninguna asignatura del semestre}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{carrera}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_estudiante} \sqlKeyword{NOT IN} (\\
+\sqlKeyword{SELECT} \sqlColumn{id\_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{semestre} \sqlClause{=} \sqlString{'2026-1'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{carrera};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+NOT IN devuelve los estudiantes cuyo \sqlColumn{id\_estudiante} NO aparece en la lista de inscritos del semestre 2026-1. Son los alumnos que no tienen ninguna asignatura registrada y que podrían estar en situación de deserción. Este reporte es clave para el área de seguimiento académico.
+¡OJO! NOT IN tiene una trampa importante: si la subconsulta devuelve aunque sea UN valor NULL, NOT IN retorna cero filas, aunque haya registros que deberían cumplir la condición. Para evitarlo, agrega \sqlKeyword{WHERE} \sqlColumn{columna} \sqlKeyword{IS NOT NULL} dentro de la subconsulta o usa NOT EXISTS en su lugar.
+}
+
+\lineaDivisoriaComando

@@ -1,0 +1,57 @@
+% COMANDO: Subconsulta con = | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON =}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+Una subconsulta con el operador igual (=) es una consulta anidada dentro de otra que devuelve exactamente UN solo valor (una fila, una columna). Ese valor único se compara con una columna de la consulta externa usando el signo igual. Si la subconsulta devuelve más de una fila, el motor de base de datos genera un error porque no puede comparar un valor contra múltiples resultados con el operador =.
+Se usa habitualmente cuando necesitas encontrar filas cuyo valor en una columna es exactamente igual a un dato calculado dinámicamente: el salario promedio, la fecha más reciente, el precio máximo, entre otros. La ventaja sobre escribir ese valor manualmente es que la subconsulta siempre usa el dato actual de la base de datos, sin necesidad de conocerlo de antemano.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Buscar el empleado que gana exactamente el salario promedio}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{salario}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{salario} \sqlClause{=} (\\
+\sqlKeyword{SELECT} \sqlFunction{AVG}(\sqlColumn{salario})\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta interna calcula el salario promedio de todos los empleados con AVG y devuelve un único número. La consulta externa busca el empleado cuyo \sqlColumn{salario} sea exactamente igual a ese promedio. En la práctica esto rara vez encuentra filas porque los salarios son números con decimales y la igualdad exacta es muy poco frecuente. Para casos así es más útil el operador \sqlClause{>=} o \sqlClause{<=}.
+}
+
+\ejemplo{Ejemplo 2 - Encontrar el departamento con el mayor presupuesto}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_departamento}, \sqlColumn{presupuesto}\\
+\sqlKeyword{FROM} \sqlTable{Departamentos}\\
+\sqlKeyword{WHERE} \sqlColumn{presupuesto} \sqlClause{=} (\\
+\sqlKeyword{SELECT} \sqlFunction{MAX}(\sqlColumn{presupuesto})\\
+\sqlKeyword{FROM} \sqlTable{Departamentos}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta interna obtiene el presupuesto más alto de todos los departamentos con MAX. Como MAX siempre devuelve un único valor, el operador = funciona perfectamente aquí. La consulta externa encuentra el o los departamentos cuyo presupuesto es exactamente ese máximo. Es el uso más limpio y común del operador = con subconsultas: comparar contra el máximo o mínimo de una columna.
+}
+
+\ejemplo{Ejemplo 3 - Encontrar al empleado que trabaja en el mismo departamento que el empleado con ID 100}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{departamento\_id}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{departamento\_id} \sqlClause{=} (\\
+\sqlKeyword{SELECT} \sqlColumn{departamento\_id}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{id\_empleado} \sqlClause{=} \sqlNumber{100}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta busca el \sqlColumn{departamento\_id} del empleado con \sqlColumn{id\_empleado} igual a \sqlNumber{100} y devuelve un único valor porque la PK garantiza que solo hay un empleado con ese ID. La consulta externa usa ese valor para encontrar todos los demás compañeros del mismo departamento. El empleado con ID \sqlNumber{100} también aparece en el resultado porque su departamento también coincide consigo mismo.
+¡OJO! Si la subconsulta pudiera devolver más de un valor, el operador = fallaría con un error. Usa = solo cuando tengas la certeza de que la subconsulta retorna exactamente una fila. Si puede retornar múltiples valores, usa IN en su lugar.
+}
+
+\lineaDivisoriaComando

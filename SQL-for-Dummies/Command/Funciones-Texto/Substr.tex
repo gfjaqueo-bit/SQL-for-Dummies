@@ -1,0 +1,53 @@
+% COMANDO: SUBSTR | Categoría: Funciones de Texto
+
+\comandoSQL{SUBSTR()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función SUBSTR() extrae una porción de una cadena de texto, dado una posición de inicio y opcionalmente un largo máximo de caracteres a extraer.
+Su sintaxis es \texttt{SUBSTR(cadena, posicion\_inicio, largo)}: la posición es 1-based (empieza en 1, no en 0), y si no se especifica el largo, extrae desde la posición indicada hasta el final de la cadena.
+Si la posición de inicio es negativa, Oracle cuenta desde el final de la cadena hacia la izquierda.
+Es la función principal para manipular partes de textos: extraer iniciales, prefijos, sufijos, códigos embebidos en cadenas o cualquier fragmento de posición conocida.
+En el trabajo se usa para extraer los primeros caracteres de un código de producto, las iniciales de un nombre, el año de una fecha almacenada como texto o cualquier segmento de posición fija.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Extraer los primeros 3 caracteres del nombre}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{SUBSTR}(\sqlColumn{nombre_estudiante}, \sqlNumber{1}, \sqlNumber{3}) \sqlKeyword{AS} \sqlColumn{abreviacion}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo extrae los primeros \sqlNumber{3} caracteres de \sqlColumn{nombre_estudiante}: "Pedro" → "Ped", "Sofía" → "Sof", "Ana" → "Ana". El primer parámetro es la cadena, el segundo es la posición de inicio (\sqlNumber{1} = primer carácter) y el tercero es cuántos caracteres extraer. En una empresa esto se usa para generar códigos de usuario o abreviaciones automáticas.
+¡OJO! En Oracle la posición empieza en 1, no en 0 como en otros lenguajes de programación. Si escribes \texttt{SUBSTR(nombre, 0, 3)}, Oracle lo trata como si fuera posición 1 y extrae los mismos 3 caracteres desde el inicio.
+}
+
+\ejemplo{Ejemplo 2 - Extraer caracteres desde una posición intermedia}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante},\\
+\sqlFunction{SUBSTR}(\sqlColumn{nombre_estudiante}, \sqlNumber{2}, \sqlNumber{3}) \sqlKeyword{AS} \sqlColumn{fragmento}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí extraemos \sqlNumber{3} caracteres comenzando desde la segunda posición: "Pedro" → "edr", "Sofía" → "ofí". Esto reproduce el ejemplo del documento de referencia del curso. En la práctica esta técnica se usa para extraer partes de códigos con formato fijo, como el número de identificación dentro de una cadena como "EST-2024-001" donde los dígitos del año empiezan en una posición conocida.
+¡IMPORTANTE! Si el largo especificado supera los caracteres disponibles desde la posición de inicio, SUBSTR no da error: simplemente devuelve lo que hay hasta el final de la cadena. "Ana" con \texttt{SUBSTR(nombre, 2, 10)} devuelve "na".
+}
+
+\ejemplo{Ejemplo 3 - Extraer el semestre desde el nombre del curso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_curso},\\
+\sqlFunction{SUBSTR}(\sqlColumn{nombre_curso}, \sqlNumber{1}, \sqlNumber{5}) \sqlKeyword{AS} \sqlColumn{prefijo_curso}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlColumn{semestre} \sqlClause{=} \sqlNumber{1};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo extrae los primeros \sqlNumber{5} caracteres del \sqlColumn{nombre_curso} para ver el prefijo de cada curso del semestre \sqlNumber{1}. Si los nombres siguen un formato estándar como "BASE-Fundamentos", el prefijo "BASE-" identifica la familia del curso. En una empresa con productos o servicios codificados, SUBSTR es fundamental para extraer la categoría o familia desde el código.
+¡OJO! Si necesitas extraer desde el final de la cadena (por ejemplo, los últimos 4 caracteres), usa posición negativa: \texttt{SUBSTR(\sqlColumn{nombre\_curso}, -4)} extrae los últimos 4 caracteres sin necesitar saber el largo total.
+}
+
+\lineaDivisoriaComando

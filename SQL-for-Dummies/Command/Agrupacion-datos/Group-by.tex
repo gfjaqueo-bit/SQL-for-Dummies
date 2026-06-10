@@ -1,0 +1,49 @@
+% COMANDO: GROUP BY | Categoría: Agrupación de Datos
+
+\comandoSQL{GROUP BY}
+\categoriaSQL{Agrupación de Datos}
+
+\descripcionTeorica{
+GROUP BY agrupa las filas de una consulta según los valores de una o más columnas, tratando todas las filas con el mismo valor como un único grupo sobre el cual puedes aplicar funciones de agregación.
+Se usa siempre acompañado de COUNT, SUM, AVG, MIN o MAX: sin GROUP BY esas funciones operan sobre toda la tabla y devuelven un único resultado; con GROUP BY devuelven un resultado independiente por cada grupo que se forme.
+Toda columna que aparezca en el SELECT sin estar dentro de una función de agregación debe estar también en el GROUP BY, de lo contrario la base de datos lanzará un error de consulta.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Contar empleados por departamento}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlFunction{COUNT}(*) \sqlKeyword{AS} \sqlColumn{total\_empleados}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Agrupa a todos los empleados según su \sqlColumn{departamento} y cuenta cuántos hay en cada uno. El resultado entrega una fila por departamento con su conteo correspondiente. Sin el GROUP BY, COUNT(*) devolvería un único número con el total de empleados de toda la tabla, sin ninguna distinción por área.
+}
+
+\ejemplo{Ejemplo 2 - Calcular el sueldo promedio por cargo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{cargo}, \sqlFunction{AVG}(\sqlColumn{sueldo\_base}) \sqlKeyword{AS} \sqlColumn{promedio\_sueldo}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{cargo}\\
+\sqlKeyword{ORDER BY} \sqlColumn{promedio\_sueldo} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Calcula el promedio de \sqlColumn{sueldo\_base} para cada \sqlColumn{cargo} y ordena el resultado de mayor a menor. De un vistazo puedes identificar qué cargo tiene la remuneración promedio más alta. GROUP BY y ORDER BY se combinan sin problema: primero se forman los grupos, luego se aplica la función y finalmente se ordena el resultado.
+}
+
+\ejemplo{Ejemplo 3 - Agrupar por más de una columna}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{departamento}, \sqlColumn{cargo}, \sqlFunction{COUNT}(*) \sqlKeyword{AS} \sqlColumn{total}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{GROUP BY} \sqlColumn{departamento}, \sqlColumn{cargo};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Cuando GROUP BY incluye dos columnas, el motor agrupa primero por \sqlColumn{departamento} y luego por \sqlColumn{cargo} dentro de cada uno. El resultado muestra una fila por cada combinación única que exista: por ejemplo, cuántos Analistas hay en Tecnología versus cuántos hay en Finanzas. Esto entrega un desglose mucho más detallado que agrupar por una sola columna.
+¡OJO! Cada columna que agregues al GROUP BY genera grupos más pequeños y específicos. Si el resultado tiene demasiadas filas, evalúa si realmente necesitas ese nivel de detalle o si basta con agrupar por menos columnas.
+}
+
+\lineaDivisoriaComando

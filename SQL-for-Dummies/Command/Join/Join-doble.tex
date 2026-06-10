@@ -1,0 +1,52 @@
+% COMANDO: JOIN Doble | Categoría: JOINs
+
+\comandoSQL{JOIN DOBLE}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+Un JOIN Doble es una consulta que encadena dos JOIN consecutivos para unir tres tablas en un solo resultado. En lugar de dos tablas, se trabaja con una cadena de relaciones: la primera tabla se une con la segunda a través de un campo común, y luego esa combinación se une con la tercera tabla a través de otro campo común.
+La estructura es lineal: tabla A une con tabla B, y esa unión une con tabla C. Cada JOIN agrega una nueva tabla al resultado parcial anterior. El tipo de JOIN en cada unión puede variar: se puede combinar un INNER JOIN con un LEFT JOIN según lo que se necesite.
+Esta técnica es la base para consultas complejas que involucran múltiples entidades relacionadas, como obtener datos de clientes, sus pedidos y los productos de esos pedidos en una sola consulta.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Obtener nombre del estudiante y el nombre de su carrera y sede}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.apellido}, \sqlColumn{c.nombre\_carrera}, \sqlColumn{s.nombre\_sede}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlColumn{e}\\
+\sqlKeyword{JOIN} \sqlTable{Carreras} \sqlColumn{c} \sqlKeyword{ON} (\sqlColumn{e.carrera\_id} \sqlClause{=} \sqlColumn{c.id\_carrera})\\
+\sqlKeyword{JOIN} \sqlTable{Sedes} \sqlColumn{s} \sqlKeyword{ON} (\sqlColumn{e.sede\_id} \sqlClause{=} \sqlColumn{s.id\_sede});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El primer JOIN une \sqlTable{Estudiantes} con \sqlTable{Carreras} usando \sqlColumn{carrera\_id}. El segundo JOIN toma ese resultado parcial y lo une con \sqlTable{Sedes} usando \sqlColumn{sede\_id}. El resultado final muestra el nombre del estudiante, su carrera y su sede en una sola fila. Solo aparecen los estudiantes que tienen carrera Y sede registradas (INNER JOIN en ambos).
+}
+
+\ejemplo{Ejemplo 2 - Listar los clientes, sus pedidos y el empleado que atendió cada pedido}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre} \sqlKeyword{AS} \sqlColumn{cliente}, \sqlColumn{p.fecha\_pedido}, \sqlColumn{e.nombre} \sqlKeyword{AS} \sqlColumn{vendedor}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{JOIN} \sqlTable{Pedidos} \sqlColumn{p} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{p.id\_cliente})\\
+\sqlKeyword{JOIN} \sqlTable{Empleados} \sqlColumn{e} \sqlKeyword{ON} (\sqlColumn{p.id\_empleado} \sqlClause{=} \sqlColumn{e.id\_empleado});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Se encadenan dos JOIN para pasar de clientes a pedidos y de pedidos al empleado que los atendió. El alias \sqlKeyword{AS} \sqlColumn{cliente} y \sqlKeyword{AS} \sqlColumn{vendedor} diferencian las dos columnas \sqlColumn{nombre} que provienen de tablas distintas. Sin el alias, ambas columnas se llamarían igual y sería ambiguo cuál es cuál en el resultado.
+}
+
+\ejemplo{Ejemplo 3 - Mostrar cada producto con su categoría y el proveedor de esa categoría}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p.nombre\_producto}, \sqlColumn{cat.nombre\_categoria}, \sqlColumn{prov.nombre\_proveedor}\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p}\\
+\sqlKeyword{JOIN} \sqlTable{Categorias} \sqlColumn{cat} \sqlKeyword{ON} (\sqlColumn{p.categoria\_id} \sqlClause{=} \sqlColumn{cat.id\_categoria})\\
+\sqlKeyword{JOIN} \sqlTable{Proveedores} \sqlColumn{prov} \sqlKeyword{ON} (\sqlColumn{cat.proveedor\_id} \sqlClause{=} \sqlColumn{prov.id\_proveedor})\\
+\sqlKeyword{ORDER BY} \sqlColumn{prov.nombre\_proveedor};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí la cadena es: producto une con categoría (directamente relacionados), y categoría une con proveedor (la categoría tiene un proveedor asociado). La relación entre \sqlTable{Productos} y \sqlTable{Proveedores} es INDIRECTA: no se unen directamente sino a través de \sqlTable{Categorias}. Esta estructura refleja correctamente el modelo de datos y permite navegar relaciones en cadena.
+¡OJO! El orden de los JOIN importa para la lectura pero no siempre para el resultado. SQL es declarativo y el motor optimiza el orden de ejecución internamente. Aun así, escribe los JOIN en el orden lógico del modelo de datos para que el código sea más fácil de entender y mantener.
+}
+
+\lineaDivisoriaComando

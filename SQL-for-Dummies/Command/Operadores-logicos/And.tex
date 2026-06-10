@@ -1,0 +1,53 @@
+% COMANDO: AND | Categoría: Operadores Lógicos
+
+\comandoSQL{AND}
+\categoriaSQL{Operadores Lógicos}
+
+\descripcionTeorica{
+El operador AND combina dos o más condiciones en un WHERE y devuelve verdadero solo cuando todas las condiciones se cumplen al mismo tiempo. Si una sola condición falla, la fila queda excluida del resultado.
+Es el operador lógico más usado en SQL: en la práctica casi nunca filtras por una sola condición, y AND es lo que te permite construir filtros más precisos y específicos.
+Puedes encadenar tantos AND como necesites en una misma consulta. El motor los evalúa todos y solo devuelve las filas que superan cada uno de los filtros definidos.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Filtrar empleados por departamento y rango de sueldo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{departamento}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Ventas'}\\
+\sqlKeyword{AND} \sqlColumn{sueldo_base} \sqlClause{>} \sqlNumber{700000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve solo los empleados del departamento \sqlString{'Ventas'} que además tienen un \sqlColumn{sueldo_base} superior a \sqlNumber{700000}. Ambas condiciones deben cumplirse al mismo tiempo: un empleado de Ventas con sueldo menor no aparece, y un empleado de otro departamento con sueldo mayor tampoco.
+Imagínate que necesitas filtrar un informe de bonos para un equipo específico y sobre un umbral de sueldo: AND es exactamente lo que necesitas.
+}
+
+\ejemplo{Ejemplo 2 - Combinar tres condiciones con AND}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{categoria}, \sqlColumn{precio_unitario}, \sqlColumn{stock_disponible}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlClause{=} \sqlString{'Electrónica'}\\
+\sqlKeyword{AND} \sqlColumn{precio_unitario} \sqlClause{<=} \sqlNumber{200000}\\
+\sqlKeyword{AND} \sqlColumn{stock_disponible} \sqlClause{>} \sqlNumber{0};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Filtra productos electrónicos, con precio hasta \sqlNumber{200000} y que además tengan stock disponible. Las tres condiciones deben cumplirse simultáneamente. Si un producto electrónico tiene el precio correcto pero stock cero, no aparece en el resultado.
+¡OJO! Cuantas más condiciones encadenas con AND, más restrictivo se vuelve el filtro. Si tu consulta no devuelve resultados, revisa una condición a la vez para identificar cuál está excluyendo todo.
+}
+
+\ejemplo{Ejemplo 3 - Usar AND dentro de un DELETE para eliminar registros específicos}{
+\begin{entornoSQL}
+\sqlKeyword{DELETE} \sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{stock_disponible} \sqlClause{=} \sqlNumber{0}\\
+\sqlKeyword{AND} \sqlColumn{categoria} \sqlClause{=} \sqlString{'Descontinuado'};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Elimina los productos que cumplan ambas condiciones al mismo tiempo: sin stock y en la categoría \sqlString{'Descontinuado'}. Un producto descontinuado con stock aún disponible no sería eliminado, y viceversa.
+¡CUIDADO! Siempre prueba las condiciones con un SELECT antes de ejecutar un DELETE. Un AND mal escrito puede borrar más o menos registros de los que necesitas.
+}
+
+\lineaDivisoriaComando

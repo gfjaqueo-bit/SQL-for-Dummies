@@ -1,0 +1,51 @@
+% COMANDO: < (Menor que) | Categoría: Operadores de Comparación
+
+\comandoSQL{(MENOR QUE)}
+\categoriaSQL{Operadores de Comparación}
+
+\descripcionTeorica{
+El operador menor que (<) compara dos valores y devuelve verdadero solo si el valor de la izquierda es estrictamente inferior al de la derecha. Si ambos son iguales, la condición no se cumple.
+Es el complemento directo del operador >: si > filtra lo que está sobre el límite, < filtra lo que está bajo el límite, sin incluirlo.
+En la práctica lo usarás para detectar productos con stock bajo, empleados con sueldo por debajo de cierto rango, ventas que no alcanzaron la meta o cualquier situación donde necesites identificar valores que no llegan a un umbral.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Detectar productos con stock bajo mínimo de operación}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{stock_disponible}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{stock_disponible} \sqlClause{<} \sqlNumber{20};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve los productos con menos de \sqlNumber{20} unidades en stock. Los productos con exactamente \sqlNumber{20} no aparecen porque < excluye el límite. Esta consulta es la base de cualquier alerta de reabastecimiento en un sistema de inventario.
+¡OJO! Si el límite mínimo es un valor definido en tu sistema (como un parámetro), evita escribirlo directo en la consulta. Refactorizar luego un número escrito en muchos lugares es costoso.
+}
+
+\ejemplo{Ejemplo 2 - Identificar empleados con sueldo bajo el promedio fijo}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_empleado}, \sqlColumn{departamento}, \sqlColumn{sueldo_base}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{sueldo_base} \sqlClause{<} \sqlNumber{600000}\\
+\sqlClause{ORDER BY} \sqlColumn{sueldo_base} \sqlClause{ASC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Muestra los empleados con \sqlColumn{sueldo_base} inferior a \sqlNumber{600000}, ordenados de menor a mayor. Ordenar ascendentemente permite ver primero los sueldos más bajos, lo que es útil para detectar casos críticos de forma inmediata.
+En RRHH este tipo de consulta se usa para análisis de brecha salarial o para identificar candidatos a ajuste de sueldo en rondas de revisión anual.
+}
+
+\ejemplo{Ejemplo 3 - Filtrar registros con precio bajo en una subcategoría}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_producto}, \sqlColumn{categoria}, \sqlColumn{precio_unitario}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio_unitario} \sqlClause{<} \sqlNumber{10000};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Devuelve todos los productos con \sqlColumn{precio_unitario} inferior a \sqlNumber{10000}, sin importar la categoría. Combinarlo con \sqlColumn{categoria} en el SELECT permite ver rápidamente en qué segmentos se concentran los productos de precio bajo.
+¡IMPORTANTE! Recuerda que < no incluye el valor límite. Si tienes productos con precio exactamente igual a \sqlNumber{10000} y necesitas incluirlos, cambia el operador a <=.
+}
+
+\lineaDivisoriaComando

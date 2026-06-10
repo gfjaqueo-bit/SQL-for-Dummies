@@ -1,0 +1,51 @@
+% COMANDO: RTRIM | Categoría: Funciones de Texto
+
+\comandoSQL{RTRIM()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función RTRIM() elimina los espacios en blanco (o un carácter especificado) desde el final de una cadena, es decir, desde la derecha.
+Es la contraparte directa de LTRIM: donde LTRIM actúa al inicio, RTRIM actúa al final, dejando intacto el extremo izquierdo.
+Su sintaxis es \texttt{RTRIM(cadena)} para espacios o \texttt{RTRIM(cadena, caracter)} para un carácter específico.
+Los espacios al final de una cadena son especialmente problemáticos porque son invisibles: un valor que parece "Ana" puede en realidad ser "Ana   " con tres espacios, lo que hace que no coincida en comparaciones exactas.
+En el trabajo se usa para limpiar campos de texto que vienen de exportaciones de sistemas legacy, archivos de ancho fijo o formularios donde el campo se rellena con espacios hasta alcanzar una longitud determinada.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Eliminar espacios del final del nombre}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{RTRIM}(\sqlColumn{nombre_estudiante}) \sqlKeyword{AS} \sqlColumn{nombre_limpio}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo elimina los espacios en blanco del final de \sqlColumn{nombre_estudiante}. Si hay "Sofia   " (con tres espacios al final), el resultado es "Sofia". Los espacios del inicio, si los hubiera, se conservan. Este es el caso más común al importar datos desde archivos CSV o sistemas de ancho fijo donde los campos se rellenan con espacios hasta su longitud máxima.
+¡OJO! Aunque parezca irrelevante, los espacios al final causan fallos en comparaciones exactas con \texttt{=}. "Sofia" y "Sofia   " son distintos para SQL. Siempre es buena práctica aplicar TRIM (o RTRIM) al limpiar datos importados.
+}
+
+\ejemplo{Ejemplo 2 - Eliminar un carácter de relleno del final del nombre del curso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso},\\
+\sqlFunction{RTRIM}(\sqlColumn{nombre_curso}, \sqlString{'.'}) \sqlKeyword{AS} \sqlColumn{nombre_sin_punto}\\
+\sqlKeyword{FROM} \sqlTable{Cursos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí eliminamos los puntos del final de \sqlColumn{nombre_curso}: "Base de Datos I." → "Base de Datos I", "Fundamentos..." → "Fundamentos". RTRIM continúa eliminando el carácter especificado mientras siga siendo el último carácter, por eso elimina también múltiples puntos consecutivos al final. En una empresa esto se aplica para limpiar nombres de productos o categorías que vienen con puntuación final inconsistente.
+¡IMPORTANTE! RTRIM con carácter específico puede ser agresivo si el carácter aparece múltiples veces al final. "Datos..." quedaría "Datos" porque los tres puntos son consecutivos al final. Si solo quieres eliminar una ocurrencia, debes usar otra lógica con SUBSTR.
+}
+
+\ejemplo{Ejemplo 3 - Combinar LTRIM y RTRIM para limpiar ambos extremos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{LTRIM}(\sqlFunction{RTRIM}(\sqlColumn{nombre_estudiante}))\\
+\sqlKeyword{AS} \sqlColumn{nombre_completo_limpio}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo anida LTRIM y RTRIM para limpiar ambos extremos de \sqlColumn{nombre_estudiante}: primero RTRIM elimina los espacios del final, y luego LTRIM elimina los del inicio del resultado. Es el equivalente funcional de TRIM. En la práctica, cuando recuerdas LTRIM y RTRIM pero no recuerdas TRIM, anidarlos produce el mismo efecto. Sin embargo, TRIM es más limpio y preferible cuando está disponible.
+¡OJO! En este caso específico, \texttt{TRIM(\sqlColumn{nombre\_estudiante})} produce exactamente el mismo resultado con código más corto. Usa LTRIM o RTRIM cuando necesites actuar solo en uno de los extremos.
+}
+
+\lineaDivisoriaComando

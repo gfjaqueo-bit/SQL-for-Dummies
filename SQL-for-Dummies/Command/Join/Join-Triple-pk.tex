@@ -1,0 +1,65 @@
+% COMANDO: JOIN Triple con PK | Categoría: JOINs
+
+\comandoSQL{JOIN TRIPLE CON PK}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+El JOIN Triple con PK es la variante del JOIN Triple donde se identifican y nombran explícitamente las claves primarias (PK) y claves foráneas (FK) de cada relación en los comentarios de la consulta. Al trabajar con cuatro o más tablas, documentar las relaciones PK-FK es fundamental para entender el modelo de datos sin necesidad de revisar el diagrama entidad-relación.
+En cada condición ON, la FK siempre proviene de la tabla que tiene la dependencia (la tabla hija) y la PK proviene de la tabla referenciada (la tabla padre). Identificar correctamente cuál es PK y cuál es FK en cada unión evita errores de lógica y duplicados en el resultado.
+Esta práctica es especialmente valiosa cuando se trabaja con esquemas heredados o con bases de datos diseñadas por otros, ya que hace autoexplicativa la consulta completa.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Clientes y productos comprados, con comentarios PK-FK en cada JOIN}{
+\begin{entornoSQL}
+\sqlComment{Clientes.id\_cliente (PK) -- Pedidos.id\_cliente (FK)}\\
+\sqlComment{Pedidos.id\_pedido (PK) -- Pedidos\_Prod.id\_pedido (FK)}\\
+\sqlComment{Productos.id\_producto (PK) -- Pedidos\_Prod.id\_producto (FK)}\\
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{prod.nombre\_producto}, \sqlColumn{pp.cantidad}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{JOIN} \sqlTable{Pedidos} \sqlColumn{ped} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{ped.id\_cliente})\\
+\sqlKeyword{JOIN} \sqlTable{Pedidos\_Productos} \sqlColumn{pp} \sqlKeyword{ON} (\sqlColumn{ped.id\_pedido} \sqlClause{=} \sqlColumn{pp.id\_pedido})\\
+\sqlKeyword{JOIN} \sqlTable{Productos} \sqlColumn{prod} \sqlKeyword{ON} (\sqlColumn{pp.id\_producto} \sqlClause{=} \sqlColumn{prod.id\_producto});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Los comentarios al inicio documentan exactamente qué columna es PK y qué columna es FK en cada par de tablas. Leer los comentarios de arriba hacia abajo permite seguir la cadena de relaciones: cliente \sqlClause{→} pedido \sqlClause{→} detalle del pedido \sqlClause{→} producto. La tabla \sqlTable{Pedidos\_Productos} tiene dos FK: una hacia \sqlTable{Pedidos} y otra hacia \sqlTable{Productos}, lo que la convierte en una tabla de intersección del modelo relacional.
+}
+
+\ejemplo{Ejemplo 2 - Empleados con departamento, sucursal y cargo, documentando PKs y FKs}{
+\begin{entornoSQL}
+\sqlComment{Departamentos.id\_departamento (PK) -- Empleados.id\_departamento (FK)}\\
+\sqlComment{Sucursales.id\_sucursal (PK) -- Departamentos.id\_sucursal (FK)}\\
+\sqlComment{Cargos.id\_cargo (PK) -- Empleados.id\_cargo (FK)}\\
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{d.nombre\_departamento}, \sqlColumn{suc.ciudad}, \sqlColumn{car.nombre\_cargo}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{JOIN} \sqlTable{Departamentos} \sqlColumn{d} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{d.id\_departamento})\\
+\sqlKeyword{JOIN} \sqlTable{Sucursales} \sqlColumn{suc} \sqlKeyword{ON} (\sqlColumn{d.id\_sucursal} \sqlClause{=} \sqlColumn{suc.id\_sucursal})\\
+\sqlKeyword{JOIN} \sqlTable{Cargos} \sqlColumn{car} \sqlKeyword{ON} (\sqlColumn{e.id\_cargo} \sqlClause{=} \sqlColumn{car.id\_cargo})\\
+\sqlKeyword{ORDER BY} \sqlColumn{suc.ciudad}, \sqlColumn{d.nombre\_departamento};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+\sqlTable{Empleados} tiene dos FK propias (\sqlColumn{id\_departamento} e \sqlColumn{id\_cargo}) que generan dos ramas de JOIN independientes. Además, \sqlTable{Departamentos} tiene su propia FK hacia \sqlTable{Sucursales}, creando un JOIN en cadena. Los comentarios documentan cada relación. ORDER BY organiza el resultado por ciudad y luego por departamento para facilitar la lectura del reporte de personal.
+}
+
+\ejemplo{Ejemplo 3 - Estudiantes, inscripciones, asignaturas y docentes con PKs documentadas}{
+\begin{entornoSQL}
+\sqlComment{Estudiantes.id\_estudiante (PK) -- Inscripciones.id\_estudiante (FK)}\\
+\sqlComment{Asignaturas.id\_asignatura (PK) -- Inscripciones.id\_asignatura (FK)}\\
+\sqlComment{Docentes.id\_docente (PK) -- Asignaturas.id\_docente (FK)}\\
+\sqlKeyword{SELECT} \sqlColumn{est.nombre} \sqlKeyword{AS} \sqlColumn{estudiante}, \sqlColumn{asig.nombre\_asignatura},\\
+\sqlColumn{doc.nombre} \sqlKeyword{AS} \sqlColumn{docente}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlColumn{est}\\
+\sqlKeyword{JOIN} \sqlTable{Inscripciones} \sqlColumn{ins} \sqlKeyword{ON} (\sqlColumn{est.id\_estudiante} \sqlClause{=} \sqlColumn{ins.id\_estudiante})\\
+\sqlKeyword{JOIN} \sqlTable{Asignaturas} \sqlColumn{asig} \sqlKeyword{ON} (\sqlColumn{ins.id\_asignatura} \sqlClause{=} \sqlColumn{asig.id\_asignatura})\\
+\sqlKeyword{JOIN} \sqlTable{Docentes} \sqlColumn{doc} \sqlKeyword{ON} (\sqlColumn{asig.id\_docente} \sqlClause{=} \sqlColumn{doc.id\_docente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Los comentarios revelan que \sqlTable{Inscripciones} es una tabla de intersección con dos FK: hacia \sqlTable{Estudiantes} y hacia \sqlTable{Asignaturas}. A su vez, \sqlTable{Asignaturas} tiene una FK hacia \sqlTable{Docentes}. Leer los comentarios antes de leer el SQL permite entender la estructura del modelo sin ver el diagrama, lo que ahorra tiempo y reduce errores al modificar la consulta.
+¡IMPORTANTE! Identificar correctamente las PK y FK antes de escribir un JOIN múltiple evita el error más común: unir columnas incorrectas. Un JOIN mal escrito no siempre produce un error, puede producir un resultado silenciosamente incorrecto con filas duplicadas o datos mezclados.
+}
+
+\lineaDivisoriaComando

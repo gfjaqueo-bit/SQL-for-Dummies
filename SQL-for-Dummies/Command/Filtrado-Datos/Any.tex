@@ -1,0 +1,70 @@
+% COMANDO: ANY / SOME | Categoría: Filtrado de Datos
+
+\comandoSQL{ANY / SOME}
+\categoriaSQL{Filtrado de Datos}
+
+\descripcionTeorica{
+El operador ANY compara un valor con cada uno de los resultados devueltos por una subconsulta, y la condición se cumple si la comparación es verdadera para al menos uno de esos valores.
+Se usa siempre combinado con un operador de comparación: \texttt{= ANY}, \texttt{> ANY}, \texttt{< ANY}, \texttt{>= ANY}, \texttt{<= ANY} o \texttt{<> ANY}.
+SOME es un sinónimo exacto de ANY definido en el estándar SQL: ambos producen exactamente el mismo resultado y pueden usarse de forma intercambiable.
+Un caso particular es \texttt{= ANY}, que es funcionalmente equivalente a IN: ambos verifican si el valor está dentro del conjunto devuelto por la subconsulta.
+En el trabajo se usa para encontrar registros que superen, igualen o estén por debajo de al menos uno de los valores de un conjunto de referencia, como empleados cuyo salario supere al de algún integrante de otro departamento.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Estudiantes con edad mayor que la de algún inscrito en un curso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{edad_estudiante} \sqlClause{>} \sqlClause{ANY} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlColumn{edad_estudiante}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlColumn{id_estudiante} \sqlClause{IN} (\\
+\hspace*{2em}\sqlKeyword{SELECT} \sqlColumn{id_estudiante}\\
+\hspace*{2em}\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\hspace*{2em}\sqlKeyword{WHERE} \sqlColumn{id_curso} \sqlClause{=} \sqlNumber{101}\\
+\hspace*{1em})\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo selecciona los estudiantes cuya \sqlColumn{edad_estudiante} supera la de al menos un estudiante inscrito en el curso \sqlNumber{101}. \texttt{> ANY} es verdadero si el valor es mayor que al menos uno del conjunto, lo que equivale a "mayor que el mínimo": si cualquier edad del conjunto es menor que la tuya, la condición pasa. En una empresa podrías usar esto para encontrar empleados con salario superior al de al menos un integrante de otro departamento.
+¡OJO! \texttt{> ANY(subconsulta)} es equivalente a escribir \texttt{> MIN(subconsulta)}. De la misma forma, \texttt{< ANY} equivale a \texttt{< MAX}. Entender estas equivalencias te ayuda a elegir la forma más legible según el contexto.
+}
+
+\ejemplo{Ejemplo 2 - Cursos cuyo semestre coincide con el de algún curso específico}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso}, \sqlColumn{nombre_curso}, \sqlColumn{semestre}\\
+\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\sqlKeyword{WHERE} \sqlColumn{semestre} \sqlClause{=} \sqlClause{ANY} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlColumn{semestre}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Cursos}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlColumn{nombre_curso} \sqlClause{LIKE} \sqlString{'\%Datos\%'}\\
+);
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Acá usamos \texttt{= ANY} para encontrar todos los cursos cuyo semestre coincida con el semestre de algún curso que contenga la palabra "Datos" en su nombre. Esto es funcionalmente equivalente a usar \sqlClause{IN} con la misma subconsulta. La diferencia es de estilo: \texttt{= ANY} hace más explícito que estás comparando igualdad contra cualquier valor del conjunto devuelto.
+¡IMPORTANTE! SOME es exactamente sinónimo de ANY: \texttt{= SOME} y \texttt{= ANY} producen el mismo resultado. La mayoría de los desarrolladores prefieren ANY por ser más reconocido, pero SOME es válido en SQL estándar y en motores como SQL Server y PostgreSQL.
+}
+
+\ejemplo{Ejemplo 3 - Inscripciones con nota menor que alguna nota de otro curso}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_inscripcion}, \sqlColumn{id_estudiante}, \sqlColumn{nota_final}\\
+\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\sqlKeyword{WHERE} \sqlColumn{nota_final} \sqlClause{<} \sqlClause{ANY} (\\
+\hspace*{1em}\sqlKeyword{SELECT} \sqlColumn{nota_final}\\
+\hspace*{1em}\sqlKeyword{FROM} \sqlTable{Inscripciones}\\
+\hspace*{1em}\sqlKeyword{WHERE} \sqlColumn{id_curso} \sqlClause{=} \sqlNumber{202}\\
+\hspace*{1em}\sqlClause{AND} \sqlColumn{nota_final} \sqlClause{IS NOT NULL}\\
+)\\
+\sqlClause{AND} \sqlColumn{nota_final} \sqlClause{IS NOT NULL};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo filtra las inscripciones con \sqlColumn{nota_final} menor que al menos una nota del curso \sqlNumber{202}. \texttt{< ANY} equivale a "menor que el máximo del conjunto", así que prácticamente cualquier nota inferior a la nota más alta del curso 202 pasará el filtro. Se agrega IS NOT NULL en ambos lados para evitar comparaciones con valores nulos que podrían silenciar resultados.
+¡CUIDADO! Si la subconsulta de ANY devuelve un conjunto vacío, la condición entera es falsa para todos los registros. Si devuelve NULL entre sus valores y no lo filtras, el comportamiento puede ser inesperado. Por eso es buena práctica filtrar los NULL con IS NOT NULL dentro de la subconsulta cuando trabajes con datos numéricos.
+}
+
+\lineaDivisoriaComando

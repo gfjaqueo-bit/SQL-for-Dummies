@@ -1,0 +1,63 @@
+% COMANDO: Subconsulta con ALL | Categoría: Subconsultas
+
+\comandoSQL{SUBCONSULTA CON ALL}
+\categoriaSQL{Subconsultas}
+
+\descripcionTeorica{
+El operador ALL en una subconsulta de múltiples filas compara un valor contra TODOS los resultados que devuelve la subconsulta. La condición se cumple únicamente si el valor supera (o cumple el operador indicado) con CADA UNO de los valores del conjunto. Si falla la comparación con alguno, la fila queda excluida del resultado.
+Se usa combinado con operadores de comparación: \textgreater ALL (mayor que todos), \textless ALL (menor que todos), \textgreater= ALL, \textless= ALL. Funciona como un AND encadenado: columna \textgreater= valor1 AND columna \textgreater= valor2 AND columna \textgreater= valor3 para cada valor en el conjunto.
+La equivalencia práctica más útil: columna \textgreater ALL(subconsulta) es idéntico a columna \textgreater MAX(subconsulta). Si la subconsulta devuelve el conjunto \{100, 200, 300\}, \textgreater ALL equivale a \textgreater 300.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Productos cuyo precio es mayor al precio de TODOS los productos de Electrónica}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre\_producto}, \sqlColumn{precio}, \sqlColumn{categoria}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{precio} \sqlClause{>} \sqlKeyword{ALL} (\\
+\sqlKeyword{SELECT} \sqlColumn{precio}\\
+\sqlKeyword{FROM} \sqlTable{Productos}\\
+\sqlKeyword{WHERE} \sqlColumn{categoria} \sqlClause{=} \sqlString{'Electrónica'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{precio} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta devuelve todos los precios de productos de Electrónica. La consulta externa devuelve los productos cuyo precio supera a TODOS esos precios, es decir, los más caros que el artículo más caro de Electrónica. Esto es equivalente a comparar con MAX(precio) de la subconsulta pero usando la sintaxis ALL, que es más expresiva sobre la intención del filtro.
+}
+
+\ejemplo{Ejemplo 2 - Empleados que ganan más que todos los empleados del departamento de Ventas}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{salario}, \sqlColumn{departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{salario} \sqlClause{>} \sqlKeyword{ALL} (\\
+\sqlKeyword{SELECT} \sqlColumn{salario}\\
+\sqlKeyword{FROM} \sqlTable{Empleados}\\
+\sqlKeyword{WHERE} \sqlColumn{departamento} \sqlClause{=} \sqlString{'Ventas'}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{salario} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta retorna todos los salarios del departamento de Ventas. La consulta externa devuelve los empleados de CUALQUIER departamento cuyo salario supera a todos los de Ventas. Si el vendedor mejor pagado gana \$900.000, solo aparecerán los empleados que ganen más de \$900.000. Son los que definitivamente están mejor pagados que cualquier vendedor, sin importar cuántos vendedores haya.
+}
+
+\ejemplo{Ejemplo 3 - Estudiantes con más asignaturas aprobadas que todos los de primer año}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre}, \sqlColumn{apellido}, \sqlColumn{anio\_carrera}, \sqlColumn{asignaturas\_aprobadas}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{asignaturas\_aprobadas} \sqlClause{>} \sqlKeyword{ALL} (\\
+\sqlKeyword{SELECT} \sqlColumn{asignaturas\_aprobadas}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes}\\
+\sqlKeyword{WHERE} \sqlColumn{anio\_carrera} \sqlClause{=} \sqlNumber{1}\\
+)\\
+\sqlKeyword{ORDER BY} \sqlColumn{asignaturas\_aprobadas} \sqlKeyword{DESC};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+La subconsulta devuelve todas las cantidades de asignaturas aprobadas de estudiantes de primer año. La consulta externa devuelve los estudiantes (de cualquier año) que superan al estudiante de primer año con más aprobadas. Si el alumno de primer año más avanzado tiene \sqlNumber{10} aprobadas, solo aparecen estudiantes con \sqlNumber{11} o más. Es un filtro muy estricto porque debe superar al MEJOR del grupo de referencia.
+¡OJO! Si la subconsulta de ALL devuelve un conjunto vacío (por ejemplo, si no hay estudiantes de primer año), la condición se considera verdadera para TODAS las filas y el resultado incluye todos los registros. Es un comportamiento contra-intuitivo que conviene tener presente.
+}
+
+\lineaDivisoriaComando

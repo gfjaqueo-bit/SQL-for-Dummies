@@ -1,0 +1,53 @@
+% COMANDO: CONCAT | Categoría: Funciones de Texto
+
+\comandoSQL{CONCAT()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función CONCAT() une dos o más cadenas de texto en una sola, concatenándolas de izquierda a derecha en el orden en que se entregan.
+Es una alternativa más explícita al operador de concatenación \texttt{||} (doble barra) de Oracle: ambos producen el mismo resultado, pero CONCAT es más legible y portable hacia otros motores.
+En MySQL y SQL Server, CONCAT acepta múltiples argumentos directamente; en Oracle estándar CONCAT solo acepta dos argumentos, por lo que para unir más de dos valores se anidan llamadas o se usa \texttt{||}.
+Si alguno de los valores a concatenar es NULL, el comportamiento varía por motor: Oracle devuelve el otro valor, mientras que en SQL Server el resultado sería NULL.
+En el trabajo se usa constantemente para construir nombres completos, generar códigos combinados, armar mensajes dinámicos o componer cadenas para reportes.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Concatenar nombre y carrera del estudiante}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{CONCAT}(\sqlColumn{nombre_estudiante}, \sqlString{' estudia '},\\
+\hspace*{1em}\sqlColumn{carrera_estudiante}) \sqlKeyword{AS} \sqlColumn{informacion_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo genera una columna \sqlColumn{informacion_estudiante} que une el nombre, la frase " estudia " y la carrera de cada estudiante: "Juan Pérez estudia Informática". Es exactamente el ejemplo del documento de referencia del curso. En la práctica esto se aplica para generar descripciones automáticas, etiquetas o mensajes personalizados en reportes.
+¡OJO! Los espacios entre palabras deben incluirse explícitamente como literales de texto, ya que CONCAT une las cadenas sin agregar separadores automáticos. Si olvidas el espacio en \sqlString{' estudia '}, el resultado sería "Juan Pérezestudiaformática".
+}
+
+\ejemplo{Ejemplo 2 - Construir un identificador combinado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{CONCAT}(\sqlString{'EST-'}, \sqlColumn{id_estudiante}) \sqlKeyword{AS} \sqlColumn{codigo_estudiante},\\
+\sqlColumn{nombre_estudiante}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí concatenamos el prefijo fijo \sqlString{'EST-'} con el \sqlColumn{id_estudiante} para generar un código con formato estándar: "EST-1", "EST-2", etc. Esto es muy común en sistemas donde se quiere presentar claves primarias con un prefijo legible. En una empresa se usa para generar códigos de producto, pedido o empleado con un prefijo que identifique el tipo de registro.
+¡IMPORTANTE! Al concatenar un número con texto, Oracle lo convierte automáticamente a cadena. Si necesitas controlar el formato del número (por ejemplo, siempre 4 dígitos), combina con TO\_CHAR: \texttt{CONCAT(\sqlString{'EST-'}, TO\_CHAR(\sqlColumn{id\_estudiante}, \sqlString{'0000'}))}.
+}
+
+\ejemplo{Ejemplo 3 - Anidar CONCAT para unir tres o más valores}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{CONCAT}(\sqlFunction{CONCAT}(\sqlColumn{nombre_estudiante}, \sqlString{' ('}),\\
+\hspace*{1em}\sqlFunction{CONCAT}(\sqlColumn{carrera_estudiante}, \sqlString{')'})\\
+) \sqlKeyword{AS} \sqlColumn{etiqueta}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+En Oracle, CONCAT solo acepta dos argumentos, así que para unir más de dos cadenas se anidan las llamadas. Este ejemplo genera etiquetas como "Juan Pérez (Informática)". En motores como MySQL o PostgreSQL puedes pasar todos los argumentos en una sola llamada: \texttt{CONCAT(nombre, \sqlString{' ('}, carrera, \sqlString{')'})}, lo que es más limpio. Conocer ambas formas te permite adaptar el código al motor que uses.
+¡OJO! En Oracle también puedes usar el operador \texttt{||} que es más conciso: \texttt{\sqlColumn{nombre\_estudiante} || \sqlString{' ('} || \sqlColumn{carrera\_estudiante} || \sqlString{')'}}.
+}
+
+\lineaDivisoriaComando

@@ -1,0 +1,51 @@
+% COMANDO: ROUND | Categoría: Funciones Numéricas
+
+\comandoSQL{ROUND()}
+\categoriaSQL{Funciones Numéricas}
+
+\descripcionTeorica{
+La función ROUND() redondea un número al número de decimales especificado, siguiendo la regla estándar: si el dígito siguiente es mayor o igual a 5 se redondea hacia arriba, si es menor a 5 se redondea hacia abajo.
+Su sintaxis es \texttt{ROUND(numero, decimales)}: si el segundo parámetro es positivo, redondea a esa cantidad de decimales; si es 0 redondea al entero más cercano; si es negativo redondea a la izquierda del punto decimal (decenas, centenas, etc.).
+En Oracle, ROUND también se puede aplicar a fechas para redondear al día, mes o año más cercano.
+Si se omite el segundo parámetro, ROUND redondea al entero más cercano por defecto.
+En el trabajo se usa para calcular precios, promedios, porcentajes o cualquier valor numérico que deba presentarse con una precisión específica.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Redondear a dos decimales}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{ROUND}(\sqlNumber{1234.5678}, \sqlNumber{2}) \sqlKeyword{FROM} \sqlTable{dual};\\
+\sqlComment{Resultado: 1234.57}
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo redondea el número \sqlNumber{1234.5678} a \sqlNumber{2} decimales: el tercer decimal es 7 (mayor o igual a 5), por lo que el segundo decimal sube de 6 a 7, dando \texttt{1234.57}. La tabla \sqlTable{dual} es una tabla auxiliar de Oracle que se usa para ejecutar funciones o expresiones sin necesitar una tabla real. En la práctica se usa para calcular precios con IVA, promedios de notas o cualquier valor monetario.
+¡OJO! Si necesitas redondear una columna de una tabla real, simplemente reemplaza el número literal por el nombre de la columna: \texttt{ROUND(\sqlColumn{nota\_final}, 1)} redondea la nota a un decimal.
+}
+
+\ejemplo{Ejemplo 2 - Redondear con posición negativa (a la izquierda del decimal)}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{ROUND}(\sqlNumber{1234.5678}, \sqlNumber{-1}) \sqlKeyword{FROM} \sqlTable{dual};\\
+\sqlComment{Resultado: 1230}
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Con posición negativa, ROUND redondea a la izquierda del punto decimal: \sqlNumber{-1} redondea a la decena más cercana (1234 → 1230 porque el 4 es menor a 5), \sqlNumber{-2} a la centena, etc. En la práctica laboral esto se usa para aproximar presupuestos a la centena o al millar más cercano, o para generar reportes financieros donde la precisión exacta no es necesaria.
+¡IMPORTANTE! \texttt{ROUND(\sqlNumber{1234.5678})} sin segundo parámetro equivale a \texttt{ROUND(\sqlNumber{1234.5678}, 0)} y devuelve 1235 (el 5 después del punto redondea hacia arriba).
+}
+
+\ejemplo{Ejemplo 3 - Redondear una columna calculada para presentar promedios}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{nombre_estudiante}, \sqlColumn{edad_estudiante},\\
+\sqlFunction{ROUND}(\sqlColumn{edad_estudiante} \sqlClause{/} \sqlNumber{2}, \sqlNumber{1})\\
+\sqlKeyword{AS} \sqlColumn{edad_mitad}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo, directamente del documento de referencia, calcula la mitad de la edad de cada estudiante y la redondea a \sqlNumber{1} decimal: si la edad es 21, la mitad es 10.5; si es 23, la mitad es 11.5. En la práctica laboral ROUND se combina constantemente con divisiones, promedios y porcentajes para que los resultados sean presentables con la precisión requerida por el negocio.
+¡OJO! La diferencia clave entre ROUND y TRUNC es que ROUND puede subir o bajar según el dígito siguiente, mientras que TRUNC siempre corta sin redondear. \texttt{ROUND(1.75, 1)} = 1.8, pero \texttt{TRUNC(1.75, 1)} = 1.7.
+}
+
+\lineaDivisoriaComando

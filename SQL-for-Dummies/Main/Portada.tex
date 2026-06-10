@@ -2,17 +2,80 @@
 \newcommand{\docversion}{v1.0}
 
 \begin{titlepage}
+    \pagecolor{fondoDoc}
     \centering
-    \vspace*{2cm}
-    {\Huge\bfseries SQL para Dummies\par}
-    \vspace{0.8cm}
-    {\Large Guía de comandos de SQL para Dummies\par}
-    \vspace{1.5cm}
-    \vspace{0.3cm}
-    {\large DuocUC - Sede San Joaquín\par}
+
+    \vspace*{0.9cm}
+
+    {\sffamily\bfseries\Large MANUAL DE COMANDOS DE SQL\par}
+
+    \vspace{0.25cm}
+    \rule{0.42\textwidth}{0.8pt}
+
+    \vspace{1.2cm}
+
+    {\sffamily\bfseries\fontsize{48}{52}\selectfont SQL\par}
+    \vspace{0.1cm}
+    {\sffamily\bfseries\fontsize{36}{40}\selectfont for Dummies\par}
+
+    \vspace{0.45cm}
+
+    {\Large Guía práctica de comandos SQL\par}
+
+    \vspace{0.25cm}
+
+    {\large DDL, DML, DCL, TCL, funciones, JOINs, subconsultas y operadores SET\par}
+
+    \vspace{1.25cm}
+
+    \setlength{\fboxsep}{14pt}
+    \setlength{\fboxrule}{0.6pt}
+
+    \fbox{
+        \begin{minipage}{0.78\textwidth}
+            \raggedright
+            {\sffamily\bfseries Consulta de referencia del manual\par}
+
+            \vspace{0.45cm}
+
+            {\ttfamily\small
+            \sqlKeyword{SELECT} \sqlColumn{comando}, \sqlColumn{categoria}, \sqlColumn{ejemplo} \\
+            \sqlKeyword{FROM} \sqlTable{SQL\_Para\_Dummies} \\
+            \sqlKeyword{WHERE} \sqlColumn{nivel} \sqlClause{=} \sqlString{'Inicial'} \\
+            \sqlKeyword{ORDER BY} \sqlColumn{capitulo} \sqlClause{ASC};
+            }
+
+            \vspace{0.45cm}
+
+            {\small
+            Un documento pensado para estudiar, consultar y aplicar SQL paso a paso,
+            con ejemplos claros y explicaciones orientadas al uso práctico.
+            \par}
+        \end{minipage}
+    }
+
+    \vspace{1.2cm}
+
+    \begin{minipage}{0.78\textwidth}
+        \centering
+        \renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{rl}
+            {\sffamily\bfseries Asignaturas:} & Linea de base de Datos \\
+            {\sffamily\bfseries Institución:} & DuocUC -- Sede San Joaquín \\
+            {\sffamily\bfseries Carreras:} & Analista Programador / Ingeniería en Informática / Informática Biomedica \\
+            {\sffamily\bfseries Autor:} & Docente Giancarlo Favio Jaque Ojeda \\
+            {\sffamily\bfseries Versión:} & \docversion \\
+        \end{tabular}
+    \end{minipage}
+
     \vfill
-    {\Large Giancarlo Jaque Ojeda\par}
-    \vspace{0.3cm}
-    {\large \docversion\par}
-    \vspace{1.5cm}
+
+    \rule{0.64\textwidth}{0.6pt}
+
+    \vspace{0.35cm}
+
+    {\sffamily\small Material de apoyo académico para el aprendizaje progresivo de SQL\par}
+
+    \vspace{0.8cm}
+
 \end{titlepage}

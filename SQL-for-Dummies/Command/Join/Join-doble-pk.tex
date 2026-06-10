@@ -1,0 +1,57 @@
+% COMANDO: JOIN Doble con PK | Categoría: JOINs
+
+\comandoSQL{JOIN DOBLE CON PK}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+El JOIN Doble con PK es la misma técnica del JOIN Doble, pero haciendo explícitas las relaciones de Clave Primaria (PK) y Clave Foránea (FK) en cada condición ON. La diferencia es conceptual y pedagógica: se nombra en la condición exactamente qué columna es la PK de una tabla y qué columna es la FK en la otra, dejando en claro la dirección y naturaleza de cada relación.
+En una base de datos bien diseñada, toda condición ON de un JOIN une la PK de una tabla con la FK correspondiente de otra. Identificar y nombrar correctamente estas columnas es fundamental para entender el modelo de datos y evitar uniones incorrectas que generen resultados duplicados o incompletos.
+Esta notación es especialmente útil durante el aprendizaje y la revisión de código, porque hace visible la estructura del modelo relacional directamente en la consulta SQL.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Estudiante con carrera, identificando PK y FK explícitamente}{
+\begin{entornoSQL}
+\sqlComment{PK de Carreras: id\_carrera | FK en Estudiantes: carrera\_id}\\
+\sqlComment{PK de Sedes: id\_sede | FK en Estudiantes: sede\_id}\\
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.apellido}, \sqlColumn{c.nombre\_carrera}, \sqlColumn{s.nombre\_sede}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes} \sqlColumn{e}\\
+\sqlKeyword{JOIN} \sqlTable{Carreras} \sqlColumn{c} \sqlKeyword{ON} (\sqlColumn{e.carrera\_id} \sqlClause{=} \sqlColumn{c.id\_carrera})\\
+\sqlKeyword{JOIN} \sqlTable{Sedes} \sqlColumn{s} \sqlKeyword{ON} (\sqlColumn{e.sede\_id} \sqlClause{=} \sqlColumn{s.id\_sede});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Los comentarios identifican explícitamente qué columna es PK y cuál es FK en cada unión. El primer JOIN une la FK \sqlColumn{carrera\_id} de \sqlTable{Estudiantes} con la PK \sqlColumn{id\_carrera} de \sqlTable{Carreras}. El segundo une la FK \sqlColumn{sede\_id} de \sqlTable{Estudiantes} con la PK \sqlColumn{id\_sede} de \sqlTable{Sedes}. Este patrón PK-FK garantiza que cada estudiante se une exactamente con una carrera y una sede.
+}
+
+\ejemplo{Ejemplo 2 - Pedido con cliente y empleado, resaltando la dirección de cada relación}{
+\begin{entornoSQL}
+\sqlComment{PK de Clientes: id\_cliente | FK en Pedidos: id\_cliente}\\
+\sqlComment{PK de Empleados: id\_empleado | FK en Pedidos: id\_empleado}\\
+\sqlKeyword{SELECT} \sqlColumn{p.fecha\_pedido}, \sqlColumn{c.nombre} \sqlKeyword{AS} \sqlColumn{cliente}, \sqlColumn{e.nombre} \sqlKeyword{AS} \sqlColumn{vendedor}\\
+\sqlKeyword{FROM} \sqlTable{Pedidos} \sqlColumn{p}\\
+\sqlKeyword{JOIN} \sqlTable{Clientes} \sqlColumn{c} \sqlKeyword{ON} (\sqlColumn{p.id\_cliente} \sqlClause{=} \sqlColumn{c.id\_cliente})\\
+\sqlKeyword{JOIN} \sqlTable{Empleados} \sqlColumn{e} \sqlKeyword{ON} (\sqlColumn{p.id\_empleado} \sqlClause{=} \sqlColumn{e.id\_empleado});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+\sqlTable{Pedidos} es la tabla central (tabla de hechos): contiene las FK \sqlColumn{id\_cliente} e \sqlColumn{id\_empleado} que apuntan a sus respectivas tablas de referencia. Los JOINs navegan desde los FK del pedido hasta las PK de cada tabla relacionada. Cuando la tabla central contiene múltiples FK, cada JOIN adicional expande el resultado con una nueva dimensión de información.
+}
+
+\ejemplo{Ejemplo 3 - Producto con categoría y proveedor, usando convención de nombres PK}{
+\begin{entornoSQL}
+\sqlComment{PK de Categorias: id\_categoria | FK en Productos: categoria\_id}\\
+\sqlComment{PK de Proveedores: id\_proveedor | FK en Categorias: proveedor\_id}\\
+\sqlKeyword{SELECT} \sqlColumn{p.nombre\_producto}, \sqlColumn{cat.nombre\_categoria}, \sqlColumn{prov.nombre\_proveedor}\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p}\\
+\sqlKeyword{JOIN} \sqlTable{Categorias} \sqlColumn{cat} \sqlKeyword{ON} (\sqlColumn{p.categoria\_id} \sqlClause{=} \sqlColumn{cat.id\_categoria})\\
+\sqlKeyword{JOIN} \sqlTable{Proveedores} \sqlColumn{prov} \sqlKeyword{ON} (\sqlColumn{cat.proveedor\_id} \sqlClause{=} \sqlColumn{prov.id\_proveedor});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí la relación PK-FK se da en cadena: \sqlTable{Productos} tiene una FK que apunta a \sqlTable{Categorias}, y \sqlTable{Categorias} a su vez tiene una FK que apunta a \sqlTable{Proveedores}. La relación entre productos y proveedores es indirecta y solo es posible navegarla a través de la categoría intermedia. Leer los comentarios PK-FK permite entender el modelo sin necesidad de ver el diagrama de la base de datos.
+¡IMPORTANTE! La columna que va a la IZQUIERDA del igual en ON es la FK de la tabla más cercana al FROM; la que va a la DERECHA es la PK de la tabla que se está uniendo. Respetar este orden hace el código más legible y evita confusiones al leer la condición de unión.
+}
+
+\lineaDivisoriaComando

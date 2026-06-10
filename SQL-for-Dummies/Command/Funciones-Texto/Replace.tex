@@ -1,0 +1,52 @@
+% COMANDO: REPLACE | Categoría: Funciones de Texto
+
+\comandoSQL{REPLACE()}
+\categoriaSQL{Funciones de Texto}
+
+\descripcionTeorica{
+La función REPLACE() reemplaza todas las ocurrencias de un texto buscado dentro de una cadena por otro texto de reemplazo.
+Su sintaxis es \texttt{REPLACE(cadena, texto\_a\_buscar, texto\_reemplazo)}: si el texto de reemplazo se omite o es NULL, las ocurrencias encontradas simplemente se eliminan.
+REPLACE distingue mayúsculas y minúsculas; si necesitas reemplazo insensible al caso, primero normaliza con LOWER o UPPER.
+La función reemplaza todas las ocurrencias de forma simultánea, no solo la primera.
+En el trabajo se usa para limpiar datos: eliminar caracteres no deseados, reemplazar separadores, corregir errores tipográficos masivos en una tabla o transformar formatos de texto antes de exportar.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Reemplazar caracteres en los nombres de forma temporal}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlFunction{REPLACE}(\sqlColumn{nombre_estudiante}, \sqlString{'a'}, \sqlString{'á'})\\
+\sqlKeyword{AS} \sqlColumn{nombre_corregido}\\
+\sqlKeyword{FROM} \sqlTable{Estudiantes};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Este ejemplo reemplaza todas las letras \sqlString{'a'} sin tilde por \sqlString{'á'} con tilde en los nombres de los estudiantes, de forma temporal en el resultado. Si el nombre es "Ana", el resultado sería "ánám". El cambio no se guarda en la tabla. En la práctica se usa para correcciones de visualización en reportes cuando los datos originales tienen problemas de acentuación.
+¡OJO! REPLACE reemplaza TODAS las ocurrencias, no solo la primera. "Ana" tiene dos 'a', así que ambas serían reemplazadas. Si quieres reemplazar solo la primera ocurrencia, debes combinar INSTR con SUBSTR, lo que es más complejo.
+}
+
+\ejemplo{Ejemplo 2 - Reemplazar espacios por guion bajo en los nombres}{
+\begin{entornoSQL}
+\sqlKeyword{UPDATE} \sqlTable{Estudiantes}\\
+\sqlKeyword{SET} \sqlColumn{nombre_estudiante} \sqlClause{=}\\
+\hspace*{1em}\sqlFunction{REPLACE}(\sqlColumn{nombre_estudiante}, \sqlString{' '}, \sqlString{'\_'});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+A diferencia del ejemplo anterior, este usa REPLACE dentro de un UPDATE para modificar permanentemente los datos: reemplaza todos los espacios en \sqlColumn{nombre_estudiante} por guiones bajos. "Juan Pérez" quedaría guardado como "Juan\_Pérez". En la práctica se usa para normalizar datos antes de importarlos a sistemas que no aceptan espacios en nombres de usuario o identificadores.
+¡IMPORTANTE! Este UPDATE modifica todos los registros de la tabla sin WHERE, así que aplica a todos los estudiantes. Siempre haz un SELECT previo para revisar qué datos se afectarán antes de ejecutar un UPDATE con REPLACE sin condición.
+}
+
+\ejemplo{Ejemplo 3 - Eliminar caracteres no deseados de los nombres de cursos}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{id_curso},\\
+\sqlFunction{REPLACE}(\sqlColumn{nombre_curso}, \sqlString{'.'}, \sqlString{''}) \sqlKeyword{AS} \sqlColumn{nombre_limpio}\\
+\sqlKeyword{FROM} \sqlTable{Cursos};
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Aquí eliminamos todos los puntos del \sqlColumn{nombre_curso} reemplazándolos por una cadena vacía \sqlString{''}. Si el nombre era "Base de Datos I.", el resultado es "Base de Datos I". Este uso de REPLACE para eliminar caracteres (sin reemplazarlos por nada) es muy común para limpiar datos que vienen con puntuación sobrante, ceros a la izquierda, guiones extras o caracteres de control.
+¡OJO! Puedes anidar varios REPLACE para eliminar múltiples caracteres en una sola consulta: \texttt{REPLACE(REPLACE(\sqlColumn{nombre\_curso}, \sqlString{'.'}, \sqlString{''}), \sqlString{','}, \sqlString{''})} elimina tanto puntos como comas.
+}
+
+\lineaDivisoriaComando

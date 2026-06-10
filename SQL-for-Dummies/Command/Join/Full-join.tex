@@ -1,0 +1,48 @@
+% COMANDO: FULL JOIN | Categoría: JOINs
+
+\comandoSQL{FULL JOIN}
+\categoriaSQL{JOINs}
+
+\descripcionTeorica{
+FULL JOIN retorna TODAS las filas de ambas tablas, ya sea que tengan o no coincidencia en la otra tabla. Es la combinación del LEFT JOIN y el RIGHT JOIN en una sola instrucción: incluye las filas con coincidencia (como INNER JOIN), las filas de la izquierda sin coincidencia (como LEFT JOIN) y las filas de la derecha sin coincidencia (como RIGHT JOIN).
+Donde no hay coincidencia, las columnas de la tabla que no aportó datos se rellenan con NULL. El resultado es el conjunto más completo posible de la unión de ambas tablas.
+Es la forma abreviada del FULL OUTER JOIN, funcionalmente idéntica. Se usa cuando necesitas una visión total de ambas tablas sin excluir nada, por ejemplo para analizar discrepancias o registros que existen en una tabla pero no en la otra.
+}
+
+\iniciarEjemplos
+
+\ejemplo{Ejemplo 1 - Ver todos los clientes y todos los pedidos, aunque no estén relacionados}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{c.nombre}, \sqlColumn{c.apellido}, \sqlColumn{o.numero\_pedido}, \sqlColumn{o.fecha\_pedido}\\
+\sqlKeyword{FROM} \sqlTable{Clientes} \sqlColumn{c}\\
+\sqlKeyword{FULL JOIN} \sqlTable{Pedidos} \sqlColumn{o} \sqlKeyword{ON} (\sqlColumn{c.id\_cliente} \sqlClause{=} \sqlColumn{o.id\_cliente});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El resultado incluye tres tipos de filas: clientes con pedidos (coincidencia en ambas tablas), clientes sin pedidos (NULL en columnas de \sqlTable{Pedidos}) y pedidos sin cliente (NULL en columnas de \sqlTable{Clientes}). Esta visión completa es útil para auditar la integridad referencial: cualquier NULL indica un dato inconsistente o incompleto.
+}
+
+\ejemplo{Ejemplo 2 - Empleados y departamentos, incluyendo empleados sin depto y deptos sin empleados}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{e.nombre}, \sqlColumn{e.apellido}, \sqlColumn{d.nombre\_departamento}\\
+\sqlKeyword{FROM} \sqlTable{Empleados} \sqlColumn{e}\\
+\sqlKeyword{FULL JOIN} \sqlTable{Departamentos} \sqlColumn{d} \sqlKeyword{ON} (\sqlColumn{e.id\_departamento} \sqlClause{=} \sqlColumn{d.id\_departamento});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+El resultado muestra los empleados con departamento, los empleados sin departamento asignado (NULL en \sqlColumn{nombre\_departamento}) y los departamentos sin empleados (NULL en \sqlColumn{e.nombre} y \sqlColumn{e.apellido}). Un INNER JOIN mostraría solo la primera categoría; aquí se ven las tres a la vez, lo que facilita enormemente la auditoría de datos.
+}
+
+\ejemplo{Ejemplo 3 - Productos y ventas, incluyendo productos sin vender y ventas sin producto registrado}{
+\begin{entornoSQL}
+\sqlKeyword{SELECT} \sqlColumn{p.nombre\_producto}, \sqlColumn{v.cantidad\_vendida}\\
+\sqlKeyword{FROM} \sqlTable{Productos} \sqlColumn{p}\\
+\sqlKeyword{FULL JOIN} \sqlTable{Ventas} \sqlColumn{v} \sqlKeyword{ON} (\sqlColumn{p.id\_producto} \sqlClause{=} \sqlColumn{v.id\_producto});
+\end{entornoSQL}
+}
+\explicacionEjemplo{
+Los productos sin ventas aparecen con NULL en \sqlColumn{cantidad\_vendida}. Las ventas cuyo producto fue eliminado del catálogo aparecen con NULL en \sqlColumn{nombre\_producto}. Este tipo de análisis es fundamental antes de una limpieza de datos o migración de sistema, porque expone todas las inconsistencias de ambas tablas de una sola vez.
+¡OJO! FULL JOIN puede generar resultados muy extensos en tablas grandes porque incluye absolutamente todas las filas de ambas partes. Usa filtros WHERE adicionales si solo te interesan las filas con o sin coincidencia.
+}
+
+\lineaDivisoriaComando
